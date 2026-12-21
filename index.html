@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>七音阶音乐盒 — 多曲目 · 无限作曲 · 简谱弹奏</title>
+  <style>
+
+:root{color-scheme:light dark;--background:#eef0ec;--foreground:#1c2321;--card:#ffffff;--muted-foreground:#5b6963;--border:#d7ddd8;--primary:#0f766e;--primary-foreground:#ffffff;--accent:#b45309;--chart-2:#b45309}
+@media (prefers-color-scheme:dark){:root{--background:#121614;--foreground:#e9edea;--card:#1b201e;--muted-foreground:#9daaa4;--border:#2e3633;--primary:#2dd4bf;--primary-foreground:#052520;--accent:#f0b35e;--chart-2:#f0b35e}}
+*,*::before,*::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:var(--border)}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.5;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+h1,h2,p{margin:0}
+button{font:inherit;color:inherit;background:transparent;padding:0;min-height:36px;-webkit-tap-highlight-color:transparent}
+input,textarea{font:inherit}
+label{min-height:32px}
+input[type=checkbox]{width:18px;height:18px;margin:0;flex-shrink:0}
+input[type=range]{height:32px}
+svg{display:block}
+textarea{resize:vertical}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.bg-\[var\(--background\)\]{background-color:var(--background)}
+.bg-\[var\(--card\)\]{background-color:var(--card)}
+.bg-\[var\(--border\)\]{background-color:var(--border)}
+.bg-\[var\(--primary\)\]{background-color:var(--primary)}
+.text-\[var\(--foreground\)\]{color:var(--foreground)}
+.text-\[var\(--muted-foreground\)\]{color:var(--muted-foreground)}
+.text-\[var\(--primary-foreground\)\]{color:var(--primary-foreground)}
+.border-\[var\(--border\)\]{border-color:var(--border)}
+.accent-\[var\(--primary\)\]{accent-color:var(--primary)}
+.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.block{display:block}
+.hidden{display:none}
+.flex{display:flex}
+.grid{display:grid}
+.flex-wrap{flex-wrap:wrap}
+.flex-col{flex-direction:column}
+.flex-1{flex:1 1 0%}
+.items-center{align-items:center}
+.justify-between{justify-content:space-between}
+.justify-center{justify-content:center}
+.shrink-0{flex-shrink:0}
+.min-w-0{min-width:0}
+.min-w-\[140px\]{min-width:140px}
+.min-h-\[34px\]{min-height:34px}
+.max-w-5xl{max-width:64rem}
+.mx-auto{margin-left:auto;margin-right:auto}
+.m-0{margin:0}
+.p-0{padding:0}
+.w-full{width:100%}
+.h-full{height:100%}
+.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}
+.grid-cols-7{grid-template-columns:repeat(7,minmax(0,1fr))}
+.border{border-width:1px;border-style:solid}
+.border-t{border-top-width:1px;border-top-style:solid}
+.rounded{border-radius:0.25rem}
+.rounded-lg{border-radius:0.5rem}
+.rounded-xl{border-radius:0.75rem}
+.rounded-full{border-radius:9999px}
+.overflow-hidden{overflow:hidden}
+.overflow-x-auto{overflow-x:auto}
+.cursor-pointer{cursor:pointer}
+.whitespace-nowrap{white-space:nowrap}
+.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.break-words{overflow-wrap:break-word}
+.text-left{text-align:left}
+.text-xs{font-size:0.75rem;line-height:1rem}
+.text-sm{font-size:0.875rem;line-height:1.25rem}
+.text-base{font-size:1rem;line-height:1.5rem}
+.text-xl{font-size:1.25rem;line-height:1.75rem}
+.font-bold{font-weight:700}
+.font-semibold{font-weight:600}
+.font-medium{font-weight:500}
+.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.tracking-tight{letter-spacing:-0.025em}
+.leading-relaxed{line-height:1.625}
+.tabular-nums{font-variant-numeric:tabular-nums}
+.transition{transition:all .15s cubic-bezier(.4,0,.2,1)}
+.transition-all{transition:all .15s cubic-bezier(.4,0,.2,1)}
+.transition-colors{transition:color .15s,background-color .15s,border-color .15s}
+.duration-100{transition-duration:100ms}
+.gap-0{gap:0}
+.px-0{padding-left:0;padding-right:0}
+.py-0{padding-top:0;padding-bottom:0}
+.pt-0{padding-top:0}
+.pb-0{padding-bottom:0}
+.mt-0{margin-top:0}
+.ml-0{margin-left:0}
+.w-0{width:0}
+.h-0{height:0}
+.gap-x-0{column-gap:0}
+.gap-y-0{row-gap:0}
+.gap-0\.5{gap:0.125rem}
+.p-0\.5{padding:0.125rem}
+.px-0\.5{padding-left:0.125rem;padding-right:0.125rem}
+.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}
+.pt-0\.5{padding-top:0.125rem}
+.pb-0\.5{padding-bottom:0.125rem}
+.mt-0\.5{margin-top:0.125rem}
+.ml-0\.5{margin-left:0.125rem}
+.w-0\.5{width:0.125rem}
+.h-0\.5{height:0.125rem}
+.gap-x-0\.5{column-gap:0.125rem}
+.gap-y-0\.5{row-gap:0.125rem}
+.gap-1{gap:0.25rem}
+.p-1{padding:0.25rem}
+.px-1{padding-left:0.25rem;padding-right:0.25rem}
+.py-1{padding-top:0.25rem;padding-bottom:0.25rem}
+.pt-1{padding-top:0.25rem}
+.pb-1{padding-bottom:0.25rem}
+.mt-1{margin-top:0.25rem}
+.ml-1{margin-left:0.25rem}
+.w-1{width:0.25rem}
+.h-1{height:0.25rem}
+.gap-x-1{column-gap:0.25rem}
+.gap-y-1{row-gap:0.25rem}
+.gap-1\.5{gap:0.375rem}
+.p-1\.5{padding:0.375rem}
+.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}
+.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}
+.pt-1\.5{padding-top:0.375rem}
+.pb-1\.5{padding-bottom:0.375rem}
+.mt-1\.5{margin-top:0.375rem}
+.ml-1\.5{margin-left:0.375rem}
+.w-1\.5{width:0.375rem}
+.h-1\.5{height:0.375rem}
+.gap-x-1\.5{column-gap:0.375rem}
+.gap-y-1\.5{row-gap:0.375rem}
+.gap-2{gap:0.5rem}
+.p-2{padding:0.5rem}
+.px-2{padding-left:0.5rem;padding-right:0.5rem}
+.py-2{padding-top:0.5rem;padding-bottom:0.5rem}
+.pt-2{padding-top:0.5rem}
+.pb-2{padding-bottom:0.5rem}
+.mt-2{margin-top:0.5rem}
+.ml-2{margin-left:0.5rem}
+.w-2{width:0.5rem}
+.h-2{height:0.5rem}
+.gap-x-2{column-gap:0.5rem}
+.gap-y-2{row-gap:0.5rem}
+.gap-2\.5{gap:0.625rem}
+.p-2\.5{padding:0.625rem}
+.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}
+.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}
+.pt-2\.5{padding-top:0.625rem}
+.pb-2\.5{padding-bottom:0.625rem}
+.mt-2\.5{margin-top:0.625rem}
+.ml-2\.5{margin-left:0.625rem}
+.w-2\.5{width:0.625rem}
+.h-2\.5{height:0.625rem}
+.gap-x-2\.5{column-gap:0.625rem}
+.gap-y-2\.5{row-gap:0.625rem}
+.gap-3{gap:0.75rem}
+.p-3{padding:0.75rem}
+.px-3{padding-left:0.75rem;padding-right:0.75rem}
+.py-3{padding-top:0.75rem;padding-bottom:0.75rem}
+.pt-3{padding-top:0.75rem}
+.pb-3{padding-bottom:0.75rem}
+.mt-3{margin-top:0.75rem}
+.ml-3{margin-left:0.75rem}
+.w-3{width:0.75rem}
+.h-3{height:0.75rem}
+.gap-x-3{column-gap:0.75rem}
+.gap-y-3{row-gap:0.75rem}
+.gap-3\.5{gap:0.875rem}
+.p-3\.5{padding:0.875rem}
+.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}
+.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}
+.pt-3\.5{padding-top:0.875rem}
+.pb-3\.5{padding-bottom:0.875rem}
+.mt-3\.5{margin-top:0.875rem}
+.ml-3\.5{margin-left:0.875rem}
+.w-3\.5{width:0.875rem}
+.h-3\.5{height:0.875rem}
+.gap-x-3\.5{column-gap:0.875rem}
+.gap-y-3\.5{row-gap:0.875rem}
+.gap-4{gap:1rem}
+.p-4{padding:1rem}
+.px-4{padding-left:1rem;padding-right:1rem}
+.py-4{padding-top:1rem;padding-bottom:1rem}
+.pt-4{padding-top:1rem}
+.pb-4{padding-bottom:1rem}
+.mt-4{margin-top:1rem}
+.ml-4{margin-left:1rem}
+.w-4{width:1rem}
+.h-4{height:1rem}
+.gap-x-4{column-gap:1rem}
+.gap-y-4{row-gap:1rem}
+.gap-6{gap:1.5rem}
+.p-6{padding:1.5rem}
+.px-6{padding-left:1.5rem;padding-right:1.5rem}
+.py-6{padding-top:1.5rem;padding-bottom:1.5rem}
+.pt-6{padding-top:1.5rem}
+.pb-6{padding-bottom:1.5rem}
+.mt-6{margin-top:1.5rem}
+.ml-6{margin-left:1.5rem}
+.w-6{width:1.5rem}
+.h-6{height:1.5rem}
+.gap-x-6{column-gap:1.5rem}
+.gap-y-6{row-gap:1.5rem}
+.gap-8{gap:2rem}
+.p-8{padding:2rem}
+.px-8{padding-left:2rem;padding-right:2rem}
+.py-8{padding-top:2rem;padding-bottom:2rem}
+.pt-8{padding-top:2rem}
+.pb-8{padding-bottom:2rem}
+.mt-8{margin-top:2rem}
+.ml-8{margin-left:2rem}
+.w-8{width:2rem}
+.h-8{height:2rem}
+.gap-x-8{column-gap:2rem}
+.gap-y-8{row-gap:2rem}
+.gap-9{gap:2.25rem}
+.p-9{padding:2.25rem}
+.px-9{padding-left:2.25rem;padding-right:2.25rem}
+.py-9{padding-top:2.25rem;padding-bottom:2.25rem}
+.pt-9{padding-top:2.25rem}
+.pb-9{padding-bottom:2.25rem}
+.mt-9{margin-top:2.25rem}
+.ml-9{margin-left:2.25rem}
+.w-9{width:2.25rem}
+.h-9{height:2.25rem}
+.gap-x-9{column-gap:2.25rem}
+.gap-y-9{row-gap:2.25rem}
+.gap-12{gap:3rem}
+.p-12{padding:3rem}
+.px-12{padding-left:3rem;padding-right:3rem}
+.py-12{padding-top:3rem;padding-bottom:3rem}
+.pt-12{padding-top:3rem}
+.pb-12{padding-bottom:3rem}
+.mt-12{margin-top:3rem}
+.ml-12{margin-left:3rem}
+.w-12{width:3rem}
+.h-12{height:3rem}
+.gap-x-12{column-gap:3rem}
+.gap-y-12{row-gap:3rem}
+.gap-16{gap:4rem}
+.p-16{padding:4rem}
+.px-16{padding-left:4rem;padding-right:4rem}
+.py-16{padding-top:4rem;padding-bottom:4rem}
+.pt-16{padding-top:4rem}
+.pb-16{padding-bottom:4rem}
+.mt-16{margin-top:4rem}
+.ml-16{margin-left:4rem}
+.w-16{width:4rem}
+.h-16{height:4rem}
+.gap-x-16{column-gap:4rem}
+.gap-y-16{row-gap:4rem}
+.gap-20{gap:5rem}
+.p-20{padding:5rem}
+.px-20{padding-left:5rem;padding-right:5rem}
+.py-20{padding-top:5rem;padding-bottom:5rem}
+.pt-20{padding-top:5rem}
+.pb-20{padding-bottom:5rem}
+.mt-20{margin-top:5rem}
+.ml-20{margin-left:5rem}
+.w-20{width:5rem}
+.h-20{height:5rem}
+.gap-x-20{column-gap:5rem}
+.gap-y-20{row-gap:5rem}
+.space-y-1>:not([hidden])~:not([hidden]){margin-top:0.25rem}
+.space-y-1\.5>:not([hidden])~:not([hidden]){margin-top:0.375rem}
+.space-y-2\.5>:not([hidden])~:not([hidden]){margin-top:0.625rem}
+.space-y-3>:not([hidden])~:not([hidden]){margin-top:0.75rem}
+.space-y-4>:not([hidden])~:not([hidden]){margin-top:1rem}
+.hover\:opacity-80:hover{opacity:.8}
+.hover\:opacity-85:hover{opacity:.85}
+.hover\:opacity-90:hover{opacity:.9}
+.hover\:text-\[var\(--foreground\)\]:hover{color:var(--foreground)}
+.active\:scale-95:active{transform:scale(.95)}
+.focus\:outline-none:focus{outline:none}
+.focus\:ring-1:focus{box-shadow:0 0 0 1px var(--primary)}
+@media (min-width:640px){.sm\:p-6{padding:1.5rem}.sm\:py-4{padding-top:1rem;padding-bottom:1rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1024px){.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  </style>
+  <style>
+    .tab-active {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .key-active {
+      background-color: var(--primary) !important;
+      border-color: var(--primary) !important;
+      color: var(--primary-foreground) !important;
+      transform: translateY(1px) scale(0.98);
+    }
+    .note-active {
+      background-color: var(--primary) !important;
+      border-color: var(--primary) !important;
+      color: var(--primary-foreground) !important;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-5xl mx-auto p-4 sm:p-6 space-y-4">
+    <!-- Top Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">七音阶音乐盒</h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">基于你云盘的 7 个原声采样（1do～7si）· 多曲目播放 · 无限自动作曲 · 简谱直弹</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="statusBadge" class="text-xs px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
+          采样就绪（7/7）
+        </span>
+      </div>
+    </header>
+
+    <!-- Now Playing & Visualizer Card -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="nowTitle" class="text-base font-semibold text-[var(--foreground)] truncate">茉莉花</span>
+            <span id="nowMeta" class="text-xs text-[var(--muted-foreground)]">江苏民歌 · 4/4</span>
+            <span id="nowChord" class="hidden text-xs font-mono px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">C</span>
+          </div>
+          <p id="nowSub" class="text-xs text-[var(--muted-foreground)] truncate mt-0.5">点击下方播放按钮，或切换到「无限作曲」「简谱输入」自由创作</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="exportWavBtn" type="button"
+                  class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer">
+            导出 WAV
+          </button>
+        </div>
+      </div>
+
+      <!-- Canvas Visualizer -->
+      <div class="w-full h-20 rounded-lg bg-[var(--background)] border border-[var(--border)] overflow-hidden">
+        <canvas id="vizCanvas" class="w-full h-full block"></canvas>
+      </div>
+
+      <!-- Live Rolling Jianpu Strip -->
+      <div id="liveStrip" class="flex flex-wrap items-center gap-1.5 min-h-[34px] py-0.5"></div>
+
+      <!-- Transport Controls -->
+      <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-[var(--border)]">
+        <div class="flex items-center gap-2">
+          <button id="playPauseBtn" type="button"
+                  class="w-9 h-9 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center hover:opacity-90 active:scale-95 transition cursor-pointer"
+                  aria-label="播放或暂停">
+            <svg id="playIcon" class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="pauseIcon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+          </button>
+          <button id="stopBtn" type="button"
+                  class="w-8 h-8 rounded-full border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] flex items-center justify-center transition cursor-pointer"
+                  aria-label="停止" title="停止">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
+          </button>
+        </div>
+
+        <div class="flex-1 min-w-[140px] flex items-center gap-2">
+          <div class="flex-1 h-1.5 rounded-full bg-[var(--border)] overflow-hidden">
+            <div id="progBar" class="h-full bg-[var(--primary)] transition-all duration-100" style="width: 0%"></div>
+          </div>
+          <span id="timeLabel" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">0:00</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+          <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
+            <span>速度</span>
+            <input id="bpmSlider" type="range" min="60" max="160" value="100" class="w-20 accent-[var(--primary)] cursor-pointer" />
+            <span id="bpmVal" class="font-mono tabular-nums text-[var(--foreground)] w-12">100</span>
+          </label>
+          <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
+            <span>混响</span>
+            <input id="reverbSlider" type="range" min="0" max="60" value="26" class="w-16 accent-[var(--primary)] cursor-pointer" />
+            <span id="reverbVal" class="font-mono tabular-nums text-[var(--foreground)] w-8">26%</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Sound Layer Toggles -->
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs pt-1">
+        <label class="flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
+          <input id="harmonyToggle" type="checkbox" checked class="accent-[var(--primary)]" />
+          <span>叠加和声伴奏（低音根音/五度采样）</span>
+        </label>
+        <label class="flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
+          <input id="beatToggle" type="checkbox" class="accent-[var(--primary)]" />
+          <span>开启轻节拍（木鱼 / 沙锤）</span>
+        </label>
+        <label class="flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
+          <input id="loopToggle" type="checkbox" checked class="accent-[var(--primary)]" />
+          <span>单曲循环 / 曲库连播</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Mode Tabs -->
+    <div class="flex flex-wrap items-center gap-2 pb-1">
+      <button data-tab="library" type="button"
+              class="tab-btn tab-active text-xs sm:text-sm px-4 py-2 rounded-lg border border-[var(--border)] font-medium transition cursor-pointer">
+        曲库播放（6 首经典）
+      </button>
+      <button data-tab="endless" type="button"
+              class="tab-btn text-xs sm:text-sm px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium hover:opacity-85 transition cursor-pointer">
+        无限作曲（自动生成）
+      </button>
+      <button data-tab="custom" type="button"
+              class="tab-btn text-xs sm:text-sm px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium hover:opacity-85 transition cursor-pointer">
+        简谱输入（自定义演奏）
+      </button>
+    </div>
+
+    <!-- Tab 1: Song Library -->
+    <section id="tab-library" class="tab-panel space-y-3">
+      <div id="songGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- Tab 2: Endless Procedural Generator -->
+    <section id="tab-endless" class="tab-panel hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-semibold text-[var(--foreground)]">算法即兴作曲机</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">实时按调式与和弦进行生成永远不重复的新旋律，自动衔接续播</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="seedLabel" class="text-xs font-mono text-[var(--muted-foreground)]">Seed #—</span>
+          <button id="genNewBtn" type="button"
+                  class="text-xs px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 transition cursor-pointer">
+            换一首新旋律
+          </button>
+        </div>
+      </div>
+
+      <div id="styleGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
+        <label class="flex items-center gap-1.5 text-xs text-[var(--foreground)] cursor-pointer">
+          <input id="autoContinueToggle" type="checkbox" checked class="accent-[var(--primary)]" />
+          <span>播完一段自动生成下一段（无限循环）</span>
+        </label>
+        <button id="saveToEditorBtn" type="button"
+                class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer">
+          发送到「简谱输入」编辑
+        </button>
+      </div>
+
+      <div class="space-y-1">
+        <div class="text-xs text-[var(--muted-foreground)]">当前生成的简谱预览</div>
+        <div id="genPreview" class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs text-[var(--foreground)] leading-relaxed break-words">
+          选择任意风格或点击「换一首新旋律」开始无限演奏
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Custom Jianpu Editor -->
+    <section id="tab-custom" class="tab-panel hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-semibold text-[var(--foreground)]">简谱输入器</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">支持直接输入或粘贴简谱，实时用你的 7 个采样演奏并可导出 WAV</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-preset="canghai" type="button" class="preset-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 cursor-pointer">沧海一声笑</button>
+          <button data-preset="castle" type="button" class="preset-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 cursor-pointer">天空之城片段</button>
+          <button data-preset="mary" type="button" class="preset-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 cursor-pointer">小羊羔</button>
+          <button data-preset="clear" type="button" class="preset-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">清空</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5 text-xs text-[var(--muted-foreground)]">
+        <span class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">1-7 音符</span>
+        <span class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">0 休止</span>
+        <span class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">' 高八度</span>
+        <span class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">, 低八度</span>
+        <span class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">- 延音1拍</span>
+        <span class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">/ 半拍</span>
+        <span class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">. 附点(1.5拍)</span>
+        <span class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono"># / b 升降半音</span>
+      </div>
+
+      <textarea id="jianpuInput" rows="4" spellcheck="false"
+                class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 font-mono text-sm text-[var(--foreground)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
+                placeholder="例如：3 3/ 5/ 6/ 1'/ 1'/ 6/ | 5 5/ 6/ 5 -"></textarea>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span id="parseSummary" class="text-xs text-[var(--muted-foreground)] font-mono">等待输入…</span>
+        <div class="flex items-center gap-2">
+          <button id="playCustomBtn" type="button"
+                  class="text-xs px-4 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 transition cursor-pointer">
+            播放这段简谱
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Interactive 7-Key Keyboard -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold text-[var(--foreground)]">原声采样键盘</span>
+          <span class="text-xs text-[var(--muted-foreground)]">点击或按电脑键盘 1–7 弹奏</span>
+        </div>
+        <div class="flex items-center gap-1 text-xs">
+          <button data-oct="-1" type="button" class="oct-btn px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">低音</button>
+          <button data-oct="0" type="button" class="oct-btn tab-active px-2 py-0.5 rounded border border-[var(--border)] cursor-pointer">中音</button>
+          <button data-oct="1" type="button" class="oct-btn px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">高音</button>
+        </div>
+      </div>
+      <div id="keyboardRow" class="grid grid-cols-7 gap-2"></div>
+    </section>
+  </div>
+
+  <script>
+    // Embedded 7 user-recorded scale MP3 samples (base64)
+    const NOTE_MP3_B64 = {"1": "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KivmK7KRzov5bdHp/mTWJOEdiq3T/9L1mvVtX5exVKqBgIUcUGMZ1KFmuUtpUcoDkU8b2hIACtx+n+jT4mCGpcJDI3FmUvDLyAP/82LElB9j3rROwMT3qjdRQFNYEX2MSEZLLr0vNQal4RkvnSpmln+m05+fWa7A2sXnB+SA+XPxe1H5VY1FUhyGKZnNUZxny9ram/v35X1IHCIAAoDMiwqIwESeCwkAhq/KzxYkM//p/+t/ELmDLHLlY87VcJsaYrBVgmbp0qLGOUpaVRjpoELYdyrWXxTmdOH4Q4yqrFVAn7fn1l2b//NgxKYeye6ALtME0HIk2Vmaa2v/FVLVp2KRojbZq8rfPnu2yddVZEwcASrLM10RSaJxSU5T5U2idc/1JaJyRsU+PGkSlkYSOtGjYSCRH7gWB0lflsJEVUxBTUUzLjEwMVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NixLkdEhY4AMpM7FVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zYsRvAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=", "2": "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", "3": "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", "4": "SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/83DAAAAAAAAAAAAASW5mbwAAAA8AAAAaAAAQoQAUFBQdHR0dJycnJzAwMDA6Ojo6Q0NDQ0xMTFZWVlZfX19faWlpaXJycnJ8fHx8hYWFjo6OjpiYmJihoaGhq6urq7S0tLS+vr6+x8fH0NDQ0Nra2trj4+Pj7e3t7fb29vb///8AAAAATGF2ZgAAAAAAAAAAAAAAAAAAAAAAJAJAAAAAAAAAEKEFuLPWAAAAAAAAAAAAAAAAAP/zYMQAHZnqGAFYQACVsrVOy9sAMAYhF6FgzQw3ONRgcB1S95hGXTaIZTmcaC7r5Yblb/gBAWDixc+4r/3e0Fxd+K/+/RER3uA4BQAoHghgAAAgeU73oLi7vwiaJ//u7vf6O96IKJXJYuLjgQB8/iQ4Jw/B+CAIAmD7wQDH/WH1Ahdz6rSmWxiLXYrnWtZqq0NQ4ymMw4WAu7GrEP/zYsQYJlLu2l+PaQL1UbmmFsP0TMg4QwHcPclA55kaB6HsdJVKFgYDwFiOIrmBcKZMGENByD2Ky6Y2dUokuaD0KBqhc8s4Yli3sXyXW9aJdJJuktF63QQ/TczMkVepnWPUtdWZpITNNMehclw02ordaVX9nqbp/+ndTILd/1oOZAUNMf//QT7EWySH5MVqhVKACBctstsktsctgAb/82LEDiN6cuZfmFgCpgEdWGZffLnJyv3K2XO3Easkci3AwmPvIc/YTPQCIqTzVAnBgaEYcHmpgSj41Q0YWFp9nRNXpyDh/XNFzyRqOw1bUuUM1r8+iuddsVb53a18NmnVSTl6qI2HUHNQZmjK/a25c812z/7NdjKTvv7ecs+ceaBx+YC4daGEYtBAzE+UI6QGndEH2QUa816YeCNm//NixBAh0dq4AZnIAJUG4cW3BMZe0CKniCoA6hb6BGXLVnYEgh/WDw1fl1PT6xpHLbnKaWU0utctvtCXygd3L0Syy3f7//ADM3nbeWRuhgKB2s1973vG13vd0E5e7zD/5vX///+s//v///nSVp2nu6MGjiiweVVC4jb1GQGB0MfkSLSyVaHAkAgdv7vdgrLCu2MFapG5JtqnSSiPyP/zYMQYJhq60l+PeACNTKfw9RKwYCJHKXuBCFqfQ3medie7lGc3u580RSotGYa4tGlL8gnrl1h++3PvdNXU95lEnKLPxDtmZ78WzrWGt9rW//Ni2dYr4rDqmcfGY+n8d/iJH/pTVPpuq+lhW/+f//rNd///7eTXXajnZ8UtTxP/bMBhgRrDwq6XUp3//UpBsz5RECZDrhAQM3wTyf/zYsQOIwo2oAGZeAAlrGAihLFB06FoAr0Q0EQql4gYFwLgDTQklRrqmp6GRHM84d1vGmtTEDfmt/SIr3FjUbMzUfNuI2NaXZ53lcqwKLktrNjcKBEqrP703Fln+IkKk9rf63nW/f619QKMEkG0e9Nya82KfUbW/v63JmfBlCZUcePm09IIH/WxhzRVE/AAWMMwABkL6dVw10mU5Oz/82LEESPi0qwrmIAABex+b/ui47rAECDajx0UAQMXIAtikhzjqB4QQIOai4jZBtIiJPqIkaqRZnTQYmTiRsiktVSCBkautZiTBFydQQSmSJqiyn+taS0OkYlIjn12rVWkaJpfyHjmEwRcnDVJFbXZFU2uv/rSr/7oJmBwsqNloHifNGAlQV0u//ogRQIBTm4AaQvZu6qTxrsKg3DZ//NixBEhefKoF9hAAuJbqoQMy2SsBXRKnWZLYg2lvbsKeGh6xKMhwqHQlDwRxFFoiate6WOe545Q5RlmNDmNXzHHEWSz1TcX1//e3NQ9NcdrEmlSAiP9KzILNQERMLAUSAUKgkLyQqkGbzFA590UhQJBYldoW4tceeeA4ZlRZQHeLIBQ3LZtLLvR6ccOPVISpkaBdUy0tspbFlZMsf/zYMQbHrq63b5KBWq22HxfAnnPKyDCRErs/em09XlsKYT/4qkx4sDhTMWXtHKD7Pd1lqHJHX1+mzIzyqc4GdxwgVjEGIRERjOd/+n7673QjSO6BAkA0Nh9kuD/CmVV+ybeGirQdFAMba0tFB8T1b3HcLObNP1WuDxMNRqsviGkHPQkgX41y5tUSzO+Hz1k8RpQggTk5enZ89zhk//zYsQvH4q2uF56St2//4l1DxGmbUMgeWAgDaI1FphGlDdvWDskL0F7C6dcP81lVld2dFRnkOJEFhAeJOK21szpf9X/VLoqWWqlGsIh4GJkVm2dVQprm2//t9ztKkYBd8rZVDDBLTOXLbK7KXDXE7gdCGFUwQMLhTYVI6zxv7DUj5KqMwTFUqgkcPDRAaUz1EoqweMNDqFTSyPzCwj/82LEQB8bUqAXWCgAioBHGztvIeICDIJrO9CPX9/t87kOZTkzM9bWIv511+2io1LLfILkKc9Nc7oT/99L/ce6v78zFL1qvHGC9cPvfef5fwJbHo0mRUZA06AExGBMaU4BKSY5kRHhIs8QzikSyTYG3BhiAqABFhTRskQZEUuMgT5Cm7ppqQMhzDEjzhdLJsybKc4dJ1JMulxJ1INe//NixFMjgvq0VZmgAbnSuRA3RUksyLxYPJ2T+qxugybXWiZnak6l2WcRf+pMzsrV2dJOy7deykOnuj9ak2WpS1r/Wp3dA6DbCm23EBIlytBGzgCAX0ZIXxZAZEuIxpkihoLJk0QKNAkSbrQZYa6i7Gvwl+iumZAemusiL1IElUMNxZRLpTFI1Vo7GDL3mVy7UJnp3Clp3Hhcgkcsjf/zYMRVLlJ2oCua0ABAi5VDFb5a/ebFaS5jSW4hCL0P34PTBWui08skj0tl1XmX5ZXbH4b73DDGJ0dqlyud5KdTVR1t01rf//65zUsxv4/3//5VE6eBIHr2ctd+7z9d//qiVrJR5ttNyICAqgH////FVUBB+vcBpslpLqGWNfl8rdtg6Rit0ehhBCX1ML4S00qzDbhAQ2AbITqT4//zYsQqIJmixPWYkABYhx8ujyaF4pEBRRonkziRqiUmSUtndNZdJwxPlx01rMWWUVtsYmBsgtNVjFq0moN2QPFw0atcxYRDgMXBwRmtoSPgZ+MLMb8+APjBE0JAtQ8g5rmdf/FjKuqkETI45HI1JJHHA2jS+m+PNoZRyI4S5/B/AVSiSor8xSghheI3AZB4zIXHiv3N2Y6jOtczM03/82LENy4bEtm/j3gCXD9xV865s/vEzFtiGW8sapV8MYTSrV2fsaqehw32W9RrT+zhE1U5bW1WJDnVL7dNTKzq92/ZI1I82nkDeK5re72to2M6+K6h854zgzQqP8RcR857CrYF651b/7xuNqBu2NwLfG7+kzyWPBZ7b8eaHPjNW7Wlb5YuaeEDP/rhh//DtXeZzQvlSqroPQPTsVau//NixA4h5A6kAZmYAeQKzG2snuMFmIQAoACzDtRIkPJeBTQgALLLpVdFkQ3wpm91kOZ6RPpGkvJKXR0lIm7JGiRmWy8yDWJ10nycJkuIpqMi9dC9S6/VQb9lqUbf367dX00FprdX0Ff+/V/V26rutOmkgkggpD///////umm9TOg2meTN2D1oDBibSiSJhUAZTYm2Y8diu+DOXeagv/zYMQWJUIC0R+YkAI8NegUQoYcqSENNUOEZgjULuFwG5EySD0lCkBljUbJsmTJNGpiXdM0M0y4aM5scUtNdSJgx4rqPXJruozMDY1UbOtu51z54zPoJJrdS0FUG6t6CZubE8Xy+y3UyTugaF8Rc+p/pWDoTOiVmBBUREw5iyv7bZYFQkHRFUBHtfUZAoyAcqyR9qlPUghcjiqQRf/zYsQQHvKWsE/YKAAFCGcpjhj080DgKIv+0+L2bdDg/EmFgEDgISZBKrujuktpjB4We+tPZaiYfMP6qp3UeakhNTnPX/7++gmd2FBofFymdPyMf/O6E/85yBwhwH4gBAEP/6gA9AIBj+gEAyIDgHeD4Pg+0WYGHE0CZI1hIXibZr6aaVqgLG3UXKgjgYVEBUM6LfhdbfKXxeagJ9r/82LEJCAyxrRNWEAA1H6ULlCj2gqeMHkDi3hO7eqWbTpXhN4S6qlYYYooaKyu0XU2zNHcdTVt8///cNe1sxTVDmjGWTYua/6r//+G///WuWUVJVatThZpU0aGwaDrPI/ERv/4mDuIiX41jAAAACzW220t0uSzW2NYCuhIC+3mCPk0oSmJyhyCP1zXiDG6JiSBoPctMS+TyQGSSZHH//NgxDMs43rKX49oADgUQpjhKJkXziMSQ3LFGJq91JOtazZmrR1S8YKaommUyKBkmpaakjrKUh0FM6mN0UzcmmvRQmLrSMzBjydJqazcYQeQwBJlE3NDjXQROF1jJR9+iymdmoIJXa92mBoOQaxlmZkxoZn3UylzI4bGLVKf//6lNsq6jQMXOOKVeCrOpUHjTbSFzJlk5vyzm4Sd//NixA4e2qrMX89AAg8naPL4lTFUwj5SM71Xya3qGYjvcI4uZU2kDnFxxYficHAAgqH7ihApPBm6OPqzR8Q6EdzSwvBSY2x09f61//NVCW13b7wXDHsiEqItM0RMc9V//Nx/3/esLDSsHWEgVVuCrf///vWzUTJJGl0KJURAvxgSBIAwVVMY2igw0OGErlgEojWhuoM0YG2QfeJllv/zYsQiHqkqrB7CRsgtRBI+YBYVJZBZZJt+WHczeQlUmZrE6pb75EbAAQYY2eLiYcC4UDYLmKbNtBYs04Hg6JZH/Wt3CoCSEgKAiZIKgJAsPInfegKpaeZ6r0ekilyhZYJEhdgwlQq0kpdPpGW6JFJ7tYTGIRycMIlM1gxIUMRWpkxIUQ2GRK+d9xZJK31dWMigIMPwy9KsM1WgKqr/82LENx8J2qw2zgaKsNWbLY1RVZjVBV1jalnzX+rS++f/k2upZ1Y1DAUBFQEAjZLT6FhLWAmvUsFgYHow0DVP1DoKW/0nYsGhrSFQLCKCpI/KqiDRBDOmTK3MeTpehHM0pwEWZg6fDJzSxA3KVgOCEQcZdVEwjQh7blsD35d2YUvpnQosa1vM1XJY5GUf6sXcRQSmi2iWj6kdI2pH//NgxEodot6ABssGrP//qX1gc5aht1S1oboJy1b2/n//q355kfSI5SPsI+o6OhUEDik+hiuFeSne2hLyTChtrLLVDi7Sf5qerstKr1G5Bs3HJQAYRjAOiGjLFbsO4BSEbZlnt7aRlUtAVBiBYPhxQD5m8S67PWnOnLMu2ts2hdOnyScA2OBGQyydKmYrZaqNfX+7X//6QoEOpRgs//NixGIeQf5ECMMG2D2NVgFQGhIGQESX+FaNYo19TK4UEgFrTEFNRTMuMTAxqkxBTUUzLjEwMaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqv/zYsRvAAADSAAAAACqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqo=", "5": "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", "6": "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", "7": "SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/83DAAAAAAAAAAAAASW5mbwAAAA8AAAAaAAAQoQAUFBQdHR0dJycnJzAwMDA6Ojo6Q0NDQ0xMTFZWVlZfX19faWlpaXJycnJ8fHx8hYWFjo6OjpiYmJihoaGhq6urq7S0tLS+vr6+x8fH0NDQ0Nra2trj4+Pj7e3t7fb29vb///8AAAAATGF2ZgAAAAAAAAAAAAAAAAAAAAAAJAJAAAAAAAAAEKHmZD52AAAAAAAAAAAAAAAAAP/zYMQAHtIKMAFZmABQdl8aSoAAhkFGUMkwBSTiiOBYFKMxAopklmSOGBr4MUUv2jIYhRmEAYhoCR5ijgdIAbjBaYLWFoYXPh84oMUGGKA1YIKCyCCGi01F8vm7mBcIoTho//6aaemm/1Jp0EEEEG0EEENBNPQb//0003UZl83TB//yjuGOJAQVqWHILatmt1dq2dyAuEGdn2yw3P/zYsQTJML2wb+YWALvyHJjkMVYu3SowAiwgVAMZAD4w2BBANUoE4PBoMUWk8jExQPxcSSUdcOxwiInDezU4TVMdh01MF9tnLNOXLL9Q2H1dQf3Phefesb0mzmpt7Htjb/oLKM/m4rtg/mlfWxdny17PqK/9lf//0ZTZ+vZf8e9r2LoHCD////ylIDAahAC/FgUbQzUwLkjoYUTmdD/82LEECNaEpT32ngARkgpiywC3G6Ci5o5y43PEetCA2X2JgE4xBx2cO6gLLBghFuMTIV1qjvWJtXT+d0tI0vSNV0V5NGZXKsivZHOPFhXgXrPXXlpDo/gRt6xiXF6X3S3/3r4zrGc/fzi/9/vX///////19VkzAvEPtces/WNcVBU6Ig5//X/xJ0qClTcuy1HArkXGVhPDKXRtF9L//NixBIjG0K0NnjRP9gsxNgtANgSkNvT6FzlCWwvDx2rMV3useJI6Z6B2EsIYpAhOBnu5olffT9wyCwgh+Zx4otC1HFhP5/355GZGlinl59J89hFun+XM/2I+dKzSmXx1RSxEPc4KPNI99PVZ8aj0v+ertFupGUJ49h9R492HzQZohaX/sd7NRp22sAXDHNFxKcRRlLjIGQJkZjEq//zYMQVJOI+0D9JeAMwD+7L23X/5/+a4tv/43bMWurVrR9GlULczUYoczkpYSOVRzD+FtSCvLoXdCDLPk0gtZPCKGKK8N0GYMgNWCoOMDQSxaDzQCac4CnXiDlsCRiYAIgQcCUCDiADPHiSYlpOTSQ2FLJDkiaVaoQtwOuIp40J7Gis8j3aj38YKwaVAPrrKCv/Abopg/QBInFpJP/zYsQQI3n6sFWZmAAAOMMSkww0vRCKyF1z2QDGzWEb0aRmLeOYDecDpockTaPJByLlcLGxQI2yLFMqjmGDzMcJMnC6tlILMzc+XnWo2qqPqQqUmZpGSLUTNkkk7HTU8cNlMxlSUtlqU6NJB1Ky4g/Wk61mK5uYg0DKkpAr3lb4jeHzb67AM08zkNIBqmSV2URl8AQbPiSFh4ASjZb/82LEEiGaqrBX2EACKpqroUDxX5uQ1ulmJxy1oJMqBuuMBhpWBqSs5wgOYWcPV42gtnhJarjIGsadTpL1f8q9rUOlpdNMLaXDd8U4zWlUdF3F/+3PK1MQ/xz/79dturcpMbVDQsoxRQ8SCRY/b+C5wqJHtFyFSOG5oLgwhwtbk221gC4PhdAyyosYXKm4BBGUZcdb5IFrSFIjWxNT//NixBsmcv6oDsGXTZlrfv7J24tyQTJ9KLTsHSiMXLGU3D7DFBExGuTkTfd/4fjHOFGABSKRArHoszqeKROn/3K8bLwm8XosomQe+YcRSLW+P7p9W2dl+zruor/j/////+Wdc1bmw9V0oG69ORQeZDMEUNRuIEwJ5kXGpUk9jiSbGKUvOJU+2aQOf6WbIt9xy6qhOBleicgSpbRHHP/zYMQRHxLKzXdPEAKFtAWTlL68JdKjs5zXc0tLFK/QMBCbGAgIylM/mFGYxndGRClEvM5QboVrICdDZWZntmR33KpS72bL65kMajubXVmq32073qu9l2c8UKDEcU4wAhMxFToVG2Fjw0WXUxz9KNofIRr3sJoVapUABe8kH4QAuWWWRxlq8lQm6HDSUKDFqFzWCGRmkWowSFEshP/zYsQjKKJylFWamAFACCAPIEKAOShOoNAAgKJkGAgbJDSyaNwGJDMHBSLDli3DIlM1J0umBiKmog4t5RMUikbpqSZ0y2dSRLyJgipJJFlMozeuX3WoomJeLxkiXTVKiia0kXUk7mRvamkktFF57XUtXW6rM6Cuu2it1upzJExdCfs237x1rnoYeKaJtcUiOAgcztf9695+7N8FoJD/82LEECRCgs5fj3gANqmkNxQIWc2ZVCeT1uMsYbOh6nS64ycr2KuhoKjJw/a3Ewl1DGkYWVkcVM6j+RwY38eRn3TGM7mj0h6ct0vXwv8Z+rzb14Dg56/p6VzX41iN8ZrjP/xTVPma+//4HtvUGNG38f/OMbeYz///Ej41DtEfv98KhMq32QqIjKNSP9YaEHXvDKBEQy9QyIAhRN5I//NixA8jag6UK5nIAFeNQwFcAJwxnTvMEcAZEMjoD2vCgY5O0JZKGLMDAERYLIqXs2hqJuwcyQcQ/DdIOt/As1lxIR+L2dLar5Vd5fzn/nUvW70rptVcf3vP9bw/LPueNe1nP4yzWvz5ay3rL94WNZ93vvMP+rYt3//8f/n//1rX1v1FixJn7rG9sLoAjySSOAyOSACgZz4czCFoBv/zYMQRI7rmwF+PoAHL8gplAgA6ggJUTCumqbQyxGA3hNBzBZxRDvADEA+EgI0RmiYJoAKGcHPIYNE8bmBMmsjykaon1qSMUdTlYqGJ8uOxsbIrp2ekig6CCaCSlqUgmXzc0RWk9md1u6Ggmi16m/k6mgpF01oenU6mbWqj93d/80ZS6VJ/0TFDWDP6CDvAJnabjqPRDXUQEbWIMv/zYsQRIto+sBWYmACUaGcgcMpSYiz0UxRDdAKvNRrAGDUXxHwnYMSibCZFsccsgp4TkRAwUNUSiWiLy8RYpLpIqJ9+OcbNZSTvq6DS5rTRMWUtbl5jJJSE0QQXW5iTLud0lu2p0NaaqboIMq2tlGqpianHxYGz4wyZ95d5/rIgcUDJv///8qpOkCGACh0Cl1xgMtOUBRyPtVSAb9T/82LEFSUqgrpfmGgAMjMPlwEjFKm6p6zjqNMDCvqiOEJ4Xw+EjGMF2HgTS8Wlp4OcfLqZLFhqdOHSRoql00qWQzRkmJE92spSJqi60UqqnMloKJUyQMHNDBk2TTMDMumxonXWlatlJ6L/qPXa/5dR1O/6J08SRkSw7R2mh8OnMpDu7VCYQU9hUUPhUMXQDXm4nJLjk8k+Oz1UXeDY//NixBAgS67Nn8woA8gvOCWdq25Zdai+zSt0jig5oHERcYcCCCKwkcWKQPB0jkGu2yKzpLqruY42hmIMiQcFJz0OL2Ss1iqNKqmKjlvZKElmKSSy0/nu6dJEuf9/2IYQHlRyoa60Vnb/69nUhUdjOrIzykcrGM7aKQWGTdpRKr2sk5cKGIrYzeilyphUhei2GmttjNV2/8BE6a0S3P/zYMQeHmqqtDZ5hwZDCaFjSrnEhSsggLZAeY+tD2Ec0I84mDFm2dyT8v2M9WaCRImChWx/6iZmbjEWvnGiQ5I56I9hf///8/85IiJQ+iaE7noECADD4gOnNzfxk71Oc2JzByAgEbIoRVUZrQMLWnFvLssKMlBKDdN4bgu4kJ/Fvd7f7gJNHNDIFeVpsOmxSaJsWPFo7iaeRdM8/f/zYsQzIBK6tB9PWAHTv/9rudv3Ft3f7rir//d/F895y2mx+Ezqx4kpSoea42eaE8GQTjIEYeVR6dOdi2ti/a66UdKLUDY9JOcSTWCcuia20798nYRaisbfg1XbVqA0FhRKJsqNWsAaLjx1rMqvBwRxIPqxCSwEg5NGSTKxwaAiZDA4QFOjqMzEmwJgNEXCZJEwZH1DbIoVC8QwqUz/82LEQijK+s2/mZACvjlE0XScWTi3K6zzpmpcNS6kktz63K7tSWgcMi+xgtRWQTL5cWmg8zLhw6pTsyNZkzJppGCOYL110XQZSaKlt7LTSNDR7dSSaa00kUzq6vUZLRUYnnRdVPmiKSBUdA0e5CqAAAZYBBGCdisXWJDgVEWOtNOFOgEMlkkqmWJKq/E3RYrR5sqOZm5Sk5F3q/sO//NgxC4neqK9VZl4AAZKAeVn2ncU6xv708jN1M9bcRJqbl71hs+hR5JYdbQqxf81+avbWkq/eODY9l1O3bfVetuMb//kvq1strBFVy7P1qY7sEypVW8axqmtfGN5r/8VrjWZd1RiVZoKtkV7fAzml8/NoB44d8AgrEw/hJEKyDdcvyO9FlKoErLnR+R+QyeEkAROpILk3J65lEkl//NixB8cSZqsF9hYAMt6h81sDRutNMVfCasHHWe+6vd3EOqafFPi6+uJu4fExvrY+M+kjdZ2pc6us1lWgibQIRc5SKmmuEihx4VrOpi4EaAxCNvAbDgORuj9zB0x//Yq4RqSOSW7kXMrBYS2QjoUCwAQeDpDGWCggS8WVB8Ejx8ckjA+sWFrFVuIhtxgoefMD6pxohMqo0qu3NdNFf/zYsQ9IDrOyP9JQAIz2JaRu55njVVV+ma5l14hpqpniOJWZ/lrZZhSFqUiWuJ7Vpx8/UJe3QoyjEgcY2YWQIwWA5EHWIESgE5N/Td6U6UHU4AAAAi7a3Uq7WmAImwfFaVaDJQ55aYtzDzDR6TLiwBb7iwy+UAtpdl0G82MYOEUtiZCdRmsnsadD3+7xXr2uq3xGpGl2nUJ9XurW+r/82LETCTyurGfmHgA8fd7+lasNs/7ziTPp8wIm6UpjFs+3tb/Hi/f1umvj+HeJT/OsV1bL1gvuDu+s7xrxNbzTHvWHHiaxnWv//4MK1sYhZBXxRxRZIC7gAAEtmyVcqdSAAYyMIbCzKu7TKEsXegJwLwoNHQy8LvQdAsMK3mIBTU5IHhK2Aj4aPjT1nTDKoXDmaYhEaozImxO9dnX//NgxEgtsrqWX5jIABXenKJ94co5FhJoZry2Uw/YtS2mht4JTDtSbtzN6a/W+b5jjl/yB34XB0Hw9KaCVar1crtNfx1+t0tXLDvK9ikl9JZo6TmfbV7/1vXe/ruP/ljj+t8z/8v+Xz8Uf+G3Yj78z1mzfsa/91fu48rZKSDdMuCpihJQCq5egusAQIOtNlvJU7TDlAkxndoH+l0R//NixCAaAN40B9jAAFMQQEyJNBV/ICTEUBFStlC5khkimuzv7pZbyVP9ZrRqm7VpaWlyljwlug0e/6gaWCo8NKDviLKu//+v+V//y3Wd//5YGniIGkxBTUUzLjEwMVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zYsRIAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU="};
+
+    const SOLFEGE = ["", "do", "re", "mi", "fa", "sol", "la", "si"];
+    // Major scale semitone offsets relative to C
+    const DEG_SEMI = [0, 0, 2, 4, 5, 7, 9, 11];
+
+    // Built-in Classic Song Library
+    const SONG_LIBRARY = [
+      {
+        id: "molihua",
+        title: "茉莉花",
+        subtitle: "江苏民歌 · 五声抒情",
+        meter: "4/4",
+        bpm: 100,
+        score:
+          "3 3/ 5/ 6/ 1'/ 1'/ 6/ | 5 5/ 6/ 5 - | " +
+          "3 3/ 5/ 6/ 1'/ 1'/ 6/ | 5 5/ 6/ 5 - | " +
+          "5 5 5 3/ 5/ | 6 6 5 - | " +
+          "3 2/ 3/ 5 3/ 2/ | 1 1/ 2/ 1 - | " +
+          "3/ 2/ 1/ 3/ 2. 3/ | 5 6/ 1'/ 5 - | " +
+          "2 3/ 5/ 2/ 3/ 1 | 6,. 5,/ 6, 1 | " +
+          "2 - 3/ 2/ 1 | 6, 5, 6,/ 1/ 5, - -"
+      },
+      {
+        id: "twinkle",
+        title: "小星星",
+        subtitle: "经典童谣 · 明亮轻快",
+        meter: "4/4",
+        bpm: 108,
+        score:
+          "1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 - | " +
+          "5 5 4 4 | 3 3 2 - | 5 5 4 4 | 3 3 2 - | " +
+          "1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 -"
+      },
+      {
+        id: "ode",
+        title: "欢乐颂",
+        subtitle: "贝多芬第九交响曲主题",
+        meter: "4/4",
+        bpm: 112,
+        score:
+          "3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 3. 2/ 2 - | " +
+          "3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 2. 1/ 1 - | " +
+          "2 2 3 1 | 2 3/ 4/ 3 1 | 2 3/ 4/ 3 2 | 1 2 5, - | " +
+          "3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 2. 1/ 1 -"
+      },
+      {
+        id: "farewell",
+        title: "送别",
+        subtitle: "李叔同 · 长亭外古道边",
+        meter: "4/4",
+        bpm: 84,
+        score:
+          "5 3/ 5/ 1' - | 6 1'/ 1'/ 5 - | 5 1/ 2/ 3 2/ 1/ | 2 - - - | " +
+          "5 3/ 5/ 1' 7/ 6/ | 1' 5 5 - | 5 2/ 3/ 4. 7,/ | 1 - - - | " +
+          "6 1' 1' - | 7 6/ 7/ 1' - | 6 1'/ 6/ 5 3/ 1/ | 2 - - - | " +
+          "5 3/ 5/ 1' 7/ 6/ | 1' 5 5 - | 5 2/ 3/ 4. 7,/ | 1 - - -"
+      },
+      {
+        id: "tiger",
+        title: "两只老虎",
+        subtitle: "传统轮唱童谣",
+        meter: "4/4",
+        bpm: 116,
+        score:
+          "1 2 3 1 | 1 2 3 1 | 3 4 5 - | 3 4 5 - | " +
+          "5/ 6/ 5/ 4/ 3 1 | 5/ 6/ 5/ 4/ 3 1 | 1 5, 1 - | 1 5, 1 -"
+      },
+      {
+        id: "birthday",
+        title: "生日快乐",
+        subtitle: "经典祝福曲 · 3/4拍",
+        meter: "3/4",
+        bpm: 108,
+        score:
+          "5,/ 5,/ | 6, 5, 1 | 7, - 5,/ 5,/ | 6, 5, 2 | 1 - 5,/ 5,/ | " +
+          "5 3 1 | 7, 6, - | 4/ 4/ 3 1 | 2 1 -"
+      }
+    ];
+
+    const PRESETS = {
+      canghai: "6 5 3 2 1 | 3 2 1 6, 5, | 5, 6, 5, 6, 1 2 3 5 | 6 5 3 2 1 -",
+      castle: "6,/ 7,/ | 1. 7,/ 1 3 | 7, - - 3,/ | 6,. 5,/ 6, 1 | 5, - - 3,/ | 4,. 3,/ 4, 1 | 3, - - 1/ 1/ | 7,. #4,/ #4, 7, | 7, - -",
+      mary: "3 2 1 2 | 3 3 3 - | 2 2 2 - | 3 5 5 - | 3 2 1 2 | 3 3 3 3 | 2 2 3 2 | 1 - - -"
+    };
+
+    const GEN_STYLES = [
+      { id: "guofeng", name: "国风五声", desc: "1 2 3 5 6 · 江南婉转", meter: "4/4", bpm: 92 },
+      { id: "canon",   name: "卡农随想", desc: "I–V–vi–iii–IV 经典循环", meter: "4/4", bpm: 96 },
+      { id: "waltz",   name: "八音盒舞曲", desc: "3/4 拍轻柔摇曳", meter: "3/4", bpm: 110 },
+      { id: "bright",  name: "轻快小调", desc: "A–A'–B–A 明快民谣感", meter: "4/4", bpm: 114 }
+    ];
+
+    // Jianpu parser
+    function parseJianpu(text) {
+      const cleaned = (text || "")
+        .replace(/\|/g, " ")
+        .replace(/[\r\n\t]+/g, " ")
+        .trim();
+      if (!cleaned) return [];
+      const tokens = cleaned.split(/\s+/).filter(Boolean);
+      const events = [];
+      for (const tok of tokens) {
+        // Standalone '-' extends previous note by 1 beat
+        if (/^-+$/.test(tok)) {
+          if (events.length > 0) events[events.length - 1].beats += tok.length;
+          continue;
+        }
+        const m = tok.match(/^([#b]?)([0-7])([',_]*)(\.*)(\/*)(-*)(\.*)$/);
+        if (!m) continue;
+        const accStr = m[1];
+        const deg = parseInt(m[2], 10);
+        const octStr = m[3];
+        const dots = (m[4].length + m[7].length);
+        const slashes = m[5].length;
+        const dashes = m[6].length;
+
+        let oct = 0;
+        for (const ch of octStr) {
+          if (ch === "'") oct += 1;
+          else oct -= 1;
+        }
+        let acc = 0;
+        if (accStr === "#") acc = 1;
+        else if (accStr === "b") acc = -1;
+
+        let beats = 1.0;
+        if (slashes > 0) beats /= Math.pow(2, slashes);
+        if (dots > 0) beats *= (dots === 1 ? 1.5 : 1.75);
+        if (dashes > 0) beats += dashes;
+
+        events.push({ deg, oct, acc, beats, raw: tok });
+      }
+      return events;
+    }
+
+    function formatEventsToJianpu(events, perBar = 4) {
+      const out = [];
+      let sum = 0;
+      for (const e of events) {
+        let s = (e.acc === 1 ? "#" : e.acc === -1 ? "b" : "") + e.deg;
+        if (e.oct > 0) s += "'".repeat(e.oct);
+        if (e.oct < 0) s += ",".repeat(-e.oct);
+        if (e.beats === 0.5) s += "/";
+        else if (e.beats === 0.25) s += "//";
+        else if (e.beats === 1.5) s += ".";
+        else if (e.beats >= 2) {
+          const whole = Math.floor(e.beats);
+          if (Math.abs(e.beats - whole) < 0.01) s += " " + Array(whole - 1).fill("-").join(" ");
+          else s += ".";
+        }
+        out.push(s);
+        sum += e.beats;
+        if (sum >= perBar - 0.01) {
+          out.push("|");
+          sum = 0;
+        }
+      }
+      if (out[out.length - 1] === "|") out.pop();
+      return out.join(" ");
+    }
+
+    // Seeded PRNG
+    function mulberry32(a) {
+      return function() {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // Procedural Song Generator (4 cohesive styles)
+    function generateProceduralSong(styleId, seed) {
+      const rand = mulberry32(seed);
+      const pick = arr => arr[Math.floor(rand() * arr.length)];
+      const style = GEN_STYLES.find(s => s.id === styleId) || GEN_STYLES[0];
+      const events = [];
+      const chords = []; // [{ beat, rootDeg, name }]
+
+      if (styleId === "guofeng") {
+        // Pentatonic A - B - A' structure (16 bars of 4/4)
+        const penta = [
+          { deg: 5, oct: -1 }, { deg: 6, oct: -1 },
+          { deg: 1, oct: 0 },  { deg: 2, oct: 0 }, { deg: 3, oct: 0 },
+          { deg: 5, oct: 0 },  { deg: 6, oct: 0 }, { deg: 1, oct: 1 }
+        ];
+        let idx = 3 + Math.floor(rand() * 3);
+        const makeMotif = (bars, targetIdx) => {
+          const m = [];
+          for (let b = 0; b < bars; b++) {
+            let rem = 4.0;
+            while (rem > 0.01) {
+              const opts = rem >= 2 ? [1, 1, 0.5, 2] : rem >= 1 ? [1, 0.5] : [0.5];
+              let dur = pick(opts);
+              if (dur === 0.5 && rem >= 1) {
+                // pair of eighths for smooth melodic flow
+                for (let k = 0; k < 2; k++) {
+                  const step = pick([-1, -1, 1, 1, 0, 2, -2]);
+                  idx = Math.max(0, Math.min(penta.length - 1, idx + step));
+                  const p = penta[idx];
+                  m.push({ deg: p.deg, oct: p.oct, acc: 0, beats: 0.5, raw: noteLbl(p.deg, p.oct, 0, 0.5) });
+                }
+                rem -= 1.0;
+              } else {
+                const isEnd = (b === bars - 1 && rem <= dur + 0.01);
+                if (isEnd) idx = targetIdx;
+                else {
+                  const step = pick([-1, 1, 0, 2, -2]);
+                  idx = Math.max(0, Math.min(penta.length - 1, idx + step));
+                }
+                const p = penta[idx];
+                m.push({ deg: p.deg, oct: p.oct, acc: 0, beats: dur, raw: noteLbl(p.deg, p.oct, 0, dur) });
+                rem -= dur;
+              }
+            }
+          }
+          return m;
+        };
+        const motifA = makeMotif(2, 4); // ends on 3 or 5
+        const motifB = makeMotif(2, 2); // resolves to 1
+        const motifC = makeMotif(2, 5); // rises to 5
+        const motifD = makeMotif(2, 0); // settles to 5,
+        const prog = [1, 6, 4, 5, 1, 5, 6, 1];
+        const chNames = { 1: "C", 2: "Dm", 3: "Em", 4: "F", 5: "G", 6: "Am" };
+        const seq = [motifA, motifB, motifC, motifB, motifA, motifD];
+        // Build 12 bars cleanly (3 chords? 12 bars = 48 beats)
+        let beatCursor = 0;
+        for (let bar = 0; bar < 12; bar++) {
+          const r = prog[bar % prog.length];
+          chords.push({ beat: beatCursor, dur: 4, rootDeg: r, name: chNames[r] });
+          beatCursor += 4;
+        }
+        seq.forEach(mm => mm.forEach(n => events.push({ ...n })));
+        // Final warm sustained tonic note
+        events.push({ deg: 5, oct: -1, acc: 0, beats: 2, raw: "5,-" });
+        events.push({ deg: 1, oct: 0, acc: 0, beats: 2, raw: "1-" });
+        chords.push({ beat: beatCursor, dur: 4, rootDeg: 1, name: "C" });
+      } else if (styleId === "canon") {
+        const prog = [1, 5, 6, 3, 4, 1, 4, 5];
+        const chNames = { 1: "C", 2: "Dm", 3: "Em", 4: "F", 5: "G", 6: "Am" };
+        const chTones = {
+          1: [1, 3, 5], 5: [5, 7, 2], 6: [6, 1, 3], 3: [3, 5, 7], 4: [4, 6, 1]
+        };
+        let beatCursor = 0;
+        for (let p = 0; p < prog.length; p++) {
+          const r = prog[p];
+          const tones = chTones[r];
+          chords.push({ beat: beatCursor, dur: 4, rootDeg: r, name: chNames[r] });
+          const pattern = rand() > 0.45 ? "arp" : "lyrical";
+          if (pattern === "arp") {
+            const notes = [tones[0], tones[1], tones[2], tones[0]];
+            notes.forEach((d, idx) => {
+              const oct = (d < r && idx === 3) ? 1 : (d <= 2 && r >= 5 ? 1 : 0);
+              events.push({ deg: d, oct, acc: 0, beats: 1.0, raw: noteLbl(d, oct, 0, 1.0) });
+            });
+          } else {
+            const d1 = pick(tones), d2 = pick(tones);
+            events.push({ deg: d1, oct: 0, acc: 0, beats: 1.5, raw: noteLbl(d1, 0, 0, 1.5) });
+            events.push({ deg: (d1 % 7) + 1, oct: 0, acc: 0, beats: 0.5, raw: noteLbl((d1 % 7) + 1, 0, 0, 0.5) });
+            events.push({ deg: d2, oct: 0, acc: 0, beats: 2.0, raw: noteLbl(d2, 0, 0, 2.0) });
+          }
+          beatCursor += 4;
+        }
+        chords.push({ beat: beatCursor, dur: 4, rootDeg: 1, name: "C" });
+        events.push({ deg: 1, oct: 0, acc: 0, beats: 4.0, raw: "1---" });
+      } else if (styleId === "waltz") {
+        const prog = [1, 6, 4, 5, 1, 4, 5, 1];
+        const chNames = { 1: "C", 2: "Dm", 3: "Em", 4: "F", 5: "G", 6: "Am" };
+        const chTones = { 1: [1, 3, 5], 4: [4, 6, 1], 5: [5, 7, 2], 6: [6, 1, 3] };
+        let beatCursor = 0;
+        for (let bar = 0; bar < 12; bar++) {
+          const r = prog[bar % prog.length];
+          const tones = chTones[r];
+          chords.push({ beat: beatCursor, dur: 3, rootDeg: r, name: chNames[r] });
+          if (bar === 11) {
+            events.push({ deg: 1, oct: 0, acc: 0, beats: 3.0, raw: "1--" });
+          } else if (rand() > 0.4) {
+            for (let k = 0; k < 3; k++) {
+              const d = k === 0 ? pick(tones) : (rand() > 0.3 ? pick([1,2,3,5,6]) : tones[k]);
+              const oct = d <= 2 && rand() > 0.65 ? 1 : 0;
+              events.push({ deg: d, oct, acc: 0, beats: 1.0, raw: noteLbl(d, oct, 0, 1.0) });
+            }
+          } else {
+            const d1 = pick(tones);
+            events.push({ deg: d1, oct: 0, acc: 0, beats: 2.0, raw: noteLbl(d1, 0, 0, 2.0) });
+            const d2 = pick([1,2,3,5,6]);
+            events.push({ deg: d2, oct: 0, acc: 0, beats: 1.0, raw: noteLbl(d2, 0, 0, 1.0) });
+          }
+          beatCursor += 3;
+        }
+      } else {
+        // bright pop/folk A-A'-B-A (16 bars = 64 beats? Let's do 8 bars crisp & repeatable)
+        const scale = [1, 2, 3, 4, 5, 6];
+        const prog = [1, 5, 6, 4, 1, 4, 5, 1];
+        const chNames = { 1: "C", 4: "F", 5: "G", 6: "Am" };
+        let beatCursor = 0;
+        const makeBar = () => {
+          const b = [];
+          let rem = 4;
+          while (rem > 0.01) {
+            const d = pick(scale);
+            const dur = rem >= 2 && rand() > 0.6 ? 2 : (rem >= 1 && rand() > 0.45 ? 1 : 0.5);
+            if (dur === 0.5 && rem >= 1) {
+              b.push({ deg: d, oct: 0, acc: 0, beats: 0.5, raw: noteLbl(d, 0, 0, 0.5) });
+              const d2 = pick(scale);
+              b.push({ deg: d2, oct: 0, acc: 0, beats: 0.5, raw: noteLbl(d2, 0, 0, 0.5) });
+              rem -= 1;
+            } else {
+              b.push({ deg: d, oct: 0, acc: 0, beats: dur, raw: noteLbl(d, 0, 0, dur) });
+              rem -= dur;
+            }
+          }
+          return b;
+        };
+        const barA = makeBar();
+        const barB = makeBar();
+        const barC = makeBar();
+        const bars = [barA, barB, barA, barC, barA, barB, barC, [{ deg: 1, oct: 0, acc: 0, beats: 4, raw: "1---" }]];
+        bars.forEach((b, i) => {
+          const r = prog[i];
+          chords.push({ beat: beatCursor, dur: 4, rootDeg: r, name: chNames[r] });
+          b.forEach(n => events.push({ ...n }));
+          beatCursor += 4;
+        });
+      }
+
+      return {
+        id: "gen-" + styleId + "-" + seed,
+        title: `${style.name} #${seed % 1000}`,
+        subtitle: `算法即兴生成 · ${style.meter}`,
+        meter: style.meter,
+        bpm: style.bpm,
+        events,
+        chords,
+        score: formatEventsToJianpu(events, style.meter === "3/4" ? 3 : 4),
+        isGenerated: true,
+        styleId,
+        seed
+      };
+    }
+
+    function noteLbl(deg, oct, acc, beats) {
+      let s = (acc === 1 ? "#" : acc === -1 ? "b" : "") + deg;
+      if (oct > 0) s += "'".repeat(oct);
+      if (oct < 0) s += ",".repeat(-oct);
+      if (beats === 0.5) s += "/";
+      else if (beats === 1.5) s += ".";
+      else if (beats >= 2) s += "-".repeat(Math.max(1, Math.floor(beats) - 1));
+      return s;
+    }
+
+    // Audio Engine (Web Audio API with 7 embedded user samples)
+    let audioCtx = null;
+    let masterGain = null;
+    let reverbNode = null;
+    let reverbGain = null;
+    let dryGain = null;
+    let analyser = null;
+    let freqData = null;
+    const sampleBuffers = {};
+    let samplesReady = false;
+
+    function createImpulseResponse(ctx, seconds = 1.6, decay = 2.4) {
+      const rate = ctx.sampleRate;
+      const len = Math.floor(rate * seconds);
+      const impulse = ctx.createBuffer(2, len, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = impulse.getChannelData(ch);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+        }
+      }
+      return impulse;
+    }
+
+    function b64ToArrayBuffer(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    async function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.85;
+        dryGain = audioCtx.createGain();
+        reverbGain = audioCtx.createGain();
+        reverbNode = audioCtx.createConvolver();
+        reverbNode.buffer = createImpulseResponse(audioCtx, 1.5, 2.6);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 64;
+        analyser.smoothingTimeConstant = 0.78;
+        freqData = new Uint8Array(analyser.frequencyBinCount);
+
+        dryGain.connect(masterGain);
+        reverbNode.connect(reverbGain);
+        reverbGain.connect(masterGain);
+        masterGain.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        updateReverbMix();
+      }
+      if (audioCtx.state === "suspended") {
+        await audioCtx.resume().catch(() => {});
+      }
+      if (!samplesReady) {
+        const tasks = [];
+        for (let deg = 1; deg <= 7; deg++) {
+          const buf = b64ToArrayBuffer(NOTE_MP3_B64[String(deg)]);
+          tasks.push(
+            audioCtx.decodeAudioData(buf.slice(0)).then(decoded => {
+              sampleBuffers[deg] = decoded;
+            })
+          );
+        }
+        await Promise.all(tasks);
+        samplesReady = true;
+      }
+    }
+
+    function updateReverbMix() {
+      if (!reverbGain || !dryGain) return;
+      const wet = parseInt(reverbSlider.value, 10) / 100;
+      reverbGain.gain.value = wet * 0.9;
+      dryGain.gain.value = 1.0 - wet * 0.25;
+    }
+
+    function playSampleOnCtx(ctx, targetDry, targetWet, buffers, deg, oct, acc, startTime, durSec, gainVal = 0.85) {
+      if (deg === 0 || !buffers[deg]) return;
+      const src = ctx.createBufferSource();
+      src.buffer = buffers[deg];
+      const semiShift = oct * 12 + acc;
+      src.playbackRate.value = Math.pow(2, semiShift / 12);
+
+      const g = ctx.createGain();
+      const natLen = src.buffer.duration / src.playbackRate.value;
+      const playLen = Math.min(Math.max(durSec * 1.15, 0.22), Math.max(natLen, 0.18));
+      g.gain.setValueAtTime(0.0001, startTime);
+      g.gain.linearRampToValueAtTime(gainVal, startTime + 0.012);
+      g.gain.setValueAtTime(gainVal, startTime + Math.max(0.02, playLen - 0.06));
+      g.gain.exponentialRampToValueAtTime(0.0001, startTime + playLen);
+
+      src.connect(g);
+      g.connect(targetDry);
+      if (targetWet) g.connect(targetWet);
+      src.start(startTime);
+      src.stop(startTime + playLen + 0.03);
+    }
+
+    function playPercussionOnCtx(ctx, dest, isDownbeat, startTime) {
+      // Gentle woodblock / soft shaker pulse
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(isDownbeat ? 150 : 620, startTime);
+      osc.frequency.exponentialRampToValueAtTime(isDownbeat ? 65 : 310, startTime + 0.07);
+      g.gain.setValueAtTime(0.0001, startTime);
+      g.gain.linearRampToValueAtTime(isDownbeat ? 0.14 : 0.045, startTime + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.08);
+      osc.connect(g);
+      g.connect(dest);
+      osc.start(startTime);
+      osc.stop(startTime + 0.09);
+    }
+
+    function inferHarmonyRoot(deg) {
+      // Simple pleasing diatonic root mapping when a song has no explicit chord chart
+      if (deg === 1 || deg === 3) return 1;
+      if (deg === 5 || deg === 7) return 5;
+      if (deg === 6) return 6;
+      if (deg === 4) return 4;
+      if (deg === 2) return 2;
+      return 1;
+    }
+
+    // State
+    let currentTab = "library";
+    let currentTrack = null;
+    let currentEvents = [];
+    let isPlaying = false;
+    let playStartCtxTime = 0;
+    let currentEvtIdx = -1;
+    let totalSongBeats = 0;
+    let beatTimerIds = [];
+    let activeKeyOct = 0;
+    let currentStyleId = "guofeng";
+    let lastSeed = 1082;
+    let rafId = null;
+
+    // UI refs
+    const statusBadge = document.getElementById("statusBadge");
+    const nowTitle = document.getElementById("nowTitle");
+    const nowMeta = document.getElementById("nowMeta");
+    const nowSub = document.getElementById("nowSub");
+    const nowChord = document.getElementById("nowChord");
+    const liveStrip = document.getElementById("liveStrip");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const playIcon = document.getElementById("playIcon");
+    const pauseIcon = document.getElementById("pauseIcon");
+    const stopBtn = document.getElementById("stopBtn");
+    const progBar = document.getElementById("progBar");
+    const timeLabel = document.getElementById("timeLabel");
+    const bpmSlider = document.getElementById("bpmSlider");
+    const bpmVal = document.getElementById("bpmVal");
+    const reverbSlider = document.getElementById("reverbSlider");
+    const reverbVal = document.getElementById("reverbVal");
+    const harmonyToggle = document.getElementById("harmonyToggle");
+    const beatToggle = document.getElementById("beatToggle");
+    const loopToggle = document.getElementById("loopToggle");
+    const exportWavBtn = document.getElementById("exportWavBtn");
+    const songGrid = document.getElementById("songGrid");
+    const styleGrid = document.getElementById("styleGrid");
+    const genNewBtn = document.getElementById("genNewBtn");
+    const seedLabel = document.getElementById("seedLabel");
+    const genPreview = document.getElementById("genPreview");
+    const autoContinueToggle = document.getElementById("autoContinueToggle");
+    const saveToEditorBtn = document.getElementById("saveToEditorBtn");
+    const jianpuInput = document.getElementById("jianpuInput");
+    const parseSummary = document.getElementById("parseSummary");
+    const playCustomBtn = document.getElementById("playCustomBtn");
+    const keyboardRow = document.getElementById("keyboardRow");
+    const canvas = document.getElementById("vizCanvas");
+    const ctx2d = canvas.getContext("2d");
+
+    function fmtSec(s) {
+      s = Math.max(0, Math.floor(s || 0));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    function clearScheduled() {
+      beatTimerIds.forEach(id => clearTimeout(id));
+      beatTimerIds = [];
+    }
+
+    function stopPlayback() {
+      clearScheduled();
+      isPlaying = false;
+      currentEvtIdx = -1;
+      playIcon.classList.remove("hidden");
+      pauseIcon.classList.add("hidden");
+      progBar.style.width = "0%";
+      timeLabel.textContent = "0:00";
+      statusBadge.textContent = "已停止 · 采样就绪";
+      highlightStrip(-1);
+    }
+
+    function renderLiveStrip(events, activeIdx) {
+      if (!events || events.length === 0) {
+        liveStrip.innerHTML = `<span class="text-xs text-[var(--muted-foreground)]">暂无音符</span>`;
+        return;
+      }
+      const winStart = Math.max(0, activeIdx - 5);
+      const winEnd = Math.min(events.length, winStart + 18);
+      let html = "";
+      for (let i = winStart; i < winEnd; i++) {
+        const e = events[i];
+        const cls = i === activeIdx
+          ? "note-active"
+          : (i < activeIdx
+              ? "bg-[var(--background)] border-[var(--border)] text-[var(--foreground)]"
+              : "bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]");
+        html += `<span class="px-1.5 py-0.5 rounded border text-xs font-mono transition-colors ${cls}">${e.raw}</span>`;
+      }
+      liveStrip.innerHTML = html;
+    }
+
+    function highlightStrip(activeIdx) {
+      renderLiveStrip(currentEvents, activeIdx);
+    }
+
+    function loadTrack(track, autoPlay = false) {
+      stopPlayback();
+      currentTrack = track;
+      currentEvents = track.events || parseJianpu(track.score);
+      totalSongBeats = currentEvents.reduce((a, e) => a + e.beats, 0);
+      bpmSlider.value = track.bpm || 100;
+      bpmVal.textContent = bpmSlider.value;
+
+      nowTitle.textContent = track.title;
+      nowMeta.textContent = `${track.subtitle || ""} · ${currentEvents.length} 音`;
+      nowSub.textContent = `${totalSongBeats.toFixed(1)} 拍 · 约 ${fmtSec(totalSongBeats * 60 / parseInt(bpmSlider.value, 10))}`;
+      nowChord.classList.add("hidden");
+      renderLiveStrip(currentEvents, 0);
+
+      document.querySelectorAll(".song-card").forEach(el => {
+        const active = el.dataset.id === track.id;
+        el.style.borderColor = active ? "var(--primary)" : "";
+      });
+
+      if (track.isGenerated) {
+        seedLabel.textContent = `Seed #${track.seed}`;
+        genPreview.textContent = track.score;
+      }
+      if (autoPlay) startPlayback();
+    }
+
+    async function startPlayback() {
+      if (!currentEvents || currentEvents.length === 0) return;
+      clearScheduled();
+      await ensureAudio();
+
+      isPlaying = true;
+      playIcon.classList.add("hidden");
+      pauseIcon.classList.add("hidden");
+      pauseIcon.classList.remove("hidden");
+      statusBadge.textContent = `播放中：${currentTrack.title}`;
+
+      const bpm = parseInt(bpmSlider.value, 10);
+      const beatSec = 60 / bpm;
+      const baseTime = audioCtx.currentTime + 0.06;
+      playStartCtxTime = baseTime;
+      const beatsPerBar = (currentTrack.meter === "3/4") ? 3 : 4;
+      const totalDur = totalSongBeats * beatSec;
+
+      // Schedule melody notes
+      let beatPos = 0;
+      let lastChordBeat = -999;
+      currentEvents.forEach((ev, idx) => {
+        const t = baseTime + beatPos * beatSec;
+        const dur = ev.beats * beatSec;
+        playSampleOnCtx(audioCtx, dryGain, reverbNode, sampleBuffers, ev.deg, ev.oct, ev.acc, t, dur, 0.85);
+
+        // Harmony accompaniment (low root & fifth from user's own samples!)
+        if (harmonyToggle.checked && ev.deg > 0) {
+          const explicitChord = currentTrack.chords
+            ? currentTrack.chords.find(c => Math.abs(c.beat - beatPos) < 0.05)
+            : null;
+          const isBarDown = Math.floor(beatPos / beatsPerBar) !== Math.floor(lastChordBeat / beatsPerBar);
+          if (explicitChord || isBarDown) {
+            const root = explicitChord ? explicitChord.rootDeg : inferHarmonyRoot(ev.deg);
+            const fifth = ((root + 4 - 1) % 7) + 1;
+            const cDur = beatsPerBar * beatSec * 0.92;
+            playSampleOnCtx(audioCtx, dryGain, reverbNode, sampleBuffers, root, -1, 0, t, cDur, 0.34);
+            playSampleOnCtx(audioCtx, dryGain, reverbNode, sampleBuffers, fifth, -1, 0, t + 0.02, cDur * 0.85, 0.20);
+            lastChordBeat = beatPos;
+            const chordName = explicitChord ? explicitChord.name : ({1:"C",2:"Dm",3:"Em",4:"F",5:"G",6:"Am",7:"B°"}[root] || "");
+            const tidC = setTimeout(() => {
+              if (!isPlaying) return;
+              nowChord.textContent = chordName;
+              nowChord.classList.remove("hidden");
+            }, Math.max(0, (t - audioCtx.currentTime) * 1000));
+            beatTimerIds.push(tidC);
+          }
+        }
+
+        const tid = setTimeout(() => {
+          if (!isPlaying) return;
+          currentEvtIdx = idx;
+          highlightStrip(idx);
+          if (ev.deg >= 1 && ev.deg <= 7) {
+            flashKey(ev.deg, Math.max(150, dur * 700));
+          }
+        }, Math.max(0, (t - audioCtx.currentTime) * 1000));
+        beatTimerIds.push(tid);
+
+        beatPos += ev.beats;
+      });
+
+      // Schedule gentle percussion pulse if enabled
+      if (beatToggle.checked) {
+        const nBeats = Math.ceil(totalSongBeats);
+        for (let b = 0; b < nBeats; b++) {
+          const bt = baseTime + b * beatSec;
+          playPercussionOnCtx(audioCtx, dryGain, (b % beatsPerBar === 0), bt);
+        }
+      }
+
+      // End of song handler
+      const endTid = setTimeout(() => {
+        if (!isPlaying) return;
+        if (currentTrack.isGenerated && autoContinueToggle.checked) {
+          lastSeed = Math.floor(Math.random() * 90000) + 1000;
+          loadTrack(generateProceduralSong(currentStyleId, lastSeed), true);
+        } else if (loopToggle.checked) {
+          if (currentTab === "library") {
+            const curLibIdx = SONG_LIBRARY.findIndex(s => s.id === currentTrack.id);
+            const nextIdx = (curLibIdx + 1) % SONG_LIBRARY.length;
+            loadTrack(SONG_LIBRARY[nextIdx], true);
+          } else {
+            startPlayback();
+          }
+        } else {
+          stopPlayback();
+        }
+      }, (totalDur + 0.35) * 1000);
+      beatTimerIds.push(endTid);
+    }
+
+    // Export current track to real downloadable WAV using OfflineAudioContext
+    exportWavBtn.addEventListener("click", async () => {
+      if (!currentEvents || currentEvents.length === 0) return;
+      const origTxt = exportWavBtn.textContent;
+      exportWavBtn.textContent = "渲染中…";
+      exportWavBtn.disabled = true;
+      try {
+        await ensureAudio();
+        const bpm = parseInt(bpmSlider.value, 10);
+        const beatSec = 60 / bpm;
+        const beatsPerBar = (currentTrack.meter === "3/4") ? 3 : 4;
+        const totalDur = totalSongBeats * beatSec + 1.8;
+        const sr = 22050;
+        const off = new OfflineAudioContext(1, Math.ceil(totalDur * sr), sr);
+        const dry = off.createGain();
+        const wet = off.createGain();
+        const rev = off.createConvolver();
+        rev.buffer = createImpulseResponse(off, 1.5, 2.5);
+        const wetAmt = parseInt(reverbSlider.value, 10) / 100;
+        dry.gain.value = 1.0 - wetAmt * 0.25;
+        wet.gain.value = wetAmt * 0.85;
+        dry.connect(off.destination);
+        rev.connect(wet);
+        wet.connect(off.destination);
+
+        let beatPos = 0.08 / beatSec;
+        let lastChordBeat = -999;
+        currentEvents.forEach(ev => {
+          const t = beatPos * beatSec;
+          const dur = ev.beats * beatSec;
+          playSampleOnCtx(off, dry, rev, sampleBuffers, ev.deg, ev.oct, ev.acc, t, dur, 0.8);
+          if (harmonyToggle.checked && ev.deg > 0) {
+            const explicitChord = currentTrack.chords
+              ? currentTrack.chords.find(c => Math.abs(c.beat - (beatPos - 0.08 / beatSec)) < 0.05)
+              : null;
+            const isBarDown = Math.floor(beatPos / beatsPerBar) !== Math.floor(lastChordBeat / beatsPerBar);
+            if (explicitChord || isBarDown) {
+              const root = explicitChord ? explicitChord.rootDeg : inferHarmonyRoot(ev.deg);
+              const fifth = ((root + 4 - 1) % 7) + 1;
+              playSampleOnCtx(off, dry, rev, sampleBuffers, root, -1, 0, t, beatsPerBar * beatSec * 0.9, 0.30);
+              playSampleOnCtx(off, dry, rev, sampleBuffers, fifth, -1, 0, t + 0.02, beatsPerBar * beatSec * 0.8, 0.18);
+              lastChordBeat = beatPos;
+            }
+          }
+          beatPos += ev.beats;
+        });
+        if (beatToggle.checked) {
+          for (let b = 0; b < Math.ceil(totalSongBeats); b++) {
+            playPercussionOnCtx(off, dry, (b % beatsPerBar === 0), 0.08 + b * beatSec);
+          }
+        }
+
+        const rendered = await off.startRendering();
+        const wavBlob = audioBufferToWavBlob(rendered);
+        const url = URL.createObjectURL(wavBlob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${currentTrack.title.replace(/[^\w\u4e00-\u9fa5-]/g, "_")}.wav`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        exportWavBtn.textContent = origTxt;
+        exportWavBtn.disabled = false;
+      }
+    });
+
+    function audioBufferToWavBlob(buffer) {
+      const data = buffer.getChannelData(0);
+      let peak = 0;
+      for (let i = 0; i < data.length; i++) if (Math.abs(data[i]) > peak) peak = Math.abs(data[i]);
+      const norm = peak > 0.01 ? 0.9 / peak : 1.0;
+
+      const wav = new ArrayBuffer(44 + data.length * 2);
+      const view = new DataView(wav);
+      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + data.length * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, buffer.sampleRate, true);
+      view.setUint32(28, buffer.sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, data.length * 2, true);
+      let off = 44;
+      for (let i = 0; i < data.length; i++) {
+        const s = Math.max(-1, Math.min(1, data[i] * norm));
+        view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+        off += 2;
+      }
+      return new Blob([wav], { type: "audio/wav" });
+    }
+
+    // Build Library Cards
+    SONG_LIBRARY.forEach(song => {
+      const evs = parseJianpu(song.score);
+      const beats = evs.reduce((a, e) => a + e.beats, 0);
+      const sec = Math.round(beats * 60 / song.bpm);
+      const card = document.createElement("button");
+      card.type = "button";
+      card.dataset.id = song.id;
+      card.className = "song-card text-left p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:opacity-90 transition space-y-1.5 cursor-pointer";
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-sm font-semibold text-[var(--foreground)]">${song.title}</span>
+          <span class="text-xs font-mono text-[var(--muted-foreground)]">${song.meter} · ${song.bpm}</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)]">${song.subtitle}</p>
+        <div class="text-xs font-mono text-[var(--muted-foreground)] pt-0.5">${evs.length} 音符 · 约 ${fmtSec(sec)}</div>
+      `;
+      card.addEventListener("click", () => loadTrack(song, true));
+      songGrid.appendChild(card);
+    });
+
+    // Build Endless Style Cards
+    GEN_STYLES.forEach(st => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.style = st.id;
+      b.className = "style-card text-left p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:opacity-90 transition space-y-1 cursor-pointer";
+      b.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-medium text-[var(--foreground)]">${st.name}</span>
+          <span class="text-xs font-mono text-[var(--muted-foreground)]">${st.meter}</span>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)]">${st.desc}</div>
+      `;
+      b.addEventListener("click", () => {
+        currentStyleId = st.id;
+        updateStyleSelection();
+        lastSeed = Math.floor(Math.random() * 90000) + 1000;
+        loadTrack(generateProceduralSong(currentStyleId, lastSeed), true);
+      });
+      styleGrid.appendChild(b);
+    });
+
+    function updateStyleSelection() {
+      document.querySelectorAll(".style-card").forEach(el => {
+        el.style.borderColor = el.dataset.style === currentStyleId ? "var(--primary)" : "";
+      });
+    }
+    updateStyleSelection();
+
+    genNewBtn.addEventListener("click", () => {
+      lastSeed = Math.floor(Math.random() * 90000) + 1000;
+      loadTrack(generateProceduralSong(currentStyleId, lastSeed), true);
+    });
+
+    saveToEditorBtn.addEventListener("click", () => {
+      if (currentTrack && currentTrack.score) {
+        jianpuInput.value = currentTrack.score;
+        updateParseSummary();
+        switchTab("custom");
+      }
+    });
+
+    // Custom Jianpu input
+    function updateParseSummary() {
+      const evs = parseJianpu(jianpuInput.value);
+      const beats = evs.reduce((a, e) => a + e.beats, 0);
+      const sec = beats * 60 / parseInt(bpmSlider.value, 10);
+      parseSummary.textContent = evs.length
+        ? `已解析 ${evs.length} 个音符 · ${beats.toFixed(1)} 拍 · 约 ${fmtSec(sec)}`
+        : "等待输入简谱…";
+    }
+    jianpuInput.value = PRESETS.canghai;
+    jianpuInput.addEventListener("input", updateParseSummary);
+    updateParseSummary();
+
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.preset;
+        jianpuInput.value = key === "clear" ? "" : (PRESETS[key] || "");
+        updateParseSummary();
+      });
+    });
+
+    playCustomBtn.addEventListener("click", () => {
+      const evs = parseJianpu(jianpuInput.value);
+      if (evs.length === 0) return;
+      loadTrack({
+        id: "custom-" + Date.now(),
+        title: "自定义简谱",
+        subtitle: "手动输入演奏",
+        meter: "4/4",
+        bpm: parseInt(bpmSlider.value, 10),
+        events: evs,
+        score: jianpuInput.value.trim()
+      }, true);
+    });
+
+    // Build 7-key keyboard
+    const keyEls = {};
+    const keyTimers = {};
+    for (let deg = 1; deg <= 7; deg++) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "py-3 sm:py-4 rounded-lg bg-[var(--background)] border border-[var(--border)] flex flex-col items-center justify-center gap-0.5 hover:opacity-90 transition cursor-pointer";
+      b.innerHTML = `<span class="text-base font-bold">${deg}</span><span class="text-xs text-[var(--muted-foreground)]">${SOLFEGE[deg]}</span>`;
+      b.addEventListener("click", () => playManualKey(deg));
+      keyboardRow.appendChild(b);
+      keyEls[deg] = b;
+    }
+
+    function flashKey(deg, ms = 220) {
+      const el = keyEls[deg];
+      if (!el) return;
+      el.classList.add("key-active");
+      clearTimeout(keyTimers[deg]);
+      keyTimers[deg] = setTimeout(() => el.classList.remove("key-active"), ms);
+    }
+
+    async function playManualKey(deg) {
+      await ensureAudio();
+      playSampleOnCtx(audioCtx, dryGain, reverbNode, sampleBuffers, deg, activeKeyOct, 0, audioCtx.currentTime, 0.55, 0.9);
+      flashKey(deg, 240);
+    }
+
+    document.querySelectorAll(".oct-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeKeyOct = parseInt(btn.dataset.oct, 10);
+        document.querySelectorAll(".oct-btn").forEach(b => b.classList.toggle("tab-active", b === btn));
+      });
+    });
+
+    const KEY_MAP = { a: 1, s: 2, d: 3, f: 4, g: 5, h: 6, j: 7 };
+    window.addEventListener("keydown", e => {
+      if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) return;
+      if (e.key >= "1" && e.key <= "7") playManualKey(parseInt(e.key, 10));
+      else if (KEY_MAP[e.key.toLowerCase()]) playManualKey(KEY_MAP[e.key.toLowerCase()]);
+      else if (e.key === " ") {
+        e.preventDefault();
+        isPlaying ? stopPlayback() : startPlayback();
+      }
+    });
+
+    // Tabs
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.classList.toggle("tab-active", active);
+        if (!active) {
+          b.classList.add("bg-[var(--card)]", "text-[var(--foreground)]");
+        } else {
+          b.classList.remove("bg-[var(--card)]", "text-[var(--foreground)]");
+        }
+      });
+      document.querySelectorAll(".tab-panel").forEach(p => {
+        p.classList.toggle("hidden", p.id !== `tab-${tab}`);
+      });
+    }
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.addEventListener("click", () => switchTab(b.dataset.tab));
+    });
+
+    // Controls events
+    playPauseBtn.addEventListener("click", () => isPlaying ? stopPlayback() : startPlayback());
+    stopBtn.addEventListener("click", stopPlayback);
+    bpmSlider.addEventListener("input", () => {
+      bpmVal.textContent = bpmSlider.value;
+      updateParseSummary();
+    });
+    reverbSlider.addEventListener("input", () => {
+      reverbVal.textContent = `${reverbSlider.value}%`;
+      updateReverbMix();
+    });
+
+    // Visualizer Canvas
+    function getThemeColors() {
+      const cs = getComputedStyle(document.documentElement);
+      return {
+        primary: (cs.getPropertyValue("--primary") || "#3b82f6").trim(),
+        accent: (cs.getPropertyValue("--chart-2") || cs.getPropertyValue("--accent") || "#10b981").trim(),
+        muted: (cs.getPropertyValue("--border") || "#444").trim(),
+      };
+    }
+    let colors = getThemeColors();
+    window.addEventListener("themechange", () => { colors = getThemeColors(); });
+
+    function resizeViz() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeViz();
+    window.addEventListener("resize", resizeViz);
+
+    const BARS = 40;
+    const heights = new Float32Array(BARS).fill(0.08);
+    function drawLoop() {
+      if (isPlaying && audioCtx) {
+        const elapsed = Math.max(0, audioCtx.currentTime - playStartCtxTime);
+        const totalDur = totalSongBeats * 60 / parseInt(bpmSlider.value, 10);
+        progBar.style.width = `${Math.min(100, (elapsed / Math.max(0.1, totalDur)) * 100)}%`;
+        timeLabel.textContent = fmtSec(elapsed);
+      }
+
+      const w = canvas.getBoundingClientRect().width;
+      const h = canvas.getBoundingClientRect().height;
+      ctx2d.clearRect(0, 0, w, h);
+
+      let hasSignal = false;
+      if (analyser && audioCtx) {
+        analyser.getByteFrequencyData(freqData);
+        hasSignal = freqData.reduce((a, b) => a + b, 0) > 16;
+      }
+
+      const gap = 3;
+      const bw = Math.max(2, (w - gap * (BARS - 1)) / BARS);
+      for (let i = 0; i < BARS; i++) {
+        let target = 0.08;
+        if (hasSignal) {
+          const bin = Math.min(freqData.length - 1, Math.floor((i / BARS) * (freqData.length * 0.85)));
+          target = Math.max(0.08, freqData[bin] / 255);
+        } else {
+          target = 0.06 + 0.12 * Math.sin((i / (BARS - 1)) * Math.PI);
+        }
+        heights[i] += (target - heights[i]) * (hasSignal ? 0.36 : 0.12);
+        const bh = Math.max(3, heights[i] * (h - 10));
+        const x = i * (bw + gap);
+        const y = (h - bh) / 2;
+        ctx2d.fillStyle = hasSignal ? (i % 3 === 0 ? colors.accent : colors.primary) : colors.muted;
+        ctx2d.globalAlpha = hasSignal ? 0.9 : 0.5;
+        ctx2d.beginPath();
+        if (ctx2d.roundRect) ctx2d.roundRect(x, y, bw, bh, 2);
+        else ctx2d.rect(x, y, bw, bh);
+        ctx2d.fill();
+      }
+      ctx2d.globalAlpha = 1;
+      rafId = requestAnimationFrame(drawLoop);
+    }
+
+    // Boot with Mo Li Hua ready
+    loadTrack(SONG_LIBRARY[0], false);
+    drawLoop();
+  </script>
+</body>
+</html>
