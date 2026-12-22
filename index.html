@@ -498,6 +498,23 @@ textarea{resize:vertical}
                 class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 font-mono text-sm text-[var(--foreground)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
                 placeholder="例如：3 3/ 5/ 6/ 1'/ 1'/ 6/ | 5 5/ 6/ 5 -"></textarea>
 
+      <details class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-2">
+        <summary class="text-sm font-semibold cursor-pointer">从外部导入简谱</summary>
+        <p class="text-xs text-[var(--muted-foreground)]">可粘贴从曲谱网页复制的数字简谱，或导入 .txt / .json 文件。图片、PDF、五线谱和双手多声部谱暂不支持自动识别。</p>
+        <label class="block text-xs text-[var(--muted-foreground)]" for="externalScoreFile">选择本地简谱文件（TXT / JSON）</label>
+        <input id="externalScoreFile" type="file" accept=".txt,.json,text/plain,application/json" class="w-full text-xs" />
+        <label class="block text-xs text-[var(--muted-foreground)]" for="externalScoreTitle">曲目名称（可选）</label>
+        <input id="externalScoreTitle" type="text" maxlength="80" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] p-2 text-sm" placeholder="例如：超级玛丽主题曲" />
+        <label class="block text-xs text-[var(--muted-foreground)]" for="externalScoreBpm">速度 BPM（可选，60–160）</label>
+        <input id="externalScoreBpm" type="number" min="60" max="160" step="1" class="w-28 rounded-lg border border-[var(--border)] bg-[var(--card)] p-2 text-sm" placeholder="100" />
+        <label class="block text-xs text-[var(--muted-foreground)]" for="externalScoreText">粘贴外部数字简谱</label>
+        <textarea id="externalScoreText" rows="3" spellcheck="false" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] p-3 font-mono text-sm" placeholder="例如：1 1 5 5 | 6 6 5 -"></textarea>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="importExternalScoreBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">检查并载入编辑器</button>
+          <span id="externalScoreStatus" class="text-xs text-[var(--muted-foreground)]" aria-live="polite">载入前会检查格式，不会自动覆盖当前简谱。</span>
+        </div>
+      </details>
+
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span id="parseSummary" class="text-xs text-[var(--muted-foreground)] font-mono">等待输入…</span>
         <div class="flex items-center gap-2">
@@ -1081,6 +1098,12 @@ textarea{resize:vertical}
     const autoContinueToggle = document.getElementById("autoContinueToggle");
     const saveToEditorBtn = document.getElementById("saveToEditorBtn");
     const jianpuInput = document.getElementById("jianpuInput");
+    const externalScoreFile = document.getElementById("externalScoreFile");
+    const externalScoreTitle = document.getElementById("externalScoreTitle");
+    const externalScoreBpm = document.getElementById("externalScoreBpm");
+    const externalScoreText = document.getElementById("externalScoreText");
+    const importExternalScoreBtn = document.getElementById("importExternalScoreBtn");
+    const externalScoreStatus = document.getElementById("externalScoreStatus");
     const parseSummary = document.getElementById("parseSummary");
     const playCustomBtn = document.getElementById("playCustomBtn");
     const keyboardRow = document.getElementById("keyboardRow");
@@ -1562,6 +1585,72 @@ textarea{resize:vertical}
       parseSummary.setAttribute("aria-live", "polite");
       return invalid;
     }
+
+    // External score import: accept plain-text numbered notation or a small JSON envelope.
+    externalScoreFile.addEventListener("change", async () => {
+      const file = externalScoreFile.files && externalScoreFile.files[0];
+      if (!file) return;
+      if (file.size > 1024 * 1024) {
+        externalScoreStatus.textContent = "文件超过 1 MB，请使用较小的 TXT / JSON 文件。";
+        externalScoreFile.value = "";
+        return;
+      }
+      try {
+        const raw = await file.text();
+        if (file.name.toLowerCase().endsWith(".json")) {
+          const data = JSON.parse(raw);
+          if (!data || typeof data !== "object" || Array.isArray(data) || typeof data.score !== "string") {
+            throw new Error("JSON 格式应包含字符串字段 score。");
+          }
+          externalScoreText.value = data.score;
+          if (typeof data.title === "string") externalScoreTitle.value = data.title.slice(0, 80);
+          if (Number.isInteger(Number(data.bpm)) && Number(data.bpm) >= 60 && Number(data.bpm) <= 160) {
+            externalScoreBpm.value = String(Number(data.bpm));
+          }
+        } else {
+          externalScoreText.value = raw;
+        }
+        externalScoreStatus.textContent = "文件已读取，请检查内容后点击「检查并载入编辑器」。";
+      } catch (err) {
+        externalScoreStatus.textContent = "文件读取失败：" + (err.message || "格式错误");
+      }
+    });
+
+    importExternalScoreBtn.addEventListener("click", () => {
+      const raw = externalScoreText.value.trim();
+      if (!raw) {
+        externalScoreStatus.textContent = "请先粘贴简谱或选择 TXT / JSON 文件。";
+        return;
+      }
+      let title = externalScoreTitle.value.trim().slice(0, 80);
+      let bpm = externalScoreBpm.value.trim() ? Number(externalScoreBpm.value) : Number(bpmSlider.value);
+      if (!Number.isInteger(bpm) || bpm < 60 || bpm > 160) {
+        externalScoreStatus.textContent = "BPM 必须是 60–160 之间的整数。";
+        return;
+      }
+      const invalid = getInvalidJianpuTokens(raw);
+      const events = parseJianpu(raw);
+      if (invalid.length || events.length === 0) {
+        externalScoreStatus.textContent = invalid.length
+          ? "格式检查未通过，无效内容：" + invalid.slice(0, 8).join("、")
+          : "没有识别到数字简谱音符，请检查粘贴内容。";
+        return;
+      }
+      if (!title && externalScoreFile.files && externalScoreFile.files[0]) {
+        title = externalScoreFile.files[0].name.replace(/\.(txt|json)$/i, "").slice(0, 80);
+      }
+      jianpuInput.value = raw;
+      bpmSlider.value = String(bpm);
+      bpmVal.textContent = String(bpm);
+      updateParseSummary();
+      externalScoreStatus.textContent = "检查通过：" + events.length + " 个音符，约 " +
+        fmtSec(events.reduce((sum, event) => sum + event.beats, 0) * 60 / bpm) +
+        "。已载入编辑器；点击「播放这段简谱」试听。";
+      if (title) nowTitle.textContent = title;
+      externalScoreFile.value = "";
+      switchTab("custom");
+    });
+
     jianpuInput.value = PRESETS.canghai;
     jianpuInput.addEventListener("input", updateParseSummary);
     updateParseSummary();
