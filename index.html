@@ -273,7 +273,20 @@ textarea{resize:vertical}
 .focus\:ring-1:focus{box-shadow:0 0 0 1px var(--primary)}
 @media (min-width:640px){.sm\:p-6{padding:1.5rem}.sm\:py-4{padding-top:1rem;padding-bottom:1rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:1024px){.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}}
-  </style>
+  
+/* Christmas theme */
+body.xmas{--background:#0b2e24;--foreground:#fdf6e3;--card:#123c30;--muted-foreground:#c9d8c5;--border:#2a5a48;--primary:#c0392b;--primary-foreground:#ffffff;--accent:#f1c40f}
+body.xmas{background:linear-gradient(180deg,#08231b,#0b2e24 40%,#103a2c)}
+#snowCanvas{position:fixed;inset:0;pointer-events:none;z-index:50}
+.xmas-lights{display:none;justify-content:space-between;padding:2px 6px 0}
+body.xmas .xmas-lights{display:flex}
+.xmas-lights i{width:9px;height:9px;border-radius:50%;animation:twinkle 1.2s infinite alternate}
+.xmas-lights i:nth-child(4n+1){background:#e74c3c;box-shadow:0 0 10px #e74c3c}
+.xmas-lights i:nth-child(4n+2){background:#f1c40f;box-shadow:0 0 10px #f1c40f;animation-delay:.3s}
+.xmas-lights i:nth-child(4n+3){background:#2ecc71;box-shadow:0 0 10px #2ecc71;animation-delay:.6s}
+.xmas-lights i:nth-child(4n){background:#5dade2;box-shadow:0 0 10px #5dade2;animation-delay:.9s}
+@keyframes twinkle{from{opacity:.35}to{opacity:1}}
+</style>
   <style>
     .tab-active {
       background-color: var(--primary);
@@ -294,11 +307,14 @@ textarea{resize:vertical}
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="xmas-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
   <div class="max-w-5xl mx-auto p-4 sm:p-6 space-y-4">
     <!-- Top Header -->
     <header class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">七音阶音乐盒</h1>
+      <button id="xmasToggle" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] cursor-pointer hover:opacity-85">🎄 圣诞主题</button>
         <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">基于你云盘的 7 个原声采样（1do～7si）· 多曲目播放 · 无限自动作曲 · 简谱直弹</p>
       </div>
       <div class="flex items-center gap-2">
@@ -2165,6 +2181,42 @@ textarea{resize:vertical}
       if(ctx===audioCtx){ activeAudioSources.add(src); src.addEventListener("ended",()=>activeAudioSources.delete(src),{once:true}); }
       src.start(startTime); src.stop(startTime+playLen+0.03);
     }
+
+
+    // ===== Christmas theme =====
+    (function(){
+      const btn=document.getElementById("xmasToggle");
+      const canvas=document.getElementById("snowCanvas");
+      let snowTimer=null, flakes=[];
+      function startSnow(){
+        const ctx=canvas.getContext("2d");
+        function resize(){ canvas.width=innerWidth; canvas.height=innerHeight; }
+        resize(); addEventListener("resize",resize);
+        flakes=Array.from({length:110},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:1+Math.random()*2.6,s:.4+Math.random()*1.1,drift:Math.random()*1.2-.6}));
+        (function tick(){
+          if(!document.body.classList.contains("xmas")) return;
+          ctx.clearRect(0,0,canvas.width,canvas.height);
+          ctx.fillStyle="rgba(255,255,255,.9)";
+          for(const f of flakes){
+            ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,7); ctx.fill();
+            f.y+=f.s; f.x+=f.drift+Math.sin(f.y/40)*.4;
+            if(f.y>canvas.height){ f.y=-4; f.x=Math.random()*canvas.width; }
+          }
+          snowTimer=requestAnimationFrame(tick);
+        })();
+      }
+      function setXmas(on){
+        document.body.classList.toggle("xmas",on);
+        btn.textContent=on?"🎄 圣诞主题（开）":"🎄 圣诞主题";
+        if(on) startSnow();
+        else { cancelAnimationFrame(snowTimer); canvas.getContext("2d").clearRect(0,0,canvas.width,canvas.height); }
+        try{ localStorage.setItem("music-box-xmas",on?"1":"0"); }catch(e){}
+      }
+      btn.addEventListener("click",()=>setXmas(!document.body.classList.contains("xmas")));
+      let saved=null; try{ saved=localStorage.getItem("music-box-xmas"); }catch(e){}
+      const now=new Date(), isXmasSeason=(now.getMonth()===11 && now.getDate()>=20)||(now.getMonth()===0 && now.getDate()<=2);
+      if(saved==="1" || (saved===null && isXmasSeason)) setXmas(true);
+    })();
 
     // Tabs
     function switchTab(tab) {
