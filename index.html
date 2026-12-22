@@ -663,6 +663,29 @@ body.xmas .xmas-lights{display:flex}
         score:
           "5,/ 5,/ | 6, 5, 1 | 7, - 5,/ 5,/ | 6, 5, 2 | 1 - 5,/ 5,/ | " +
           "5 3 1 | 7, 6, - | 4/ 4/ 3 1 | 2 1 -"
+      },
+      {
+        id: "silent-night",
+        title: "平安夜",
+        subtitle: "圣诞颂歌 · 宁静安详",
+        meter: "3/4",
+        bpm: 72,
+        score:
+          "5 - 6/ 5/ 3 - - | 5 - 6/ 5/ 3 - - | 2' - 2' 7 - - | 1' - 1' 5 - - | " +
+          "6 - 6 1' - 7/ 6/ | 5 - 6/ 5/ 3 - - | 6 - 6 1' - 7/ 6/ | 5 - 6/ 5/ 3 - - | " +
+          "2' - 2' 4' - 2'/ 7/ | 1' - - 3' - - | 3' - 1'/ 3/ 5 - | 4/ 2/ 1 - - -"
+      },
+      {
+        id: "jingle-bells",
+        title: "铃儿响叮当",
+        subtitle: "圣诞歌曲 · 轻快活泼",
+        meter: "4/4",
+        bpm: 112,
+        score:
+          "3 3 3 - | 3 3 3 - | 3 5 1 2 | 3 - - - | " +
+          "4 4 4 4 | 4 3 3 3 | 3 2 2 3 | 2 - 5 - | " +
+          "3 3 3 - | 3 3 3 - | 3 5 1 2 | 3 - - - | " +
+          "4 4 4 4 | 4 3 3 3 | 5 5 4 2 | 1 - - -"
       }
     ];
 
@@ -2205,15 +2228,17 @@ body.xmas .xmas-lights{display:flex}
           snowTimer=requestAnimationFrame(tick);
         })();
       }
-      function setXmas(on){
+      function setXmas(on,save){
         document.body.classList.toggle("xmas",on);
         btn.textContent=on?"🎄 圣诞主题（开）":"🎄 圣诞主题";
         if(on) startSnow();
         else { cancelAnimationFrame(snowTimer); canvas.getContext("2d").clearRect(0,0,canvas.width,canvas.height); }
-        try{ localStorage.setItem("music-box-xmas",on?"1":"0"); }catch(e){}
+        // Only a manual toggle is remembered; auto-on in season must not
+        // stick forever after the season ends.
+        if(save){ try{ localStorage.setItem("music-box-xmas-manual",on?"1":"0"); }catch(e){} }
       }
-      btn.addEventListener("click",()=>setXmas(!document.body.classList.contains("xmas")));
-      let saved=null; try{ saved=localStorage.getItem("music-box-xmas"); }catch(e){}
+      btn.addEventListener("click",()=>setXmas(!document.body.classList.contains("xmas"),true));
+      let saved=null; try{ saved=localStorage.getItem("music-box-xmas-manual"); }catch(e){}
       const now=new Date(), isXmasSeason=(now.getMonth()===11 && now.getDate()>=20)||(now.getMonth()===0 && now.getDate()<=2);
       if(saved==="1" || (saved===null && isXmasSeason)) setXmas(true);
     })();
