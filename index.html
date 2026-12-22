@@ -1509,6 +1509,7 @@ textarea{resize:vertical}
       if (!cleaned) return [];
       return cleaned.split(/\s+/).filter(tok =>
         !/^-+$/.test(tok) && !/^([#b]?)([0-7])([',_]*)(\.*)(\/*)(-*)(\.*)$/.test(tok)
+        && !/^[A-Za-z][A-Za-z0-9]*:?$/.test(tok) && !/^(->|→|=>|\||:)$/.test(tok)
       );
     }
 
