@@ -379,6 +379,10 @@ textarea{resize:vertical}
           <span>叠加和声伴奏（低音根音/五度采样）</span>
         </label>
         <label class="flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
+          <input id="sampleToggle" type="checkbox" checked class="accent-[var(--primary)]" />
+          <span>水声采样（原声）</span>
+        </label>
+        <label class="flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
           <input id="beatToggle" type="checkbox" class="accent-[var(--primary)]" />
           <span>开启轻节拍（木鱼 / 沙锤）</span>
         </label>
@@ -1081,9 +1085,13 @@ textarea{resize:vertical}
       g.gain.setValueAtTime(gainVal, startTime + Math.max(0.02, playLen - 0.06));
       g.gain.exponentialRampToValueAtTime(0.0001, startTime + playLen);
 
-      src.connect(g);
-      g.connect(targetDry);
-      if (targetWet) g.connect(targetWet);
+      const st = document.getElementById("sampleToggle");
+      const sampleOn = !st || st.checked || ctx !== audioCtx;
+      if (sampleOn) {
+        src.connect(g);
+        g.connect(targetDry);
+        if (targetWet) g.connect(targetWet);
+      }
       if (ctx === audioCtx) {
         activeAudioSources.add(src);
         src.addEventListener("ended", () => activeAudioSources.delete(src), { once: true });
