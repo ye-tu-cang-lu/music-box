@@ -383,6 +383,10 @@ textarea{resize:vertical}
           <span>开启轻节拍（木鱼 / 沙锤）</span>
         </label>
         <label class="flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
+          <input id="voiceToggle" type="checkbox" class="accent-[var(--primary)]" />
+          <span>叠加人声哼唱（合成「啊」声）</span>
+        </label>
+        <label class="flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
           <input id="loopToggle" type="checkbox" checked class="accent-[var(--primary)]" />
           <span>单曲循环 / 曲库连播（曲库模式自动下一首）</span>
         </label>
@@ -1075,6 +1079,37 @@ textarea{resize:vertical}
       }
       src.start(startTime);
       src.stop(startTime + playLen + 0.03);
+      const vt = document.getElementById("voiceToggle");
+      if (vt && vt.checked && gainVal > 0.5) playVoiceHum(ctx, targetDry, targetWet, deg, oct, acc, startTime, durSec);
+    }
+
+
+    function playVoiceHum(ctx, targetDry, targetWet, deg, oct, acc, startTime, durSec) {
+      const scaleSemi = [0,0,2,4,5,7,9,11][deg];
+      const midi = 60 + scaleSemi + oct*12 + acc;
+      const freq = 440 * Math.pow(2, (midi-69)/12);
+      const osc = ctx.createOscillator(); osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(freq*0.98, startTime);
+      osc.frequency.exponentialRampToValueAtTime(freq, startTime+0.08);
+      const lfo = ctx.createOscillator(); lfo.frequency.value = 5.2;
+      const lfoGain = ctx.createGain(); lfoGain.gain.value = freq*0.006;
+      lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+      const g = ctx.createGain();
+      const playLen = Math.max(durSec*1.05, 0.25);
+      g.gain.setValueAtTime(0.0001, startTime);
+      g.gain.exponentialRampToValueAtTime(0.16, startTime+0.09);
+      g.gain.setValueAtTime(0.16, startTime+Math.max(0.1, playLen-0.12));
+      g.gain.exponentialRampToValueAtTime(0.0001, startTime+playLen);
+      // vowel "a" formants
+      [[730,1.0],[1090,0.6],[2440,0.25]].forEach(([f,amt])=>{
+        const bp = ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=f; bp.Q.value=6;
+        const fg = ctx.createGain(); fg.gain.value = amt;
+        osc.connect(bp); bp.connect(fg); fg.connect(g);
+      });
+      g.connect(targetDry); if (targetWet) g.connect(targetWet);
+      if (ctx === audioCtx) { activeAudioSources.add(osc); osc.addEventListener("ended",()=>activeAudioSources.delete(osc),{once:true}); }
+      osc.start(startTime); lfo.start(startTime);
+      osc.stop(startTime+playLen+0.03); lfo.stop(startTime+playLen+0.03);
     }
 
     function playPercussionOnCtx(ctx, dest, isDownbeat, startTime) {
