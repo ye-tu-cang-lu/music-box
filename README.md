@@ -6,4 +6,4 @@
 
 游戏音乐来源：[Beatscribe/homebrew_vgm](https://github.com/Beatscribe/homebrew_vgm)，GB Fanfares MP3，CC0 1.0（无需署名；页面自愿标注 Beatscribe）。这些是短提示/过场旋律，并非长篇背景音乐。
 
-直接打开 `index.html` 即可使用简谱与作曲功能；游戏音乐播放需要网络连接。
+简谱输入器支持外部导入：可粘贴数字简谱，或读取本地 `.txt` / `.json` 文件。JSON 格式为 `{"title":"曲名","bpm":100,"score":"1 1 5 5 | 6 6 5 -"}`；导入前会检查音符格式，确认后载入编辑器，再由用户试听。当前仅支持本播放器可识别的单声部数字简谱，不支持图片、PDF、五线谱或双手多声部谱的自动识别。\n\n直接打开 `index.html` 即可使用简谱与作曲功能；游戏音乐播放需要网络连接。
