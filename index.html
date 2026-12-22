@@ -1173,7 +1173,10 @@ textarea{resize:vertical}
     }
 
     function loadTrack(track, autoPlay = false) {
-      if (gameAudio) gameAudio.pause();
+      if (gameAudio && !gameAudio.paused) {
+        gameAudio.pause();
+        gameMusicStatus.textContent = "已暂停（切换到简谱曲目）";
+      }
       playPauseBtn.disabled = false;
       stopBtn.disabled = false;
       exportWavBtn.disabled = false;
@@ -1638,9 +1641,12 @@ textarea{resize:vertical}
     // Tabs
     function switchTab(tab) {
       currentTab = tab;
-      if (tab !== "game" && gameAudio && !gameAudio.paused) {
-        gameAudio.pause();
-        gameMusicStatus.textContent = "已暂停（切换到其他功能）";
+      if (tab === "game" && (isPlaying || isStarting)) stopPlayback();
+      if (tab !== "game" && gameAudio) {
+        if (!gameAudio.paused) {
+          gameAudio.pause();
+          gameMusicStatus.textContent = "已暂停（切换到其他功能）";
+        }
         playPauseBtn.disabled = false;
         stopBtn.disabled = false;
         exportWavBtn.disabled = false;
