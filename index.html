@@ -1606,7 +1606,7 @@ textarea{resize:vertical}
       externalScoreTitle.value = "";
       externalScoreBpm.value = "";
       try {
-        const raw = (await file.text()).replace(/^\\uFEFF/, "");
+        const raw = (await file.text()).replace(/^\uFEFF/, "");
         if (extension === "json") {
           const data = JSON.parse(raw);
           if (!data || typeof data !== "object" || Array.isArray(data) || typeof data.score !== "string") {
