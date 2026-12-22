@@ -645,8 +645,17 @@ textarea{resize:vertical}
     ];
 
     // Jianpu parser
+    function normalizeJianpuText(text) {
+      return (text || "")
+        .replace(/([0-7])\u0323/g, "$1,")   // digit + combining dot below = low octave
+        .replace(/([0-7])\u0307/g, "$1'")   // digit + combining dot above = high octave
+        .replace(/([0-7])\u0324/g, "$1,,")
+        .replace(/[\uFF10-\uFF17]/g, ch => String(ch.charCodeAt(0) - 0xFF10))
+        .replace(/\uFF5C/g, "|");
+    }
+
     function parseJianpu(text) {
-      const cleaned = (text || "")
+      const cleaned = normalizeJianpuText(text)
         .replace(/\|/g, " ")
         .replace(/[\r\n\t]+/g, " ")
         .trim();
@@ -1495,7 +1504,7 @@ textarea{resize:vertical}
 
     // Custom Jianpu input
     function getInvalidJianpuTokens(value) {
-      const cleaned = (value || "").replace(/\|/g, " ").replace(/[\r\n\t]+/g, " ").trim();
+      const cleaned = normalizeJianpuText(value).replace(/\|/g, " ").replace(/[\r\n\t]+/g, " ").trim();
       if (!cleaned) return [];
       return cleaned.split(/\s+/).filter(tok =>
         !/^-+$/.test(tok) && !/^([#b]?)([0-7])([',_]*)(\.*)(\/*)(-*)(\.*)$/.test(tok)
