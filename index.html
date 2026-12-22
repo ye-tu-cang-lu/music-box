@@ -653,6 +653,7 @@ textarea{resize:vertical}
         .replace(/([0-7])\u0324/g, "$1,,")
         .replace(/[\uFF10-\uFF17]/g, ch => String(ch.charCodeAt(0) - 0xFF10))
         .replace(/([0-7])([',_]*)(#|b)/g, "$3$1$2")  // 5b / 2# / 5,# -> b5 / #2 / #5,
+        .replace(/8/g, "1'").replace(/9/g, "2'")  // extended digits some scores use for high 1/2
         .replace(/[\uFF03\u266F]/g, "#").replace(/\u266D/g, "b")   // fullwidth sharp / flat signs
         .replace(/[\u2019\u2018\u0060\u00B4]/g, "'")               // curly apostrophes = high octave
         .replace(/\uFF0C/g, ",").replace(/\uFF1A/g, ":")
