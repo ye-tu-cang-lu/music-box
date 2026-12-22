@@ -403,6 +403,10 @@ textarea{resize:vertical}
               class="tab-btn text-xs sm:text-sm px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium hover:opacity-85 transition cursor-pointer">
         简谱输入（自定义演奏）
       </button>
+      <button data-tab="audio2jianpu" type="button"
+              class="tab-btn text-xs sm:text-sm px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium hover:opacity-85 transition cursor-pointer">
+        音频转简谱
+      </button>
     </div>
 
     <!-- Tab 1: Song Library -->
@@ -444,6 +448,28 @@ textarea{resize:vertical}
         <div id="genPreview" class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs text-[var(--foreground)] leading-relaxed break-words">
           选择任意风格或点击「换一首新旋律」开始无限演奏
         </div>
+      </div>
+    </section>
+
+
+    <!-- Tab 4: Audio to Jianpu -->
+    <section id="tab-audio2jianpu" class="tab-panel hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div>
+        <h2 class="text-sm font-semibold text-[var(--foreground)]">音频转简谱</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">上传音频文件或粘贴音频直链，自动分析主旋律并转成简谱。单旋律（哼唱、独奏、儿歌）效果最好；带伴奏的完整歌曲转出来需要手动修。链接若被对方网站禁止跨站读取，请改用上传文件。</p>
+      </div>
+      <div class="flex flex-wrap gap-2 items-center">
+        <input id="a2jFile" type="file" accept="audio/*" class="text-xs" />
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <input id="a2jUrl" type="url" placeholder="粘贴音频直链（mp3/wav/m4a…）" class="flex-1 min-w-52 text-sm px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]" />
+        <button id="a2jUrlBtn" type="button" class="text-sm px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 cursor-pointer">从链接转换</button>
+      </div>
+      <p id="a2jStatus" class="text-xs text-[var(--muted-foreground)]" aria-live="polite">等待选择音频…</p>
+      <textarea id="a2jOutput" rows="4" spellcheck="false" placeholder="转换结果简谱会出现在这里" class="w-full text-sm font-mono px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]"></textarea>
+      <div class="flex flex-wrap gap-2">
+        <button id="a2jSendBtn" type="button" class="text-sm px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 cursor-pointer">发送到简谱输入演奏</button>
+        <button id="a2jCopyBtn" type="button" class="text-sm px-4 py-2 rounded-lg border border-[var(--border)] font-medium hover:opacity-85 cursor-pointer">复制简谱</button>
       </div>
     </section>
 
@@ -1641,6 +1667,122 @@ textarea{resize:vertical}
         e.preventDefault();
         isPlaying ? pausePlayback() : startPlayback();
       }
+    });
+
+
+    // ===== Audio to Jianpu =====
+    const a2jFile=document.getElementById("a2jFile"),a2jUrl=document.getElementById("a2jUrl"),
+      a2jUrlBtn=document.getElementById("a2jUrlBtn"),a2jStatus=document.getElementById("a2jStatus"),
+      a2jOutput=document.getElementById("a2jOutput");
+    function a2jPitch(buf,sr){
+      let rms=0; for(let i=0;i<buf.length;i++) rms+=buf[i]*buf[i];
+      rms=Math.sqrt(rms/buf.length); if(rms<0.01) return -1;
+      const minP=Math.floor(sr/1000),maxP=Math.floor(sr/60);
+      const corrs=[];
+      let maxCorr=0;
+      for(let lag=minP;lag<=maxP;lag++){
+        let corr=0,e1=0,e2=0;
+        for(let i=0;i<buf.length-lag;i++){ corr+=buf[i]*buf[i+lag]; e1+=buf[i]*buf[i]; e2+=buf[i+lag]*buf[i+lag]; }
+        const c=corr/Math.sqrt(e1*e2||1);
+        corrs.push(c); if(c>maxCorr) maxCorr=c;
+      }
+      if(maxCorr<0.6) return -1;
+      // first strong peak = fundamental period (avoids octave-down errors)
+      for(let i=0;i<corrs.length;i++){
+        if(corrs[i]>maxCorr*0.92 && (i===0||corrs[i]>=corrs[i-1]) && (i===corrs.length-1||corrs[i]>=corrs[i+1])){
+          return sr/(minP+i);
+        }
+      }
+      return sr/(minP+corrs.indexOf(maxCorr));
+    }
+    async function a2jConvert(arrayBuffer,label){
+      a2jStatus.textContent="正在分析："+label+" …";
+      const ctx=new (window.AudioContext||window.webkitAudioContext)();
+      let audio;
+      try{ audio=await ctx.decodeAudioData(arrayBuffer); }
+      catch(e){ a2jStatus.textContent="无法解码这个音频，请换 mp3/wav/m4a 文件重试。"; return; }
+      const sr=audio.sampleRate, ch=audio.getChannelData(0);
+      const frame=Math.floor(sr*0.046), hop=Math.floor(sr*0.023);
+      const midis=[];
+      for(let start=0;start+frame<ch.length;start+=hop){
+        const f=a2jPitch(ch.subarray(start,start+frame),sr);
+        midis.push(f>0?Math.round(69+12*Math.log2(f/440)):-1);
+      }
+      // median filter (window 5)
+      const med=midis.map((_,i)=>{
+        const w=midis.slice(Math.max(0,i-2),i+3).filter(v=>v>0).sort((a,b)=>a-b);
+        return w.length?w[Math.floor(w.length/2)]:-1;
+      });
+      // segment into notes; merge short blips
+      const segs=[]; let cur=med[0],count=1;
+      for(let i=1;i<med.length;i++){
+        if(med[i]===cur) count++;
+        else{ segs.push({midi:cur,frames:count}); cur=med[i]; count=1; }
+      }
+      segs.push({midi:cur,frames:count});
+      const merged=[];
+      for(const sg of segs){
+        if(sg.frames<3 && merged.length) merged[merged.length-1].frames+=sg.frames;
+        else if(merged.length && merged[merged.length-1].midi===sg.midi) merged[merged.length-1].frames+=sg.frames;
+        else merged.push({...sg});
+      }
+      // trim leading/trailing silence
+      while(merged.length&&merged[0].midi<0) merged.shift();
+      while(merged.length&&merged[merged.length-1].midi<0) merged.pop();
+      if(!merged.length){ a2jStatus.textContent="没有检测到旋律，请换一段更清晰的单旋律音频。"; return; }
+      // estimate tonic: most common pitch class among long notes -> treat as 1 (C major mapping fallback)
+      const pcCount={};
+      merged.forEach(sg=>{ if(sg.midi>0){ const pc=((sg.midi%12)+12)%12; pcCount[pc]=(pcCount[pc]||0)+sg.frames; }});
+      const scale=[0,2,4,5,7,9,11];
+      let tonic=0,bestScore=-1;
+      for(let t=0;t<12;t++){
+        let score=0;
+        for(const pc in pcCount){ const rel=((+pc-t)%12+12)%12; if(scale.includes(rel)) score+=pcCount[pc]; }
+        if(score>bestScore){bestScore=score;tonic=t;}
+      }
+      const frameSec=hop/sr, beatSec=0.5; // grid: half-beat at 120bpm reference
+      const tokens=[];
+      for(const sg of merged){
+        const beats=Math.max(0.5,Math.round(sg.frames*frameSec/beatSec*2)/2);
+        let tok;
+        if(sg.midi<0) tok="0";
+        else{
+          const rel=sg.midi-tonic; const oct=Math.floor(rel/12); const pc=((rel%12)+12)%12;
+          let deg=scale.indexOf(pc);
+          if(deg<0){ // snap to nearest scale tone
+            let bd=99; scale.forEach((v,i)=>{const d=Math.min(Math.abs(v-pc),12-Math.abs(v-pc)); if(d<bd){bd=d;deg=i;}});
+          }
+          tok=String(deg+1)+(oct>0?"'".repeat(oct):oct<0?",".repeat(-oct):"");
+        }
+        if(beats<1) tok+="/";
+        else if(beats>1) tok+=" "+"- ".repeat(Math.round(beats)-1).trim();
+        tokens.push(tok);
+      }
+      // group 8 tokens per line with bar lines every 4 beats approx
+      a2jOutput.value=tokens.join(" ");
+      a2jStatus.textContent="转换完成："+merged.filter(s=>s.midi>0).length+" 个音符。结果可编辑，点下面按钮发送到简谱输入演奏。";
+    }
+    a2jFile.addEventListener("change",async()=>{
+      const f=a2jFile.files[0]; if(!f) return;
+      a2jConvert(await f.arrayBuffer(),f.name);
+    });
+    a2jUrlBtn.addEventListener("click",async()=>{
+      const url=a2jUrl.value.trim(); if(!url){a2jStatus.textContent="请先粘贴音频链接。";return;}
+      a2jStatus.textContent="正在下载音频…";
+      try{
+        const r=await fetch(url); if(!r.ok) throw new Error(r.status);
+        a2jConvert(await r.arrayBuffer(),url);
+      }catch(e){ a2jStatus.textContent="链接读取失败（对方网站可能禁止跨站读取），请下载后改用上传文件。"; }
+    });
+    document.getElementById("a2jSendBtn").addEventListener("click",()=>{
+      if(!a2jOutput.value.trim()){a2jStatus.textContent="还没有转换结果。";return;}
+      jianpuInput.value=a2jOutput.value;
+      switchTab("custom");
+      if(typeof updateParseSummary==="function") updateParseSummary();
+    });
+    document.getElementById("a2jCopyBtn").addEventListener("click",async()=>{
+      if(!a2jOutput.value.trim()) return;
+      try{ await navigator.clipboard.writeText(a2jOutput.value); a2jStatus.textContent="简谱已复制。"; }catch(e){}
     });
 
     // Tabs
