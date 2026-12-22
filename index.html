@@ -1587,6 +1587,7 @@ textarea{resize:vertical}
     }
 
     // External score import: accept plain-text numbered notation or a small JSON envelope.
+    let externalImportedTitle = "";
     externalScoreFile.addEventListener("change", async () => {
       const file = externalScoreFile.files && externalScoreFile.files[0];
       if (!file) return;
@@ -1646,6 +1647,7 @@ textarea{resize:vertical}
       externalScoreStatus.textContent = "检查通过：" + events.length + " 个音符，约 " +
         fmtSec(events.reduce((sum, event) => sum + event.beats, 0) * 60 / bpm) +
         "。已载入编辑器；点击「播放这段简谱」试听。";
+      externalImportedTitle = title;
       if (title) nowTitle.textContent = title;
       externalScoreFile.value = "";
       switchTab("custom");
@@ -1673,8 +1675,8 @@ textarea{resize:vertical}
       if (evs.length === 0) return;
       loadTrack({
         id: "custom-" + Date.now(),
-        title: "自定义简谱",
-        subtitle: "手动输入演奏",
+        title: externalImportedTitle || "自定义简谱",
+        subtitle: externalImportedTitle ? "外部导入简谱" : "手动输入演奏",
         meter: "4/4",
         bpm: parseInt(bpmSlider.value, 10),
         events: evs,
