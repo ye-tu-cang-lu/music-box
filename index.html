@@ -551,6 +551,17 @@ textarea{resize:vertical}
       </div>
       <div id="keyboardRow" class="grid grid-cols-7 gap-2"></div>
     </section>
+
+    <!-- Per-note voice dubbing -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+      <div>
+        <span class="text-xs font-semibold text-[var(--foreground)]">为每个音阶配音</span>
+        <p class="text-xs text-[var(--muted-foreground)]">给 1–7 每个音录一段你的声音（或上传音频），勾选上方「叠加人声哼唱」后，旋律就用你的声音唱。没配音的音用合成人声。录音只存在你的浏览器里，不上传。</p>
+      </div>
+      <div id="voiceDubRows" class="space-y-1.5"></div>
+      <p id="voiceDubStatus" class="text-xs text-[var(--muted-foreground)]" aria-live="polite"></p>
+    </section>
+
   </div>
 
   <script>
@@ -1080,7 +1091,7 @@ textarea{resize:vertical}
       src.start(startTime);
       src.stop(startTime + playLen + 0.03);
       const vt = document.getElementById("voiceToggle");
-      if (vt && vt.checked && gainVal > 0.5) playVoiceHum(ctx, targetDry, targetWet, deg, oct, acc, startTime, durSec);
+      if (vt && vt.checked && gainVal > 0.5) { if (voiceBuffers[deg]) playVoiceBuffer(ctx, targetDry, targetWet, deg, oct, acc, startTime, durSec); else playVoiceHum(ctx, targetDry, targetWet, deg, oct, acc, startTime, durSec); }
     }
 
 
@@ -2001,6 +2012,83 @@ textarea{resize:vertical}
       if(!a2jOutput.value.trim()) return;
       try{ await navigator.clipboard.writeText(a2jOutput.value); a2jStatus.textContent="简谱已复制。"; }catch(e){}
     });
+
+
+    // ===== Per-note voice dubbing =====
+    const voiceBuffers = {};
+    (function buildVoiceDub(){
+      const wrap=document.getElementById("voiceDubRows"); if(!wrap) return;
+      const status=document.getElementById("voiceDubStatus");
+      let recorder=null, recDeg=0, chunks=[];
+      for(let deg=1;deg<=7;deg++){
+        const row=document.createElement("div");
+        row.className="flex flex-wrap items-center gap-2 text-xs";
+        row.innerHTML=`<span class="w-14 font-medium">${deg} ${SOLFEGE[deg]}</span>
+          <button type="button" data-rec="${deg}" class="px-3 py-1.5 rounded-lg border border-[var(--border)] cursor-pointer hover:opacity-85">录音</button>
+          <label class="px-3 py-1.5 rounded-lg border border-[var(--border)] cursor-pointer hover:opacity-85">上传<input type="file" accept="audio/*" data-up="${deg}" class="hidden"></label>
+          <button type="button" data-test="${deg}" class="px-3 py-1.5 rounded-lg border border-[var(--border)] cursor-pointer hover:opacity-85">试听</button>
+          <span data-state="${deg}" class="text-[var(--muted-foreground)]">未配音（合成人声）</span>`;
+        wrap.appendChild(row);
+      }
+      async function setVoice(deg,arrayBuffer){
+        await ensureAudio();
+        voiceBuffers[deg]=await audioCtx.decodeAudioData(arrayBuffer);
+        wrap.querySelector(`[data-state="${deg}"]`).textContent="已配音 ✓";
+        const vt=document.getElementById("voiceToggle"); if(vt) vt.checked=true;
+        status.textContent=deg+" "+SOLFEGE[deg]+" 配音完成，播放时将用你的声音唱这个音。";
+      }
+      wrap.addEventListener("click",async(e)=>{
+        const recBtn=e.target.closest("[data-rec]"), testBtn=e.target.closest("[data-test]");
+        if(testBtn){
+          const deg=+testBtn.dataset.test;
+          await ensureAudio();
+          const t=audioCtx.currentTime+0.05;
+          if(voiceBuffers[deg]) playVoiceBuffer(audioCtx,dryGain,reverbGain,deg,0,0,t,1);
+          else playVoiceHum(audioCtx,dryGain,reverbGain,deg,0,0,t,1);
+          return;
+        }
+        if(!recBtn) return;
+        const deg=+recBtn.dataset.rec;
+        if(recorder && recorder.state==="recording"){
+          recorder.stop(); return;
+        }
+        try{
+          const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+          chunks=[]; recDeg=deg;
+          recorder=new MediaRecorder(stream);
+          recorder.ondataavailable=ev=>chunks.push(ev.data);
+          recorder.onstop=async()=>{
+            stream.getTracks().forEach(tr=>tr.stop());
+            recBtn.textContent="录音";
+            const blob=new Blob(chunks,{type:recorder.mimeType});
+            try{ await setVoice(recDeg, await blob.arrayBuffer()); }
+            catch(err){ status.textContent="录音解码失败，请重试或改用上传。"; }
+          };
+          recorder.start();
+          recBtn.textContent="停止录音";
+          status.textContent="正在录 "+deg+" "+SOLFEGE[deg]+"，唱长一点，唱完点停止…";
+        }catch(err){ status.textContent="无法使用麦克风（需允许权限），可以改用上传音频文件。"; }
+      });
+      wrap.addEventListener("change",async(e)=>{
+        const up=e.target.closest("[data-up]"); if(!up||!up.files[0]) return;
+        try{ await setVoice(+up.dataset.up, await up.files[0].arrayBuffer()); }
+        catch(err){ status.textContent="音频解码失败，请换 mp3/wav/m4a 文件。"; }
+      });
+    })();
+    function playVoiceBuffer(ctx,targetDry,targetWet,deg,oct,acc,startTime,durSec){
+      const buf=voiceBuffers[deg]; if(!buf) return;
+      const src=ctx.createBufferSource(); src.buffer=buf;
+      src.playbackRate.value=Math.pow(2,(oct*12+acc)/12);
+      const g=ctx.createGain();
+      const playLen=Math.min(Math.max(durSec*1.05,0.25), buf.duration/src.playbackRate.value);
+      g.gain.setValueAtTime(0.0001,startTime);
+      g.gain.exponentialRampToValueAtTime(0.9,startTime+0.03);
+      g.gain.setValueAtTime(0.9,startTime+Math.max(0.04,playLen-0.08));
+      g.gain.exponentialRampToValueAtTime(0.0001,startTime+playLen);
+      src.connect(g); g.connect(targetDry); if(targetWet) g.connect(targetWet);
+      if(ctx===audioCtx){ activeAudioSources.add(src); src.addEventListener("ended",()=>activeAudioSources.delete(src),{once:true}); }
+      src.start(startTime); src.stop(startTime+playLen+0.03);
+    }
 
     // Tabs
     function switchTab(tab) {
