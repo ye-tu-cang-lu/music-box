@@ -303,7 +303,7 @@ textarea{resize:vertical}
       </div>
       <div class="flex items-center gap-2">
         <span id="statusBadge" class="text-xs px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
-          采样就绪（7/7）
+          音频采样待加载
         </span>
       </div>
     </header>
@@ -384,7 +384,7 @@ textarea{resize:vertical}
         </label>
         <label class="flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
           <input id="loopToggle" type="checkbox" checked class="accent-[var(--primary)]" />
-          <span>单曲循环 / 曲库连播</span>
+          <span>单曲循环 / 曲库连播（曲库模式自动下一首）</span>
         </label>
       </div>
     </section>
@@ -893,6 +893,7 @@ textarea{resize:vertical}
     async function ensureAudio() {
       if (!audioCtx) {
         const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) throw new Error("当前浏览器不支持 Web Audio API");
         audioCtx = new AC();
         masterGain = audioCtx.createGain();
         masterGain.gain.value = 0.85;
@@ -912,9 +913,8 @@ textarea{resize:vertical}
         analyser.connect(audioCtx.destination);
         updateReverbMix();
       }
-      if (audioCtx.state === "suspended") {
-        await audioCtx.resume().catch(() => {});
-      }
+      if (audioCtx.state === "suspended") await audioCtx.resume();
+      if (audioCtx.state !== "running") throw new Error("音频上下文未能启动，请检查浏览器声音权限");
       if (!samplesReady) {
         const tasks = [];
         for (let deg = 1; deg <= 7; deg++) {
@@ -927,6 +927,7 @@ textarea{resize:vertical}
         }
         await Promise.all(tasks);
         samplesReady = true;
+        statusBadge.textContent = "音频采样已加载（7/7）";
       }
     }
 
@@ -955,6 +956,10 @@ textarea{resize:vertical}
       src.connect(g);
       g.connect(targetDry);
       if (targetWet) g.connect(targetWet);
+      if (ctx === audioCtx) {
+        activeAudioSources.add(src);
+        src.addEventListener("ended", () => activeAudioSources.delete(src), { once: true });
+      }
       src.start(startTime);
       src.stop(startTime + playLen + 0.03);
     }
@@ -971,6 +976,10 @@ textarea{resize:vertical}
       g.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.08);
       osc.connect(g);
       g.connect(dest);
+      if (ctx === audioCtx) {
+        activeAudioSources.add(osc);
+        osc.addEventListener("ended", () => activeAudioSources.delete(osc), { once: true });
+      }
       osc.start(startTime);
       osc.stop(startTime + 0.09);
     }
@@ -998,6 +1007,11 @@ textarea{resize:vertical}
     let currentStyleId = "guofeng";
     let lastSeed = 1082;
     let rafId = null;
+    let activeAudioSources = new Set();
+    let playbackRunId = 0;
+    let isStarting = false;
+    let playOffsetBeats = 0;
+    let playbackBpm = 100;
 
     // UI refs
     const statusBadge = document.getElementById("statusBadge");
@@ -1044,16 +1058,55 @@ textarea{resize:vertical}
       beatTimerIds = [];
     }
 
+    function stopScheduledAudioSources() {
+      for (const source of activeAudioSources) {
+        try { source.stop(); } catch (_) { /* already ended */ }
+      }
+      activeAudioSources.clear();
+    }
+
     function stopPlayback() {
+      playbackRunId++;
+      isStarting = false;
       clearScheduled();
+      stopScheduledAudioSources();
       isPlaying = false;
+      playOffsetBeats = 0;
       currentEvtIdx = -1;
       playIcon.classList.remove("hidden");
       pauseIcon.classList.add("hidden");
+      playPauseBtn.setAttribute("aria-label", "播放");
+      bpmSlider.disabled = false;
       progBar.style.width = "0%";
       timeLabel.textContent = "0:00";
-      statusBadge.textContent = "已停止 · 采样就绪";
+      statusBadge.textContent = "已停止";
       highlightStrip(-1);
+    }
+
+    function pausePlayback() {
+      if (isStarting && !isPlaying) {
+        playbackRunId++;
+        isStarting = false;
+        clearScheduled();
+        stopScheduledAudioSources();
+        statusBadge.textContent = "已暂停";
+        return;
+      }
+      if (!isPlaying || !audioCtx) return;
+      const beatSec = 60 / playbackBpm;
+      playOffsetBeats = Math.min(totalSongBeats,
+        Math.max(playOffsetBeats, (audioCtx.currentTime - playStartCtxTime) / beatSec));
+      playbackRunId++;
+      clearScheduled();
+      stopScheduledAudioSources();
+      isPlaying = false;
+      playIcon.classList.remove("hidden");
+      pauseIcon.classList.add("hidden");
+      playPauseBtn.setAttribute("aria-label", "继续播放");
+      bpmSlider.disabled = false;
+      statusBadge.textContent = "已暂停";
+      progBar.style.width = `${Math.min(100, (playOffsetBeats / Math.max(0.1, totalSongBeats)) * 100)}%`;
+      timeLabel.textContent = fmtSec(playOffsetBeats * beatSec);
     }
 
     function renderLiveStrip(events, activeIdx) {
@@ -1107,44 +1160,56 @@ textarea{resize:vertical}
     }
 
     async function startPlayback() {
-      if (!currentEvents || currentEvents.length === 0) return;
+      if (!currentEvents || currentEvents.length === 0 || isStarting || isPlaying) return;
+      const runId = ++playbackRunId;
+      isStarting = true;
       clearScheduled();
-      await ensureAudio();
+      stopScheduledAudioSources();
+      try {
+        statusBadge.textContent = "正在准备音频…";
+        await ensureAudio();
+        if (runId !== playbackRunId) return;
 
-      isPlaying = true;
-      playIcon.classList.add("hidden");
-      pauseIcon.classList.add("hidden");
-      pauseIcon.classList.remove("hidden");
-      statusBadge.textContent = `播放中：${currentTrack.title}`;
+        playbackBpm = parseInt(bpmSlider.value, 10);
+        const bpm = playbackBpm;
+        const beatSec = 60 / bpm;
+        const offsetBeats = Math.min(playOffsetBeats, totalSongBeats);
+        const baseTime = audioCtx.currentTime + 0.06;
+        playStartCtxTime = baseTime - offsetBeats * beatSec;
+        const beatsPerBar = (currentTrack.meter === "3/4") ? 3 : 4;
+        const totalDur = (totalSongBeats - offsetBeats) * beatSec;
 
-      const bpm = parseInt(bpmSlider.value, 10);
-      const beatSec = 60 / bpm;
-      const baseTime = audioCtx.currentTime + 0.06;
-      playStartCtxTime = baseTime;
-      const beatsPerBar = (currentTrack.meter === "3/4") ? 3 : 4;
-      const totalDur = totalSongBeats * beatSec;
+        isPlaying = true;
+        isStarting = false;
+        playIcon.classList.add("hidden");
+        pauseIcon.classList.remove("hidden");
+        playPauseBtn.setAttribute("aria-label", "暂停");
+        bpmSlider.disabled = true;
+        statusBadge.textContent = `播放中：${currentTrack.title}`;
 
-      // Schedule melody notes
-      let beatPos = 0;
-      let lastChordBeat = -999;
-      currentEvents.forEach((ev, idx) => {
-        const t = baseTime + beatPos * beatSec;
-        const dur = ev.beats * beatSec;
-        playSampleOnCtx(audioCtx, dryGain, reverbNode, sampleBuffers, ev.deg, ev.oct, ev.acc, t, dur, 0.85);
+        let beatPos = 0;
+        let lastChordBeat = -999;
+        currentEvents.forEach((ev, idx) => {
+          const noteBeat = beatPos;
+          beatPos += ev.beats;
+          if (noteBeat < offsetBeats - 0.0001) return;
+          const t = baseTime + (noteBeat - offsetBeats) * beatSec;
+          const dur = ev.beats * beatSec;
+          playSampleOnCtx(audioCtx, dryGain, reverbNode, sampleBuffers, ev.deg, ev.oct, ev.acc, t, dur, 0.85);
 
         // Harmony accompaniment (low root & fifth from user's own samples!)
         if (harmonyToggle.checked && ev.deg > 0) {
           const explicitChord = currentTrack.chords
-            ? currentTrack.chords.find(c => Math.abs(c.beat - beatPos) < 0.05)
+            ? currentTrack.chords.find(c => Math.abs(c.beat - noteBeat) < 0.05)
             : null;
-          const isBarDown = Math.floor(beatPos / beatsPerBar) !== Math.floor(lastChordBeat / beatsPerBar);
+          const isBarDown = Math.floor(noteBeat / beatsPerBar) !== Math.floor(lastChordBeat / beatsPerBar);
           if (explicitChord || isBarDown) {
             const root = explicitChord ? explicitChord.rootDeg : inferHarmonyRoot(ev.deg);
             const fifth = ((root + 4 - 1) % 7) + 1;
             const cDur = beatsPerBar * beatSec * 0.92;
             playSampleOnCtx(audioCtx, dryGain, reverbNode, sampleBuffers, root, -1, 0, t, cDur, 0.34);
             playSampleOnCtx(audioCtx, dryGain, reverbNode, sampleBuffers, fifth, -1, 0, t + 0.02, cDur * 0.85, 0.20);
-            lastChordBeat = beatPos;
+            lastChordBeat = noteBeat;
             const chordName = explicitChord ? explicitChord.name : ({1:"C",2:"Dm",3:"Em",4:"F",5:"G",6:"Am",7:"B°"}[root] || "");
             const tidC = setTimeout(() => {
               if (!isPlaying) return;
@@ -1165,37 +1230,49 @@ textarea{resize:vertical}
         }, Math.max(0, (t - audioCtx.currentTime) * 1000));
         beatTimerIds.push(tid);
 
-        beatPos += ev.beats;
-      });
+        });
 
-      // Schedule gentle percussion pulse if enabled
-      if (beatToggle.checked) {
-        const nBeats = Math.ceil(totalSongBeats);
-        for (let b = 0; b < nBeats; b++) {
-          const bt = baseTime + b * beatSec;
-          playPercussionOnCtx(audioCtx, dryGain, (b % beatsPerBar === 0), bt);
-        }
-      }
-
-      // End of song handler
-      const endTid = setTimeout(() => {
-        if (!isPlaying) return;
-        if (currentTrack.isGenerated && autoContinueToggle.checked) {
-          lastSeed = Math.floor(Math.random() * 90000) + 1000;
-          loadTrack(generateProceduralSong(currentStyleId, lastSeed), true);
-        } else if (loopToggle.checked) {
-          if (currentTab === "library") {
-            const curLibIdx = SONG_LIBRARY.findIndex(s => s.id === currentTrack.id);
-            const nextIdx = (curLibIdx + 1) % SONG_LIBRARY.length;
-            loadTrack(SONG_LIBRARY[nextIdx], true);
-          } else {
-            startPlayback();
+        if (beatToggle.checked) {
+          for (let b = Math.ceil(offsetBeats); b < totalSongBeats; b++) {
+            const bt = baseTime + (b - offsetBeats) * beatSec;
+            playPercussionOnCtx(audioCtx, dryGain, (b % beatsPerBar === 0), bt);
           }
-        } else {
-          stopPlayback();
         }
-      }, (totalDur + 0.35) * 1000);
-      beatTimerIds.push(endTid);
+
+        const endTid = setTimeout(() => {
+          if (!isPlaying || runId !== playbackRunId) return;
+          if (currentTrack.isGenerated && autoContinueToggle.checked) {
+            lastSeed = Math.floor(Math.random() * 90000) + 1000;
+            loadTrack(generateProceduralSong(currentStyleId, lastSeed), true);
+          } else if (loopToggle.checked) {
+            if (currentTab === "library") {
+              const curLibIdx = SONG_LIBRARY.findIndex(s => s.id === currentTrack.id);
+              const nextIdx = (curLibIdx + 1) % SONG_LIBRARY.length;
+              loadTrack(SONG_LIBRARY[nextIdx], true);
+            } else {
+              playOffsetBeats = 0;
+              startPlayback();
+            }
+          } else {
+            stopPlayback();
+          }
+        }, (totalDur + 0.35) * 1000);
+        beatTimerIds.push(endTid);
+      } catch (err) {
+        if (runId === playbackRunId) {
+          clearScheduled();
+          stopScheduledAudioSources();
+          isPlaying = false;
+          statusBadge.textContent = "音频启动失败，请重新点击播放";
+          playIcon.classList.remove("hidden");
+          pauseIcon.classList.add("hidden");
+          playPauseBtn.setAttribute("aria-label", "播放");
+          bpmSlider.disabled = false;
+          console.error("Audio playback failed:", err);
+        }
+      } finally {
+        if (runId === playbackRunId) isStarting = false;
+      }
     }
 
     // Export current track to real downloadable WAV using OfflineAudioContext
@@ -1261,7 +1338,8 @@ textarea{resize:vertical}
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
       } catch (err) {
-        console.error(err);
+        statusBadge.textContent = "WAV 导出失败，请检查浏览器音频支持";
+        console.error("WAV export failed:", err);
       } finally {
         exportWavBtn.textContent = origTxt;
         exportWavBtn.disabled = false;
@@ -1363,13 +1441,27 @@ textarea{resize:vertical}
     });
 
     // Custom Jianpu input
+    function getInvalidJianpuTokens(value) {
+      const cleaned = (value || "").replace(/\|/g, " ").replace(/[\r\n\t]+/g, " ").trim();
+      if (!cleaned) return [];
+      return cleaned.split(/\s+/).filter(tok =>
+        !/^-+$/.test(tok) && !/^([#b]?)([0-7])([',_]*)(\.*)(\/*)(-*)(\.*)$/.test(tok)
+      );
+    }
+
     function updateParseSummary() {
       const evs = parseJianpu(jianpuInput.value);
       const beats = evs.reduce((a, e) => a + e.beats, 0);
       const sec = beats * 60 / parseInt(bpmSlider.value, 10);
-      parseSummary.textContent = evs.length
+      const invalid = getInvalidJianpuTokens(jianpuInput.value);
+      const summary = evs.length
         ? `已解析 ${evs.length} 个音符 · ${beats.toFixed(1)} 拍 · 约 ${fmtSec(sec)}`
         : "等待输入简谱…";
+      parseSummary.textContent = invalid.length
+        ? `${summary} · ⚠ 无效符号：${invalid.slice(0, 8).join("、")}${invalid.length > 8 ? "…" : ""}`
+        : summary;
+      parseSummary.setAttribute("aria-live", "polite");
+      return invalid;
     }
     jianpuInput.value = PRESETS.canghai;
     jianpuInput.addEventListener("input", updateParseSummary);
@@ -1384,7 +1476,12 @@ textarea{resize:vertical}
     });
 
     playCustomBtn.addEventListener("click", () => {
+      const invalid = updateParseSummary();
       const evs = parseJianpu(jianpuInput.value);
+      if (invalid.length) {
+        statusBadge.textContent = "简谱含无效符号，请先修正";
+        return;
+      }
       if (evs.length === 0) return;
       loadTrack({
         id: "custom-" + Date.now(),
@@ -1438,7 +1535,7 @@ textarea{resize:vertical}
       else if (KEY_MAP[e.key.toLowerCase()]) playManualKey(KEY_MAP[e.key.toLowerCase()]);
       else if (e.key === " ") {
         e.preventDefault();
-        isPlaying ? stopPlayback() : startPlayback();
+        isPlaying ? pausePlayback() : startPlayback();
       }
     });
 
@@ -1463,7 +1560,7 @@ textarea{resize:vertical}
     });
 
     // Controls events
-    playPauseBtn.addEventListener("click", () => isPlaying ? stopPlayback() : startPlayback());
+    playPauseBtn.addEventListener("click", () => isPlaying ? pausePlayback() : startPlayback());
     stopBtn.addEventListener("click", stopPlayback);
     bpmSlider.addEventListener("input", () => {
       bpmVal.textContent = bpmSlider.value;
@@ -1500,8 +1597,9 @@ textarea{resize:vertical}
     const heights = new Float32Array(BARS).fill(0.08);
     function drawLoop() {
       if (isPlaying && audioCtx) {
-        const elapsed = Math.max(0, audioCtx.currentTime - playStartCtxTime);
-        const totalDur = totalSongBeats * 60 / parseInt(bpmSlider.value, 10);
+        const elapsed = Math.min(totalSongBeats * 60 / playbackBpm,
+          Math.max(0, audioCtx.currentTime - playStartCtxTime));
+        const totalDur = totalSongBeats * 60 / playbackBpm;
         progBar.style.width = `${Math.min(100, (elapsed / Math.max(0.1, totalDur)) * 100)}%`;
         timeLabel.textContent = fmtSec(elapsed);
       }
