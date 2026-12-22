@@ -403,11 +403,32 @@ textarea{resize:vertical}
               class="tab-btn text-xs sm:text-sm px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium hover:opacity-85 transition cursor-pointer">
         简谱输入（自定义演奏）
       </button>
+      <button data-tab="game" type="button"
+              class="tab-btn text-xs sm:text-sm px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium hover:opacity-85 transition cursor-pointer">
+        🎮 游戏音乐（10 首）
+      </button>
     </div>
 
     <!-- Tab 1: Song Library -->
     <section id="tab-library" class="tab-panel space-y-3">
       <div id="songGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- Tab: Game Music -->
+    <section id="tab-game" class="tab-panel hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+      <div class="space-y-1">
+        <h2 class="text-sm font-semibold text-[var(--foreground)]">🎮 8-bit 游戏音乐与提示音</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">首批 10 首 CC0 短篇游戏提示旋律（开场、战斗、奖励、胜负与氛围）。这些是短音效/过场提示，不是长篇背景音乐。</p>
+      </div>
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-2">
+        <div id="gameMusicNow" class="text-sm font-medium">选择一首游戏音乐</div>
+        <audio id="gameAudio" controls preload="none" class="w-full"></audio>
+        <p id="gameMusicStatus" class="text-xs text-[var(--muted-foreground)]" aria-live="polite">点击曲目卡片开始播放。需要网络连接以加载音频。</p>
+      </div>
+      <div id="gameMusicGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+        音乐来源：<a href="https://github.com/Beatscribe/homebrew_vgm" target="_blank" rel="noopener noreferrer" class="underline">Beatscribe / homebrew_vgm</a> · CC0 1.0（无需署名）。本页面使用其 GB Fanfares MP3 文件；原作者署名 Beatscribe，遵循 CC0 自愿标注。
+      </p>
     </section>
 
     <!-- Tab 2: Endless Procedural Generator -->
@@ -585,6 +606,20 @@ textarea{resize:vertical}
           "5,/ 5,/ | 6, 5, 1 | 7, - 5,/ 5,/ | 6, 5, 2 | 1 - 5,/ 5,/ | " +
           "5 3 1 | 7, 6, - | 4/ 4/ 3 1 | 2 1 -"
       }
+    ];
+
+    // Short game fanfares and jingles from Beatscribe's CC0 collection.
+    const GAME_MUSIC_TRACKS = [
+      { id: "boss", title: "Boss 登场", category: "战斗提示", file: "boss_appears.mp3", size: "约 221 KB" },
+      { id: "charge", title: "冲锋号角", category: "战斗提示", file: "charge.mp3", size: "约 104 KB" },
+      { id: "echoes", title: "回声", category: "氛围提示", file: "echoes.mp3", size: "约 163 KB" },
+      { id: "failure", title: "失败提示", category: "失败提示", file: "failure.mp3", size: "约 46 KB" },
+      { id: "game-over", title: "游戏结束", category: "结束提示", file: "game_over.mp3", size: "约 124 KB" },
+      { id: "happy-ending", title: "圆满结局", category: "结局提示", file: "happy_ending.mp3", size: "约 241 KB" },
+      { id: "level-start", title: "关卡开始", category: "开场提示", file: "leve_start.mp3", size: "约 164 KB" },
+      { id: "treasure", title: "发现宝藏", category: "奖励提示", file: "treasure.mp3", size: "约 85 KB" },
+      { id: "victory", title: "胜利", category: "胜利提示", file: "victory.mp3", size: "约 143 KB" },
+      { id: "time-running-out", title: "时间紧迫", category: "紧张提示", file: "time_running_out.mp3", size: "约 66 KB" }
     ];
 
     const PRESETS = {
@@ -1035,6 +1070,10 @@ textarea{resize:vertical}
     const loopToggle = document.getElementById("loopToggle");
     const exportWavBtn = document.getElementById("exportWavBtn");
     const songGrid = document.getElementById("songGrid");
+    const gameMusicGrid = document.getElementById("gameMusicGrid");
+    const gameAudio = document.getElementById("gameAudio");
+    const gameMusicNow = document.getElementById("gameMusicNow");
+    const gameMusicStatus = document.getElementById("gameMusicStatus");
     const styleGrid = document.getElementById("styleGrid");
     const genNewBtn = document.getElementById("genNewBtn");
     const seedLabel = document.getElementById("seedLabel");
@@ -1134,6 +1173,10 @@ textarea{resize:vertical}
     }
 
     function loadTrack(track, autoPlay = false) {
+      if (gameAudio) gameAudio.pause();
+      playPauseBtn.disabled = false;
+      stopBtn.disabled = false;
+      exportWavBtn.disabled = false;
       stopPlayback();
       currentTrack = track;
       currentEvents = track.events || parseJianpu(track.score);
@@ -1377,6 +1420,59 @@ textarea{resize:vertical}
       return new Blob([wav], { type: "audio/wav" });
     }
 
+    // Build Game Music Cards
+    GAME_MUSIC_TRACKS.forEach(track => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.dataset.gameId = track.id;
+      card.className = "text-left p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:opacity-90 transition space-y-1.5 cursor-pointer";
+      const heading = document.createElement("div");
+      heading.className = "text-sm font-semibold text-[var(--foreground)]";
+      heading.textContent = track.title;
+      const meta = document.createElement("p");
+      meta.className = "text-xs text-[var(--muted-foreground)]";
+      meta.textContent = track.category + " · GB 8-bit 风格";
+      const size = document.createElement("p");
+      size.className = "text-xs font-mono text-[var(--muted-foreground)]";
+      size.textContent = track.size + " · CC0";
+      card.append(heading, meta, size);
+      card.addEventListener("click", () => playGameMusic(track));
+      gameMusicGrid.appendChild(card);
+    });
+
+    function playGameMusic(track) {
+      stopPlayback();
+      gameAudio.pause();
+      gameAudio.src = "https://raw.githubusercontent.com/Beatscribe/homebrew_vgm/master/GB/fanfares/mp3/" + encodeURIComponent(track.file);
+      gameAudio.load();
+      gameMusicNow.textContent = track.title;
+      gameMusicStatus.textContent = "正在加载音频…";
+      nowTitle.textContent = track.title;
+      nowMeta.textContent = track.category + " · GB 8-bit";
+      nowSub.textContent = "Beatscribe · CC0 · 游戏短篇提示旋律";
+      nowChord.classList.add("hidden");
+      playPauseBtn.disabled = true;
+      stopBtn.disabled = true;
+      exportWavBtn.disabled = true;
+      switchTab("game");
+      gameAudio.play().then(() => {
+        gameMusicStatus.textContent = "正在播放：" + track.title;
+        statusBadge.textContent = "游戏音乐播放中";
+      }).catch(() => {
+        gameMusicStatus.textContent = "自动播放未开始，请点击播放器中的播放键重试。";
+        statusBadge.textContent = "等待开始游戏音乐";
+      });
+    }
+
+    gameAudio.addEventListener("ended", () => {
+      gameMusicStatus.textContent = "播放结束";
+      statusBadge.textContent = "游戏音乐播放结束";
+    });
+    gameAudio.addEventListener("error", () => {
+      gameMusicStatus.textContent = "音频加载失败，请检查网络后重试。";
+      statusBadge.textContent = "游戏音乐加载失败";
+    });
+
     // Build Library Cards
     SONG_LIBRARY.forEach(song => {
       const evs = parseJianpu(song.score);
@@ -1542,6 +1638,13 @@ textarea{resize:vertical}
     // Tabs
     function switchTab(tab) {
       currentTab = tab;
+      if (tab !== "game" && gameAudio && !gameAudio.paused) {
+        gameAudio.pause();
+        gameMusicStatus.textContent = "已暂停（切换到其他功能）";
+        playPauseBtn.disabled = false;
+        stopBtn.disabled = false;
+        exportWavBtn.disabled = false;
+      }
       document.querySelectorAll(".tab-btn").forEach(b => {
         const active = b.dataset.tab === tab;
         b.classList.toggle("tab-active", active);
