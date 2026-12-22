@@ -653,6 +653,11 @@ textarea{resize:vertical}
         .replace(/([0-7])\u0324/g, "$1,,")
         .replace(/[\uFF10-\uFF17]/g, ch => String(ch.charCodeAt(0) - 0xFF10))
         .replace(/([0-7])([',_]*)(#|b)/g, "$3$1$2")  // 5b / 2# / 5,# -> b5 / #2 / #5,
+        .replace(/[\uFF03\u266F]/g, "#").replace(/\u266D/g, "b")   // fullwidth sharp / flat signs
+        .replace(/[\u2019\u2018\u0060\u00B4]/g, "'")               // curly apostrophes = high octave
+        .replace(/\uFF0C/g, ",").replace(/\uFF1A/g, ":")
+        .replace(/[\uFF0D\u2014\u2013]/g, "-").replace(/\uFF0F/g, "/")
+        .replace(/[()\uFF08\uFF09\[\]\u3010\u3011{}~^]/g, " ")  // slurs / brackets / ties: ignore
         .replace(/\uFF5C/g, "|");
     }
 
@@ -668,6 +673,22 @@ textarea{resize:vertical}
         // Standalone '-' extends previous note by 1 beat
         if (/^-+$/.test(tok)) {
           if (events.length > 0) events[events.length - 1].beats += tok.length;
+          continue;
+        }
+        if (/^[1-9]\/[248]$/.test(tok)) continue;  // time signature like 4/4, 3/4, 6/8
+        // Notes pasted without spaces, e.g. 1155 or 5/6/5/4/ or 1'2'3'
+        if (!/^([#b]?)([0-7])([',_]*)(\.*)(\/*)(-*)(\.*)$/.test(tok)
+            && /^(?:[#b]?[0-7][',_]*\.*\/*-*)+$/.test(tok)) {
+          for (const part of tok.match(/[#b]?[0-7][',_]*\.*\/*-*/g)) {
+            const mm = part.match(/^([#b]?)([0-7])([',_]*)(\.*)(\/*)(- *|-*)$/);
+            let o = 0; for (const ch of mm[3]) o += (ch === "'" ? 1 : -1);
+            let bt = 1.0;
+            if (mm[5].length) bt /= Math.pow(2, mm[5].length);
+            if (mm[4].length) bt *= (mm[4].length === 1 ? 1.5 : 1.75);
+            if (mm[6].length) bt += mm[6].length;
+            events.push({ deg: parseInt(mm[2], 10), oct: o,
+              acc: mm[1] === "#" ? 1 : mm[1] === "b" ? -1 : 0, beats: bt, raw: part });
+          }
           continue;
         }
         const m = tok.match(/^([#b]?)([0-7])([',_]*)(\.*)(\/*)(-*)(\.*)$/);
@@ -1547,6 +1568,11 @@ textarea{resize:vertical}
       return cleaned.split(/\s+/).filter(tok =>
         !/^-+$/.test(tok) && !/^([#b]?)([0-7])([',_]*)(\.*)(\/*)(-*)(\.*)$/.test(tok)
         && !/^[A-Za-z][A-Za-z0-9]*:?$/.test(tok) && !/^(->|→|=>|\||:)$/.test(tok)
+        && !/^(?:[#b]?[0-7][',_]*\.*\/*-*)+$/.test(tok)          // no-space note run
+        && !/^[1-9]\/[248]$/.test(tok)                          // time signature
+        && !/^1\s*=\s*[A-G][#b]?$/i.test(tok)                  // key header 1=C
+        && !/^[\u4e00-\u9fff]+[:：]?$/.test(tok)               // title / lyric words
+        && !/^(\|:|:\||\|\||\|\]|:\|:)$/.test(tok)        // repeat barlines
       );
     }
 
@@ -1559,7 +1585,7 @@ textarea{resize:vertical}
         ? `已解析 ${evs.length} 个音符 · ${beats.toFixed(1)} 拍 · 约 ${fmtSec(sec)}`
         : "等待输入简谱…";
       parseSummary.textContent = invalid.length
-        ? `${summary} · ⚠ 无效符号：${invalid.slice(0, 8).join("、")}${invalid.length > 8 ? "…" : ""}`
+        ? `${summary} · ⚠ 已跳过不认识的符号（不影响播放）：${invalid.slice(0, 8).join("、")}${invalid.length > 8 ? "…" : ""}`
         : summary;
       parseSummary.setAttribute("aria-live", "polite");
       return invalid;
@@ -1619,10 +1645,8 @@ textarea{resize:vertical}
       }
       const invalid = getInvalidJianpuTokens(raw);
       const events = parseJianpu(raw);
-      if (invalid.length || events.length === 0) {
-        externalScoreStatus.textContent = invalid.length
-          ? "格式检查未通过，无效内容：" + invalid.slice(0, 8).join("、")
-          : "没有识别到数字简谱音符，请检查粘贴内容。";
+      if (events.length === 0) {
+        externalScoreStatus.textContent = "没有识别到数字简谱音符，请检查粘贴内容。";
         return;
       }
       if (!title && externalScoreFile.files && externalScoreFile.files[0]) {
@@ -1632,7 +1656,9 @@ textarea{resize:vertical}
       bpmSlider.value = String(bpm);
       bpmVal.textContent = String(bpm);
       updateParseSummary();
-      externalScoreStatus.textContent = "检查通过：" + events.length + " 个音符，约 " +
+      externalScoreStatus.textContent = (invalid.length
+          ? "已跳过不认识的符号：" + invalid.slice(0, 8).join("、") + "。" : "检查通过：")
+        + events.length + " 个音符，约 " +
         fmtSec(events.reduce((sum, event) => sum + event.beats, 0) * 60 / bpm) +
         "。已载入编辑器；点击「播放这段简谱」试听。";
       externalImportedTitle = title;
@@ -1656,11 +1682,13 @@ textarea{resize:vertical}
     playCustomBtn.addEventListener("click", () => {
       const invalid = updateParseSummary();
       const evs = parseJianpu(jianpuInput.value);
-      if (invalid.length) {
-        statusBadge.textContent = "简谱含无效符号，请先修正";
+      if (evs.length === 0) {
+        statusBadge.textContent = "没有识别到音符，请检查简谱";
         return;
       }
-      if (evs.length === 0) return;
+      if (invalid.length) {
+        statusBadge.textContent = "已跳过 " + invalid.length + " 个不认识的符号，照常播放";
+      }
       loadTrack({
         id: "custom-" + Date.now(),
         title: externalImportedTitle || "自定义简谱",
