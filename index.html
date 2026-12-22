@@ -2032,7 +2032,7 @@ textarea{resize:vertical}
       }
       async function setVoice(deg,arrayBuffer){
         await ensureAudio();
-        voiceBuffers[deg]=await audioCtx.decodeAudioData(arrayBuffer);
+        voiceBuffers[deg]=processVoiceBuffer(audioCtx, await audioCtx.decodeAudioData(arrayBuffer));
         wrap.querySelector(`[data-state="${deg}"]`).textContent="已配音 ✓";
         const vt=document.getElementById("voiceToggle"); if(vt) vt.checked=true;
         status.textContent=deg+" "+SOLFEGE[deg]+" 配音完成，播放时将用你的声音唱这个音。";
@@ -2053,7 +2053,7 @@ textarea{resize:vertical}
           recorder.stop(); return;
         }
         try{
-          const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+          const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
           chunks=[]; recDeg=deg;
           recorder=new MediaRecorder(stream);
           recorder.ondataavailable=ev=>chunks.push(ev.data);
@@ -2075,14 +2075,37 @@ textarea{resize:vertical}
         catch(err){ status.textContent="音频解码失败，请换 mp3/wav/m4a 文件。"; }
       });
     })();
+
+    function processVoiceBuffer(ctx, buf){
+      const ch=buf.getChannelData(0), sr=buf.sampleRate;
+      let peak=0; for(let i=0;i<ch.length;i++) peak=Math.max(peak,Math.abs(ch[i]));
+      if(peak<0.01) return buf;
+      const thresh=peak*0.08;
+      let start=0; while(start<ch.length && Math.abs(ch[start])<thresh) start++;
+      let end=ch.length-1; while(end>start && Math.abs(ch[end])<thresh) end--;
+      start=Math.max(0,start-Math.floor(sr*0.02));
+      end=Math.min(ch.length-1,end+Math.floor(sr*0.05));
+      const len=Math.max(1,end-start+1);
+      const out=ctx.createBuffer(1,len,sr);
+      const oc=out.getChannelData(0), norm=0.9/peak;
+      const fadeIn=Math.floor(sr*0.015), fadeOut=Math.floor(sr*0.06);
+      for(let i=0;i<len;i++){
+        let v=ch[start+i]*norm;
+        if(i<fadeIn) v*=i/fadeIn;
+        if(i>len-fadeOut) v*=(len-i)/fadeOut;
+        oc[i]=v;
+      }
+      return out;
+    }
     function playVoiceBuffer(ctx,targetDry,targetWet,deg,oct,acc,startTime,durSec){
       const buf=voiceBuffers[deg]; if(!buf) return;
-      const src=ctx.createBufferSource(); src.buffer=buf;
+      const src=ctx.createBufferSource(); src.buffer=buf; src.loop=true;
+      src.loopStart=buf.duration*0.25; src.loopEnd=buf.duration*0.85;
       src.playbackRate.value=Math.pow(2,(oct*12+acc)/12);
       const g=ctx.createGain();
-      const playLen=Math.min(Math.max(durSec*1.05,0.25), buf.duration/src.playbackRate.value);
+      const playLen=Math.max(durSec*1.05,0.3);
       g.gain.setValueAtTime(0.0001,startTime);
-      g.gain.exponentialRampToValueAtTime(0.9,startTime+0.03);
+      g.gain.exponentialRampToValueAtTime(0.9,startTime+0.06);
       g.gain.setValueAtTime(0.9,startTime+Math.max(0.04,playLen-0.08));
       g.gain.exponentialRampToValueAtTime(0.0001,startTime+playLen);
       src.connect(g); g.connect(targetDry); if(targetWet) g.connect(targetWet);
