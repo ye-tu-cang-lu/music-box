@@ -1596,9 +1596,18 @@ textarea{resize:vertical}
         externalScoreFile.value = "";
         return;
       }
+      const extension = file.name.toLowerCase().split(".").pop();
+      if (extension !== "txt" && extension !== "json") {
+        externalScoreStatus.textContent = "仅支持 .txt 或 .json 文件。";
+        externalScoreFile.value = "";
+        return;
+      }
+      // Clear metadata from the previous selection before reading a new file.
+      externalScoreTitle.value = "";
+      externalScoreBpm.value = "";
       try {
-        const raw = await file.text();
-        if (file.name.toLowerCase().endsWith(".json")) {
+        const raw = (await file.text()).replace(/^\\uFEFF/, "");
+        if (extension === "json") {
           const data = JSON.parse(raw);
           if (!data || typeof data !== "object" || Array.isArray(data) || typeof data.score !== "string") {
             throw new Error("JSON 格式应包含字符串字段 score。");
