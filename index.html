@@ -655,7 +655,7 @@ textarea{resize:vertical}
         .replace(/\uFF5C/g, "|");
     }
 
-    function parseJianpu(text) {
+    function parseJianpuPlain(text) {
       const cleaned = normalizeJianpuText(text)
         .replace(/\|/g, " ")
         .replace(/[\r\n\t]+/g, " ")
@@ -693,6 +693,42 @@ textarea{resize:vertical}
         if (dashes > 0) beats += dashes;
 
         events.push({ deg, oct, acc, beats, raw: tok });
+      }
+      return events;
+    }
+
+    // Scores pasted from elsewhere often define sections (A1: ... A2: ... B: ...)
+    // and end with a play order (A1 -> A2 -> B -> A2 -> B -> C -> B).
+    // Expand that order so repeats actually play, instead of ignoring the labels.
+    function parseJianpu(text) {
+      const normalized = normalizeJianpuText(text);
+      const orderMatch = normalized.match(/[A-Za-z][A-Za-z0-9]*(?:\s*(?:->|\u2192|=>)\s*[A-Za-z][A-Za-z0-9]*)+/g);
+      if (!orderMatch) return parseJianpuPlain(normalized);
+      const orderText = orderMatch[orderMatch.length - 1];
+      const order = orderText.split(/\s*(?:->|\u2192|=>)\s*/).filter(Boolean);
+      const body = normalized.replace(orderText, " ");
+      // Only labels named in the play order count as section headings,
+      // so ordinary words with colons elsewhere are untouched.
+      const sections = {};
+      const cuts = [];
+      for (const label of [...new Set(order)]) {
+        const re = new RegExp("(?:^|[\\r\\n\\s])" + label + "\\s*:\\s*");
+        const m = body.match(re);
+        if (m) cuts.push({ label, start: m.index, contentStart: m.index + m[0].length });
+      }
+      cuts.sort((a, b) => a.start - b.start);
+      if (!cuts.length) return parseJianpuPlain(normalized);
+      for (let i = 0; i < cuts.length; i++) {
+        const end = i + 1 < cuts.length ? cuts[i + 1].start : body.length;
+        sections[cuts[i].label] = body.slice(cuts[i].contentStart, end);
+      }
+      if (!order.every(label => Object.prototype.hasOwnProperty.call(sections, label))) {
+        return parseJianpuPlain(normalized);
+      }
+      const events = [];
+      for (const label of order) {
+        // Parse each occurrence separately so '-' extensions never mutate a shared copy.
+        events.push(...parseJianpuPlain(sections[label]));
       }
       return events;
     }
