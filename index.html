@@ -2,9 +2,10 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>七音阶音乐盒 — 多曲目 · 无限作曲 · 简谱弹奏</title>
   <meta name="description" content="基于 7 个原声采样的音乐盒网页：多曲目播放、无限自动作曲、简谱输入直弹、音频/MIDI 转简谱，还能录自己的声音当音色。打开就能玩，免费。">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23007aff'/%3E%3Cstop offset='1' stop-color='%235856d6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M26 43V19l20-4v24' fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='21' cy='43' r='5.5' fill='%23fff'/%3E%3Ccircle cx='41' cy='39' r='5.5' fill='%23fff'/%3E%3C/svg%3E">
   <meta property="og:type" content="website">
   <meta property="og:title" content="七音阶音乐盒 — 简谱弹奏 · 无限作曲">
   <meta property="og:description" content="多曲目播放、无限自动作曲、粘贴简谱直接弹、音频转简谱，还能录自己的声音唱。打开就能玩，免费。">
@@ -16,704 +17,1699 @@
   <meta name="twitter:image" content="https://ye-tu-cang-lu.github.io/music-box/og-image.png">
   <script src="vendor/pdf.min.js"></script>
   <style>
+    /* ============================================
+       Apple-inspired Minimal Design System
+       ============================================ */
+    :root {
+      color-scheme: light dark;
+      --background: #f5f5f7;
+      --card: #ffffff;
+      --surface-subtle: #f2f2f7;
+      --surface-hover: #e8e8ed;
+      --foreground: #1d1d1f;
+      --muted-foreground: #6e6e73;
+      --tertiary: #8e8e93;
+      --border: rgba(0, 0, 0, 0.08);
+      --border-strong: rgba(0, 0, 0, 0.14);
+      --primary: #007aff;
+      --primary-hover: #0066d6;
+      --primary-soft: rgba(0, 122, 255, 0.10);
+      --primary-foreground: #ffffff;
+      --accent: #34c759;
+      --chart-2: #5856d6;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03), 0 8px 28px rgba(0, 0, 0, 0.045);
+      --shadow-key: 0 1px 2px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.04);
+      --shadow-btn-primary: 0 4px 14px rgba(0, 122, 255, 0.28);
+      --radius-card: 20px;
+      --radius-control: 12px;
+      --radius-pill: 9999px;
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --switch-off: rgba(120, 120, 128, 0.24);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    }
 
-:root{color-scheme:light dark;--background:#eef0ec;--foreground:#1c2321;--card:#ffffff;--muted-foreground:#5b6963;--border:#d7ddd8;--primary:#0f766e;--primary-foreground:#ffffff;--accent:#b45309;--chart-2:#b45309}
-@media (prefers-color-scheme:dark){:root{--background:#121614;--foreground:#e9edea;--card:#1b201e;--muted-foreground:#9daaa4;--border:#2e3633;--primary:#2dd4bf;--primary-foreground:#052520;--accent:#f0b35e;--chart-2:#f0b35e}}
-*,*::before,*::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:var(--border)}
-html{-webkit-text-size-adjust:100%}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.5;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-h1,h2,p{margin:0}
-button{font:inherit;color:inherit;background:transparent;padding:0;min-height:36px;-webkit-tap-highlight-color:transparent}
-input,textarea{font:inherit}
-label{min-height:32px}
-input[type=checkbox]{width:18px;height:18px;margin:0;flex-shrink:0}
-input[type=range]{height:32px}
-svg{display:block}
-textarea{resize:vertical}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-.bg-\[var\(--background\)\]{background-color:var(--background)}
-.bg-\[var\(--card\)\]{background-color:var(--card)}
-.bg-\[var\(--border\)\]{background-color:var(--border)}
-.bg-\[var\(--primary\)\]{background-color:var(--primary)}
-.text-\[var\(--foreground\)\]{color:var(--foreground)}
-.text-\[var\(--muted-foreground\)\]{color:var(--muted-foreground)}
-.text-\[var\(--primary-foreground\)\]{color:var(--primary-foreground)}
-.border-\[var\(--border\)\]{border-color:var(--border)}
-.accent-\[var\(--primary\)\]{accent-color:var(--primary)}
-.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
-.block{display:block}
-.hidden{display:none}
-.flex{display:flex}
-.grid{display:grid}
-.flex-wrap{flex-wrap:wrap}
-.flex-col{flex-direction:column}
-.flex-1{flex:1 1 0%}
-.items-center{align-items:center}
-.justify-between{justify-content:space-between}
-.justify-center{justify-content:center}
-.shrink-0{flex-shrink:0}
-.min-w-0{min-width:0}
-.min-w-\[140px\]{min-width:140px}
-.min-h-\[34px\]{min-height:34px}
-.max-w-5xl{max-width:64rem}
-.mx-auto{margin-left:auto;margin-right:auto}
-.m-0{margin:0}
-.p-0{padding:0}
-.w-full{width:100%}
-.h-full{height:100%}
-.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}
-.grid-cols-7{grid-template-columns:repeat(7,minmax(0,1fr))}
-.border{border-width:1px;border-style:solid}
-.border-t{border-top-width:1px;border-top-style:solid}
-.rounded{border-radius:0.25rem}
-.rounded-lg{border-radius:0.5rem}
-.rounded-xl{border-radius:0.75rem}
-.rounded-full{border-radius:9999px}
-.overflow-hidden{overflow:hidden}
-.overflow-x-auto{overflow-x:auto}
-.cursor-pointer{cursor:pointer}
-.whitespace-nowrap{white-space:nowrap}
-.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.break-words{overflow-wrap:break-word}
-.text-left{text-align:left}
-.text-xs{font-size:0.75rem;line-height:1rem}
-.text-sm{font-size:0.875rem;line-height:1.25rem}
-.text-base{font-size:1rem;line-height:1.5rem}
-.text-xl{font-size:1.25rem;line-height:1.75rem}
-.font-bold{font-weight:700}
-.font-semibold{font-weight:600}
-.font-medium{font-weight:500}
-.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.tracking-tight{letter-spacing:-0.025em}
-.leading-relaxed{line-height:1.625}
-.tabular-nums{font-variant-numeric:tabular-nums}
-.transition{transition:all .15s cubic-bezier(.4,0,.2,1)}
-.transition-all{transition:all .15s cubic-bezier(.4,0,.2,1)}
-.transition-colors{transition:color .15s,background-color .15s,border-color .15s}
-.duration-100{transition-duration:100ms}
-.gap-0{gap:0}
-.px-0{padding-left:0;padding-right:0}
-.py-0{padding-top:0;padding-bottom:0}
-.pt-0{padding-top:0}
-.pb-0{padding-bottom:0}
-.mt-0{margin-top:0}
-.ml-0{margin-left:0}
-.w-0{width:0}
-.h-0{height:0}
-.gap-x-0{column-gap:0}
-.gap-y-0{row-gap:0}
-.gap-0\.5{gap:0.125rem}
-.p-0\.5{padding:0.125rem}
-.px-0\.5{padding-left:0.125rem;padding-right:0.125rem}
-.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}
-.pt-0\.5{padding-top:0.125rem}
-.pb-0\.5{padding-bottom:0.125rem}
-.mt-0\.5{margin-top:0.125rem}
-.ml-0\.5{margin-left:0.125rem}
-.w-0\.5{width:0.125rem}
-.h-0\.5{height:0.125rem}
-.gap-x-0\.5{column-gap:0.125rem}
-.gap-y-0\.5{row-gap:0.125rem}
-.gap-1{gap:0.25rem}
-.p-1{padding:0.25rem}
-.px-1{padding-left:0.25rem;padding-right:0.25rem}
-.py-1{padding-top:0.25rem;padding-bottom:0.25rem}
-.pt-1{padding-top:0.25rem}
-.pb-1{padding-bottom:0.25rem}
-.mt-1{margin-top:0.25rem}
-.ml-1{margin-left:0.25rem}
-.w-1{width:0.25rem}
-.h-1{height:0.25rem}
-.gap-x-1{column-gap:0.25rem}
-.gap-y-1{row-gap:0.25rem}
-.gap-1\.5{gap:0.375rem}
-.p-1\.5{padding:0.375rem}
-.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}
-.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}
-.pt-1\.5{padding-top:0.375rem}
-.pb-1\.5{padding-bottom:0.375rem}
-.mt-1\.5{margin-top:0.375rem}
-.ml-1\.5{margin-left:0.375rem}
-.w-1\.5{width:0.375rem}
-.h-1\.5{height:0.375rem}
-.gap-x-1\.5{column-gap:0.375rem}
-.gap-y-1\.5{row-gap:0.375rem}
-.gap-2{gap:0.5rem}
-.p-2{padding:0.5rem}
-.px-2{padding-left:0.5rem;padding-right:0.5rem}
-.py-2{padding-top:0.5rem;padding-bottom:0.5rem}
-.pt-2{padding-top:0.5rem}
-.pb-2{padding-bottom:0.5rem}
-.mt-2{margin-top:0.5rem}
-.ml-2{margin-left:0.5rem}
-.w-2{width:0.5rem}
-.h-2{height:0.5rem}
-.gap-x-2{column-gap:0.5rem}
-.gap-y-2{row-gap:0.5rem}
-.gap-2\.5{gap:0.625rem}
-.p-2\.5{padding:0.625rem}
-.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}
-.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}
-.pt-2\.5{padding-top:0.625rem}
-.pb-2\.5{padding-bottom:0.625rem}
-.mt-2\.5{margin-top:0.625rem}
-.ml-2\.5{margin-left:0.625rem}
-.w-2\.5{width:0.625rem}
-.h-2\.5{height:0.625rem}
-.gap-x-2\.5{column-gap:0.625rem}
-.gap-y-2\.5{row-gap:0.625rem}
-.gap-3{gap:0.75rem}
-.p-3{padding:0.75rem}
-.px-3{padding-left:0.75rem;padding-right:0.75rem}
-.py-3{padding-top:0.75rem;padding-bottom:0.75rem}
-.pt-3{padding-top:0.75rem}
-.pb-3{padding-bottom:0.75rem}
-.mt-3{margin-top:0.75rem}
-.ml-3{margin-left:0.75rem}
-.w-3{width:0.75rem}
-.h-3{height:0.75rem}
-.gap-x-3{column-gap:0.75rem}
-.gap-y-3{row-gap:0.75rem}
-.gap-3\.5{gap:0.875rem}
-.p-3\.5{padding:0.875rem}
-.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}
-.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}
-.pt-3\.5{padding-top:0.875rem}
-.pb-3\.5{padding-bottom:0.875rem}
-.mt-3\.5{margin-top:0.875rem}
-.ml-3\.5{margin-left:0.875rem}
-.w-3\.5{width:0.875rem}
-.h-3\.5{height:0.875rem}
-.gap-x-3\.5{column-gap:0.875rem}
-.gap-y-3\.5{row-gap:0.875rem}
-.gap-4{gap:1rem}
-.p-4{padding:1rem}
-.px-4{padding-left:1rem;padding-right:1rem}
-.py-4{padding-top:1rem;padding-bottom:1rem}
-.pt-4{padding-top:1rem}
-.pb-4{padding-bottom:1rem}
-.mt-4{margin-top:1rem}
-.ml-4{margin-left:1rem}
-.w-4{width:1rem}
-.h-4{height:1rem}
-.gap-x-4{column-gap:1rem}
-.gap-y-4{row-gap:1rem}
-.gap-6{gap:1.5rem}
-.p-6{padding:1.5rem}
-.px-6{padding-left:1.5rem;padding-right:1.5rem}
-.py-6{padding-top:1.5rem;padding-bottom:1.5rem}
-.pt-6{padding-top:1.5rem}
-.pb-6{padding-bottom:1.5rem}
-.mt-6{margin-top:1.5rem}
-.ml-6{margin-left:1.5rem}
-.w-6{width:1.5rem}
-.h-6{height:1.5rem}
-.gap-x-6{column-gap:1.5rem}
-.gap-y-6{row-gap:1.5rem}
-.gap-8{gap:2rem}
-.p-8{padding:2rem}
-.px-8{padding-left:2rem;padding-right:2rem}
-.py-8{padding-top:2rem;padding-bottom:2rem}
-.pt-8{padding-top:2rem}
-.pb-8{padding-bottom:2rem}
-.mt-8{margin-top:2rem}
-.ml-8{margin-left:2rem}
-.w-8{width:2rem}
-.h-8{height:2rem}
-.gap-x-8{column-gap:2rem}
-.gap-y-8{row-gap:2rem}
-.gap-9{gap:2.25rem}
-.p-9{padding:2.25rem}
-.px-9{padding-left:2.25rem;padding-right:2.25rem}
-.py-9{padding-top:2.25rem;padding-bottom:2.25rem}
-.pt-9{padding-top:2.25rem}
-.pb-9{padding-bottom:2.25rem}
-.mt-9{margin-top:2.25rem}
-.ml-9{margin-left:2.25rem}
-.w-9{width:2.25rem}
-.h-9{height:2.25rem}
-.gap-x-9{column-gap:2.25rem}
-.gap-y-9{row-gap:2.25rem}
-.gap-12{gap:3rem}
-.p-12{padding:3rem}
-.px-12{padding-left:3rem;padding-right:3rem}
-.py-12{padding-top:3rem;padding-bottom:3rem}
-.pt-12{padding-top:3rem}
-.pb-12{padding-bottom:3rem}
-.mt-12{margin-top:3rem}
-.ml-12{margin-left:3rem}
-.w-12{width:3rem}
-.h-12{height:3rem}
-.gap-x-12{column-gap:3rem}
-.gap-y-12{row-gap:3rem}
-.gap-16{gap:4rem}
-.p-16{padding:4rem}
-.px-16{padding-left:4rem;padding-right:4rem}
-.py-16{padding-top:4rem;padding-bottom:4rem}
-.pt-16{padding-top:4rem}
-.pb-16{padding-bottom:4rem}
-.mt-16{margin-top:4rem}
-.ml-16{margin-left:4rem}
-.w-16{width:4rem}
-.h-16{height:4rem}
-.gap-x-16{column-gap:4rem}
-.gap-y-16{row-gap:4rem}
-.gap-20{gap:5rem}
-.p-20{padding:5rem}
-.px-20{padding-left:5rem;padding-right:5rem}
-.py-20{padding-top:5rem;padding-bottom:5rem}
-.pt-20{padding-top:5rem}
-.pb-20{padding-bottom:5rem}
-.mt-20{margin-top:5rem}
-.ml-20{margin-left:5rem}
-.w-20{width:5rem}
-.h-20{height:5rem}
-.gap-x-20{column-gap:5rem}
-.gap-y-20{row-gap:5rem}
-.space-y-1>:not([hidden])~:not([hidden]){margin-top:0.25rem}
-.space-y-1\.5>:not([hidden])~:not([hidden]){margin-top:0.375rem}
-.space-y-2\.5>:not([hidden])~:not([hidden]){margin-top:0.625rem}
-.space-y-3>:not([hidden])~:not([hidden]){margin-top:0.75rem}
-.space-y-4>:not([hidden])~:not([hidden]){margin-top:1rem}
-.hover\:opacity-80:hover{opacity:.8}
-.hover\:opacity-85:hover{opacity:.85}
-.hover\:opacity-90:hover{opacity:.9}
-.hover\:text-\[var\(--foreground\)\]:hover{color:var(--foreground)}
-.active\:scale-95:active{transform:scale(.95)}
-.focus\:outline-none:focus{outline:none}
-.focus\:ring-1:focus{box-shadow:0 0 0 1px var(--primary)}
-@media (min-width:640px){.sm\:p-6{padding:1.5rem}.sm\:py-4{padding-top:1rem;padding-bottom:1rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:1024px){.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}}
-  
-/* Christmas theme */
-body.xmas{--background:#0b2e24;--foreground:#fdf6e3;--card:#123c30;--muted-foreground:#c9d8c5;--border:#2a5a48;--primary:#c0392b;--primary-foreground:#ffffff;--accent:#f1c40f}
-body.xmas{background:linear-gradient(180deg,#08231b,#0b2e24 40%,#103a2c)}
-#snowCanvas{position:fixed;inset:0;pointer-events:none;z-index:50}
-.xmas-lights{display:none;justify-content:space-between;padding:2px 6px 0}
-body.xmas .xmas-lights{display:flex}
-.xmas-lights i{width:9px;height:9px;border-radius:50%;animation:twinkle 1.2s infinite alternate}
-.xmas-lights i:nth-child(4n+1){background:#e74c3c;box-shadow:0 0 10px #e74c3c}
-.xmas-lights i:nth-child(4n+2){background:#f1c40f;box-shadow:0 0 10px #f1c40f;animation-delay:.3s}
-.xmas-lights i:nth-child(4n+3){background:#2ecc71;box-shadow:0 0 10px #2ecc71;animation-delay:.6s}
-.xmas-lights i:nth-child(4n){background:#5dade2;box-shadow:0 0 10px #5dade2;animation-delay:.9s}
-@keyframes twinkle{from{opacity:.35}to{opacity:1}}
-</style>
-  <style>
-    .tab-active {
-      background-color: var(--primary);
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0d0d0f;
+        --card: #1c1c1e;
+        --surface-subtle: #2c2c2e;
+        --surface-hover: #3a3a3c;
+        --foreground: #f5f5f7;
+        --muted-foreground: #98989d;
+        --tertiary: #636366;
+        --border: rgba(255, 255, 255, 0.10);
+        --border-strong: rgba(255, 255, 255, 0.18);
+        --primary: #0a84ff;
+        --primary-hover: #409cff;
+        --primary-soft: rgba(10, 132, 255, 0.18);
+        --primary-foreground: #ffffff;
+        --accent: #30d158;
+        --chart-2: #5e5ce6;
+        --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.35), 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+        --shadow-key: 0 2px 6px rgba(0, 0, 0, 0.35);
+        --shadow-btn-primary: 0 4px 16px rgba(10, 132, 255, 0.35);
+        --glass-bg: rgba(28, 28, 30, 0.80);
+        --switch-off: rgba(120, 120, 128, 0.38);
+      }
+    }
+
+    /* Christmas theme override */
+    body.xmas {
+      --background: #08231b;
+      --card: #11352a;
+      --surface-subtle: #0d2b22;
+      --surface-hover: #184739;
+      --foreground: #fdf6e3;
+      --muted-foreground: #c4d5bf;
+      --tertiary: #95ab90;
+      --border: rgba(241, 196, 15, 0.18);
+      --border-strong: rgba(241, 196, 15, 0.32);
+      --primary: #d14536;
+      --primary-hover: #e05243;
+      --primary-soft: rgba(209, 69, 54, 0.22);
+      --primary-foreground: #ffffff;
+      --accent: #f1c40f;
+      --chart-2: #f1c40f;
+      --shadow-btn-primary: 0 4px 14px rgba(209, 69, 54, 0.35);
+      background: linear-gradient(180deg, #061b15 0%, #0b2e24 45%, #103a2c 100%);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      border: 0 solid var(--border);
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 max(env(safe-area-inset-bottom, 0px), 24px);
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      letter-spacing: -0.005em;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+    svg { display: block; flex-shrink: 0; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button {
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+    textarea { resize: vertical; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+
+    /* Christmas lights & snow */
+    #snowCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+    .xmas-lights { display: none; justify-content: space-between; padding: 4px 10px 0; }
+    body.xmas .xmas-lights { display: flex; }
+    .xmas-lights i { width: 8px; height: 8px; border-radius: 50%; animation: twinkle 1.2s infinite alternate; }
+    .xmas-lights i:nth-child(4n+1) { background: #e74c3c; box-shadow: 0 0 10px #e74c3c; }
+    .xmas-lights i:nth-child(4n+2) { background: #f1c40f; box-shadow: 0 0 10px #f1c40f; animation-delay: .3s; }
+    .xmas-lights i:nth-child(4n+3) { background: #2ecc71; box-shadow: 0 0 10px #2ecc71; animation-delay: .6s; }
+    .xmas-lights i:nth-child(4n) { background: #5dade2; box-shadow: 0 0 10px #5dade2; animation-delay: .9s; }
+    @keyframes twinkle { from { opacity: .35; } to { opacity: 1; } }
+
+    /* App Shell */
+    .app-shell {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .app-shell {
+        padding: 20px 24px 36px;
+        gap: 15px;
+      }
+    }
+
+    /* Top Bar */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, var(--primary), #5856d6);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.25);
+      flex-shrink: 0;
+    }
+
+    body.xmas .brand-icon {
+      background: linear-gradient(145deg, #d14536, #9b2c20);
+      box-shadow: 0 4px 12px rgba(209, 69, 54, 0.3);
+    }
+
+    .brand-text { min-width: 0; }
+    .brand-title {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--foreground);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--foreground);
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+      transition: background-color 0.16s ease, transform 0.12s ease, border-color 0.16s ease;
+    }
+
+    .icon-pill:hover { background: var(--surface-subtle); }
+    .icon-pill:active { transform: scale(0.96); }
+    .icon-pill.is-icon-only { width: 32px; padding: 0; font-size: 14px; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      max-width: 190px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted-foreground);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--tertiary);
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    body.is-playing .status-pill::before {
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.2);
+    }
+
+    @media (max-width: 520px) {
+      .brand-subtitle { display: none; }
+      .status-pill { display: none; }
+    }
+
+    /* Card Surface */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 18px;
+    }
+
+    @media (min-width: 640px) {
+      .card { padding: 18px 20px; }
+    }
+
+    /* Hero Player Card */
+    .player-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .now-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .now-info { min-width: 0; flex: 1; }
+
+    .now-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .now-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      color: var(--foreground);
+    }
+
+    .chord-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .now-meta-line {
+      margin-top: 3px;
+      font-size: 13px;
+      color: var(--muted-foreground);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .meta-sep { color: var(--tertiary); }
+    @media (max-width: 520px) { .meta-sep { display: none; } .now-meta-line { flex-direction: column; align-items: flex-start; gap: 1px; } }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 0 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--foreground);
+      transition: background-color 0.15s ease, transform 0.12s ease, opacity 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--surface-hover); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: transparent;
       color: var(--primary-foreground);
-      border-color: var(--primary);
+      box-shadow: 0 2px 10px rgba(0, 122, 255, 0.22);
     }
-    .key-active {
-      background-color: var(--primary) !important;
-      border-color: var(--primary) !important;
-      color: var(--primary-foreground) !important;
-      transform: translateY(1px) scale(0.98);
+
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted-foreground);
     }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      color: var(--foreground);
+    }
+
+    .btn-sm {
+      min-height: 30px;
+      padding: 0 11px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    /* Visualizer */
+    .viz-wrap {
+      width: 100%;
+      height: 62px;
+      border-radius: 14px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+      padding: 0 10px;
+    }
+
+    #vizCanvas { width: 100%; height: 100%; display: block; }
+
+    /* Live Rolling Jianpu Strip */
+    .live-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      overflow-x: auto;
+      padding: 2px 0;
+      scrollbar-width: none;
+    }
+    .live-strip::-webkit-scrollbar { display: none; }
+
+    .note-token,
+    .live-strip > span {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 7px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--muted-foreground);
+      transition: background-color 0.14s ease, color 0.14s ease, transform 0.14s ease, border-color 0.14s ease;
+    }
+
     .note-active {
       background-color: var(--primary) !important;
       border-color: var(--primary) !important;
       color: var(--primary-foreground) !important;
+      transform: scale(1.06);
+      font-weight: 600 !important;
+      box-shadow: 0 2px 8px rgba(0, 122, 255, 0.28);
     }
-    .collapse-card.is-collapsed > :not(:first-child) { display: none !important; }
-    .menu-toggle { display: inline-flex; align-items: center; gap: .4rem; }
-    #tabMenu.menu-closed { display: none; }
-    #songGrid.hidden { display: none; }
-    #voiceDubCard:not(.is-open) > :not(:first-child) { display: none !important; }
-    /* Minimal Apple-inspired interface */
-    :root {
-      --background: #f5f5f7;
-      --foreground: #1d1d1f;
-      --card: #ffffff;
-      --muted-foreground: #6e6e73;
-      --border: #d2d2d7;
-      --primary: #007aff;
-      --primary-foreground: #ffffff;
+
+    /* Interactive Progress Bar */
+    .progress-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-    @media (prefers-color-scheme:dark) {
-      :root { --background:#1c1c1e; --foreground:#f5f5f7; --card:#2c2c2e; --muted-foreground:#98989d; --border:#48484a; --primary:#0a84ff; --primary-foreground:#ffffff; }
+
+    .progress-track {
+      position: relative;
+      width: 100%;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
     }
-    body { letter-spacing: .005em; }
-    body:not(.xmas) { background: var(--background); }
-    body:not(.xmas) > .max-w-5xl > section,
-    body:not(.xmas) #playerCard,
-    body:not(.xmas) .tab-panel { box-shadow: 0 8px 28px rgba(0,0,0,.045); }
-    body:not(.xmas) button { border-radius: 10px; }
-    body:not(.xmas) input,
-    body:not(.xmas) textarea,
-    body:not(.xmas) details { border-radius: 12px; }
-    body:not(.xmas) #keyboardRow button { background: var(--card); box-shadow: 0 2px 8px rgba(0,0,0,.06); border-color: transparent; }
-    body:not(.xmas) #keyboardRow button:hover { box-shadow: 0 4px 14px rgba(0,0,0,.10); opacity: 1; }
-    body:not(.xmas) .tab-active { box-shadow: 0 2px 8px rgba(0,122,255,.22); }
-    .inline-nav-icon { width: 15px; height: 15px; flex: 0 0 auto; display: inline-block; vertical-align: middle; }
-    .inline-nav-label { display: inline-flex; align-items: center; gap: .45rem; }
-    .create-import-zone { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1rem; box-shadow: 0 8px 28px rgba(0,0,0,.045); }
-    .create-import-header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
-    .zone-heading { margin: 0; font-size: .875rem; font-weight: 600; color: var(--foreground); }
-    .zone-description { margin: .2rem 0 0; font-size: .75rem; color: var(--muted-foreground); }
-    .create-import-body { margin-top: 1rem; }
-    #createImportZone:not(.is-open) .create-import-body { display: none; }
-    #createImportZone.is-open .create-import-body { display: block; }
-    #createImportZone .create-import-body > .tab-panel { margin-top: .75rem; }
-    @media (max-width: 639px) { .create-import-header { align-items: flex-start; } }
+
+    .progress-rail {
+      position: relative;
+      width: 100%;
+      height: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-hover);
+      overflow: hidden;
+      transition: height 0.15s ease;
+    }
+
+    .progress-track:hover .progress-rail { height: 6px; }
+
+    #progBar {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: var(--radius-pill);
+      transition: width 0.09s linear;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--muted-foreground);
+      line-height: 1;
+    }
+
+    /* Transport Controls */
+    .transport-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      padding-top: 2px;
+    }
+
+    .transport-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .transport-center {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .transport-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .transport-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--foreground);
+      transition: background-color 0.15s ease, transform 0.12s ease, color 0.15s ease;
+    }
+
+    .transport-icon-btn:hover { background: var(--surface-subtle); }
+    .transport-icon-btn:active { transform: scale(0.92); }
+    .transport-icon-btn.is-muted { color: var(--muted-foreground); }
+
+    .play-hero-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-btn-primary);
+      transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+    }
+
+    .play-hero-btn:hover { background: var(--primary-hover); }
+    .play-hero-btn:active { transform: scale(0.93); }
+
+    .drawer-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      background: var(--surface-subtle);
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .drawer-toggle-btn:hover { color: var(--foreground); background: var(--surface-hover); }
+    .drawer-toggle-btn[aria-expanded="true"] {
+      color: var(--primary);
+      background: var(--primary-soft);
+      border-color: rgba(0, 122, 255, 0.18);
+    }
+
+    @media (max-width: 480px) {
+      .transport-bar {
+        grid-template-columns: auto 1fr auto;
+      }
+      .drawer-toggle-btn span { display: none; }
+      .drawer-toggle-btn { width: 34px; padding: 0; justify-content: center; }
+    }
+
+    /* Playback Sound & Accompaniment Drawer */
+    .settings-drawer {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .settings-drawer.hidden { display: none; }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .sliders-grid { grid-template-columns: 1fr; gap: 10px; }
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+    }
+
+    .slider-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted-foreground);
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--foreground);
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--border-strong);
+      cursor: pointer;
+      margin: 6px 0;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 0.5px solid rgba(0, 0, 0, 0.14);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.1); }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 0.5px solid rgba(0, 0, 0, 0.14);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    .switch-groups {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 580px) {
+      .switch-groups { grid-template-columns: 1fr; }
+    }
+
+    .switch-group {
+      background: var(--surface-subtle);
+      border-radius: 14px;
+      padding: 4px 12px;
+    }
+
+    .switch-group-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted-foreground);
+      padding: 8px 2px 4px;
+      letter-spacing: 0.02em;
+    }
+
+    /* Authentic iOS Toggle Switch */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 40px;
+      padding: 4px 2px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--foreground);
+      border-top: 1px solid var(--border);
+    }
+
+    .switch-group-label + .switch-row { border-top: none; }
+
+    .ios-switch {
+      position: relative;
+      display: inline-flex;
+      flex-shrink: 0;
+      width: 40px;
+      height: 24px;
+    }
+
+    .ios-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .ios-switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-pill);
+      background: var(--switch-off);
+      transition: background-color 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .ios-switch-track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+      transition: transform 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .ios-switch input:checked + .ios-switch-track {
+      background: var(--primary);
+    }
+
+    .ios-switch input:checked + .ios-switch-track::after {
+      transform: translateX(16px);
+    }
+
+    .ios-switch input:focus-visible + .ios-switch-track {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* Apple Segmented Control */
+    .segmented {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 12px;
+      background: rgba(118, 118, 128, 0.12);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .segmented { background: rgba(118, 118, 128, 0.24); }
+    }
+
+    body.xmas .segmented { background: rgba(0, 0, 0, 0.25); }
+
+    .segmented.is-compact {
+      display: inline-grid;
+      padding: 2px;
+      border-radius: 9px;
+    }
+
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .segmented.is-compact .seg-btn {
+      min-height: 26px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    .seg-btn:hover { color: var(--foreground); }
+
+    .seg-btn.tab-active {
+      background: var(--card);
+      color: var(--foreground);
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.09), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+    }
+
+    body.xmas .seg-btn.tab-active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Interactive 7-Key Keyboard Card */
+    .keyboard-card {
+      padding: 14px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--foreground);
+      letter-spacing: -0.01em;
+    }
+
+    .section-hint {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .keyboard-row {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 480px) {
+      .keyboard-row { gap: 5px; }
+    }
+
+    .keyboard-row button {
+      height: 68px;
+      border-radius: 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-key);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 0.1s ease, background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .keyboard-row button:hover {
+      background: var(--card);
+      border-color: var(--border-strong);
+    }
+
+    .keyboard-row button:active { transform: translateY(1px) scale(0.96); }
+
+    .keyboard-row button .k-num {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .keyboard-row button .k-sol {
+      font-size: 11px;
+      color: var(--muted-foreground);
+    }
+
+    .key-active {
+      background: var(--primary) !important;
+      border-color: var(--primary) !important;
+      color: var(--primary-foreground) !important;
+      transform: translateY(2px) scale(0.96);
+      box-shadow: 0 2px 10px rgba(0, 122, 255, 0.35) !important;
+    }
+
+    .key-active .k-sol { color: rgba(255, 255, 255, 0.85) !important; }
+
+    /* Panel Content */
+    .tab-panel { display: flex; flex-direction: column; gap: 14px; }
+    .tab-panel.hidden { display: none; }
+
+    /* Unified Song Library */
+    .library-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      height: 28px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--surface-subtle);
+      color: var(--muted-foreground);
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover { color: var(--foreground); background: var(--surface-hover); }
+    .filter-pill.is-active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: rgba(0, 122, 255, 0.2);
+      font-weight: 600;
+    }
+
+    .search-input {
+      height: 32px;
+      min-width: 170px;
+      flex: 1 1 170px;
+      max-width: 240px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--foreground);
+      font-size: 13px;
+    }
+
+    .search-input::placeholder { color: var(--tertiary); }
+
+    .song-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 540px) {
+      .song-grid { grid-template-columns: 1fr; }
+    }
+
+    .song-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 13px;
+      background: var(--surface-subtle);
+      border: 1px solid transparent;
+      text-align: left;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .song-card:hover { background: var(--surface-hover); }
+    .song-card:active { transform: scale(0.985); }
+
+    .song-card.is-current {
+      background: var(--primary-soft);
+      border-color: rgba(0, 122, 255, 0.28);
+    }
+
+    .song-card-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .song-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--muted-foreground);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .song-card.is-current .song-dot {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .song-card-text { min-width: 0; }
+    .song-card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--foreground);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .song-card-sub {
+      font-size: 11px;
+      color: var(--muted-foreground);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .song-card-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted-foreground);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .library-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 24px 12px;
+      font-size: 13px;
+      color: var(--muted-foreground);
+    }
+
+    /* Endless Styles */
+    .style-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .style-grid { grid-template-columns: 1fr; }
+    }
+
+    .style-card {
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: var(--surface-subtle);
+      border: 1.5px solid transparent;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .style-card:hover { background: var(--surface-hover); }
+    .style-card.is-selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    /* Form Controls */
+    .field-input,
+    .field-textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--foreground);
+      font-size: 13px;
+      line-height: 1.55;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .field-input:focus,
+    .field-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--card);
+    }
+
+    .field-mono { font-family: var(--font-mono); }
+
+    .code-preview {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--foreground);
+      line-height: 1.65;
+      word-break: break-word;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .hint-chip {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      color: var(--muted-foreground);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .preset-btn {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--foreground);
+      transition: background-color 0.15s ease;
+    }
+    .preset-btn:hover { background: var(--surface-hover); }
+
+    .panel-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sub-box {
+      border-radius: 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+
+    .sub-box > summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--foreground);
+      user-select: none;
+    }
+
+    .sub-box-body {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Audio / Score Import Grid */
+    .import-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 580px) {
+      .import-grid { grid-template-columns: 1fr; }
+    }
+
+    .import-tile {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .import-tile-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--foreground);
+    }
+
+    .import-tile-desc {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      line-height: 1.45;
+    }
+
+    input[type="file"] {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      max-width: 100%;
+    }
+
+    /* Voice Dubbing Settings List */
+    .voice-rows {
+      border-radius: 14px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .voice-rows > div {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+    }
+
+    .voice-rows > div:first-child { border-top: none; }
+
+    .voice-rows button,
+    .voice-rows label {
+      min-height: 30px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.14s ease;
+    }
+
+    .voice-rows button:hover,
+    .voice-rows label:hover { background: var(--surface-hover); }
+
+    .voice-rows .voice-note-label {
+      width: 52px;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--foreground);
+    }
+
+    .voice-rows [data-state] {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    /* Footer */
+    .app-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      padding: 10px 4px 8px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .footer-link-btn {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      transition: color 0.15s ease;
+    }
+
+    .footer-link-btn:hover { color: var(--foreground); }
+    .footer-x-link { color: var(--primary); text-decoration: none; font-weight: 500; }
+    .footer-x-link:hover { opacity: 0.8; }
+
+    .guestbook-card.hidden { display: none; }
+
+    /* Minimal Utility Classes retained for JS-generated elements */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .w-14 { width: 3.5rem; }
+    .text-xs { font-size: 0.75rem; line-height: 1.4; }
+    .text-sm { font-size: 0.875rem; line-height: 1.4; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-mono { font-family: var(--font-mono); }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .bg-\[var\(--background\)\] { background-color: var(--background); }
+    .border { border: 1px solid var(--border); }
+    .border-\[var\(--border\)\] { border-color: var(--border); }
+    .rounded { border-radius: 6px; }
+    .rounded-lg { border-radius: 10px; }
+    .px-1\.5 { padding-left: 6px; padding-right: 6px; }
+    .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+    .px-3 { padding-left: 12px; padding-right: 12px; }
+    .py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
+    .p-3 { padding: 12px; }
+    .cursor-pointer { cursor: pointer; }
+    .transition-colors { transition: color .15s, background-color .15s, border-color .15s; }
+    .overflow-auto { overflow: auto; }
+    .max-h-96 { max-height: 24rem; }
+    .min-w-52 { min-width: 13rem; }
+    .flex-1 { flex: 1 1 0%; }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+<body>
   <div class="xmas-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <canvas id="snowCanvas" aria-hidden="true"></canvas>
-  <div class="max-w-5xl mx-auto p-4 sm:p-6 space-y-4">
+
+  <main class="app-shell">
     <!-- Top Header -->
-    <header class="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h1 data-i18n="title" class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">七音阶音乐盒</h1>
-      <button id="xmasToggle" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] cursor-pointer hover:opacity-85">🎄 圣诞主题</button>
-        <p data-i18n="tagline" class="text-xs sm:text-sm text-[var(--muted-foreground)]">基于你云盘的 7 个原声采样（1do～7si）· 多曲目播放 · 无限自动作曲 · 简谱直弹</p>
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/>
+            <circle cx="18" cy="16" r="3"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 data-i18n="title" class="brand-title">七音阶音乐盒</h1>
+          <p data-i18n="tagline" class="brand-subtitle">原声采样 · 曲库 · 作曲 · 简谱直弹</p>
+        </div>
       </div>
-      <div class="flex items-center gap-2">
-        <button id="langToggle" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer" aria-label="切换语言">English</button>
-        <span id="statusBadge" aria-live="polite" class="text-xs px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
-          <span data-i18n="samplesWaiting">音频采样待加载</span>
+
+      <div class="header-actions">
+        <span id="statusBadge" class="status-pill" aria-live="polite">
+          <span data-i18n="samplesWaiting">采样就绪</span>
         </span>
+        <button id="xmasToggle" type="button" class="icon-pill is-icon-only" title="圣诞主题" aria-label="切换圣诞主题">🎄</button>
+        <button id="langToggle" type="button" class="icon-pill" aria-label="切换语言">EN</button>
       </div>
     </header>
 
-    <!-- Now Playing & Visualizer Card -->
-    <section id="playerCard" class="collapse-card bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span id="nowTitle" class="text-base font-semibold text-[var(--foreground)] truncate">茉莉花</span>
-            <span id="nowMeta" class="text-xs text-[var(--muted-foreground)]">江苏民歌 · 4/4</span>
-            <span id="nowChord" class="hidden text-xs font-mono px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">C</span>
+    <!-- Now Playing Hero Card -->
+    <section id="playerCard" class="card player-card" aria-label="播放器">
+      <div class="now-header">
+        <div class="now-info">
+          <div class="now-title-row">
+            <span id="nowTitle" class="now-title">茉莉花</span>
+            <span id="nowChord" class="chord-pill hidden">C</span>
           </div>
-          <p id="nowSub" class="text-xs text-[var(--muted-foreground)] truncate mt-0.5">点击下方播放按钮，或切换到「无限作曲」「简谱输入」自由创作</p>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="collapsePlayerBtn" type="button"
-                  class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer"
-                  aria-expanded="true">
-            <span data-i18n="collapsePlayer">收起播放器</span>
-          </button>
-          <button id="exportWavBtn" type="button"
-                  class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer">
-            <span data-i18n="exportWav">导出 WAV</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Canvas Visualizer -->
-      <div class="w-full h-20 rounded-lg bg-[var(--background)] border border-[var(--border)] overflow-hidden">
-        <canvas id="vizCanvas" class="w-full h-full block"></canvas>
-      </div>
-
-      <!-- Live Rolling Jianpu Strip -->
-      <div id="liveStrip" class="flex flex-wrap items-center gap-1.5 min-h-[34px] py-0.5"></div>
-
-      <!-- Transport Controls -->
-      <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-[var(--border)]">
-        <div class="flex items-center gap-2">
-          <button id="playPauseBtn" type="button"
-                  class="w-9 h-9 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center hover:opacity-90 active:scale-95 transition cursor-pointer"
-                  aria-label="播放或暂停">
-            <svg id="playIcon" class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-            <svg id="pauseIcon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
-          </button>
-          <button id="stopBtn" type="button"
-                  class="w-8 h-8 rounded-full border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] flex items-center justify-center transition cursor-pointer"
-                  aria-label="停止" title="停止">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
-          </button>
-        </div>
-
-        <div class="flex-1 min-w-[140px] flex items-center gap-2">
-          <div class="flex-1 h-1.5 rounded-full bg-[var(--border)] overflow-hidden">
-            <div id="progBar" class="h-full bg-[var(--primary)] transition-all duration-100" style="width: 0%"></div>
+          <div class="now-meta-line">
+            <span id="nowMeta">江苏民歌 · 五声抒情</span>
+            <span class="meta-sep">·</span>
+            <span id="nowSub">准备就绪</span>
           </div>
-          <span id="timeLabel" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">0:00</span>
         </div>
-
-      </div>
-
-      <details id="playSettings" class="border-t border-[var(--border)] pt-2">
-        <summary class="cursor-pointer text-xs font-medium text-[var(--muted-foreground)] select-none">播放设置（伴奏与音色）</summary>
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs pt-3">
-          <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
-            <span>速度</span>
-            <input id="bpmSlider" type="range" min="60" max="160" value="100" class="w-20 accent-[var(--primary)] cursor-pointer" />
-            <span id="bpmVal" class="font-mono tabular-nums text-[var(--foreground)] w-12">100</span>
-          </label>
-          <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
-            <span>混响</span>
-            <input id="reverbSlider" type="range" min="0" max="60" value="26" class="w-16 accent-[var(--primary)] cursor-pointer" />
-            <span id="reverbVal" class="font-mono tabular-nums text-[var(--foreground)] w-8">26%</span>
-          </label>
-        </div>
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs pt-3">
-        <label class="flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
-          <input id="harmonyToggle" type="checkbox" checked class="accent-[var(--primary)]" />
-          <span>叠加和声伴奏（低音根音/五度采样）</span>
-        </label>
-        <label class="flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
-          <input id="sampleToggle" type="checkbox" checked class="accent-[var(--primary)]" />
-          <span>水声采样（原声）</span>
-        </label>
-        <label class="flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
-          <input id="beatToggle" type="checkbox" class="accent-[var(--primary)]" />
-          <span>开启轻节拍（木鱼 / 沙锤）</span>
-        </label>
-        <label class="flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
-          <input id="suonaToggle" type="checkbox" class="accent-[var(--primary)]" />
-          <span data-i18n="suonaLayer">唢呐旋律</span>
-        </label>
-        <label class="flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
-          <input id="guitarToggle" type="checkbox" class="accent-[var(--primary)]" />
-          <span data-i18n="guitarLayer">吉他伴奏</span>
-        </label>
-        <label class="flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
-          <input id="drumToggle" type="checkbox" class="accent-[var(--primary)]" />
-          <span data-i18n="drumLayer">鼓声</span>
-        </label>
-        <label class="flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
-          <input id="voiceToggle" type="checkbox" class="accent-[var(--primary)]" />
-          <span>叠加人声哼唱（合成「啊」声）</span>
-        </label>
-        <label class="flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
-          <input id="loopToggle" type="checkbox" checked class="accent-[var(--primary)]" />
-          <span>单曲循环 / 曲库连播（曲库模式自动下一首）</span>
-        </label>
-        </div>
-      </details>
-    </section>
-
-    <!-- Bottom Interactive 7-Key Keyboard -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="text-xs font-semibold text-[var(--foreground)]">原声采样键盘</span>
-          <span class="text-xs text-[var(--muted-foreground)]">点击或按电脑键盘 1–7 弹奏</span>
-        </div>
-        <div class="flex items-center gap-1 text-xs">
-          <button data-oct="-1" type="button" class="oct-btn px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">低音</button>
-          <button data-oct="0" type="button" class="oct-btn tab-active px-2 py-0.5 rounded border border-[var(--border)] cursor-pointer">中音</button>
-          <button data-oct="1" type="button" class="oct-btn px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">高音</button>
-        </div>
-      </div>
-      <div id="keyboardRow" class="grid grid-cols-7 gap-2"></div>
-    </section>
-
-
-    <!-- Secondary zone: Create & Import, collapsed by default -->
-    <section id="createImportZone" class="create-import-zone" aria-label="创作与导入">
-      <div class="create-import-header">
-        <div>
-          <h2 data-i18n="createImportTitle" class="zone-heading">创作与导入</h2>
-          <p data-i18n="createImportDescription" class="zone-description">无限作曲、导入与转谱、录自己的声音</p>
-        </div>
-        <button id="createImportToggleBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer" aria-expanded="false" aria-controls="createImportBody" data-i18n="openCreateImport">展开</button>
-      </div>
-      <div id="createImportBody" class="create-import-body">
-    <!-- Mode Tabs -->
-    <div class="flex items-center justify-between gap-2 pb-1">
-      <div id="tabMenu" class="menu-closed flex flex-wrap items-center gap-2">
-      <button data-tab="library" type="button"
-              class="tab-btn tab-active text-xs sm:text-sm px-4 py-2 rounded-lg border border-[var(--border)] font-medium transition cursor-pointer">
-        <span data-i18n="libraryTab">曲库播放（6 首经典）</span>
-      </button>
-      <button data-tab="endless" type="button"
-              class="tab-btn text-xs sm:text-sm px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium hover:opacity-85 transition cursor-pointer">
-        <span data-i18n="endlessTab">无限作曲（自动生成）</span>
-      </button>
-      <button data-tab="custom" type="button"
-              class="tab-btn text-xs sm:text-sm px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium hover:opacity-85 transition cursor-pointer">
-        <span data-i18n="customTab">简谱输入（自定义演奏）</span>
-      </button>
-      <button data-tab="audio2jianpu" type="button"
-              class="tab-btn text-xs sm:text-sm px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium hover:opacity-85 transition cursor-pointer">
-        <span data-i18n="audioTab">音频转简谱</span>
-      </button>
-      </div>
-    </div>
-
-    <!-- Tab 1: Song Library -->
-    <section id="tab-library" class="tab-panel space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="text-sm font-semibold text-[var(--foreground)]">曲库</span>
-      </div>
-      <button id="libraryPickerBtn" type="button" aria-expanded="false" aria-controls="songGrid"
-              class="w-full flex items-center justify-between gap-2 text-left text-sm px-4 py-3 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer">
-        <span class="inline-nav-label"><svg class="inline-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>经典曲目（8 首）</span></span><svg class="inline-nav-icon chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-      </button>
-      <div id="songGrid" class="hidden flex flex-wrap gap-1.5"></div>
-      <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-2">
-        <div class="text-sm font-semibold text-[var(--foreground)]">简谱曲目（scores/ 内 13 首）</div>
-        <div id="scoreLibrary" class="flex flex-wrap gap-1.5">
-          <button type="button" class="score-lib-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 cursor-pointer" data-score-name="一分钱">一分钱</button>
-          <button type="button" class="score-lib-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 cursor-pointer" data-score-name="伦敦大桥">伦敦大桥</button>
-          <button type="button" class="score-lib-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 cursor-pointer" data-score-name="凤阳歌">凤阳歌</button>
-          <button type="button" class="score-lib-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 cursor-pointer" data-score-name="划船歌">划船歌</button>
-          <button type="button" class="score-lib-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 cursor-pointer" data-score-name="小白菜">小白菜</button>
-          <button type="button" class="score-lib-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 cursor-pointer" data-score-name="康定情歌">康定情歌</button>
-          <button type="button" class="score-lib-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 cursor-pointer" data-score-name="找朋友">找朋友</button>
-          <button type="button" class="score-lib-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 cursor-pointer" data-score-name="新年好">新年好</button>
-          <button type="button" class="score-lib-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 cursor-pointer" data-score-name="玛丽有只小羊羔">玛丽有只小羊羔</button>
-          <button type="button" class="score-lib-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 cursor-pointer" data-score-name="粉刷匠">粉刷匠</button>
-        </div>
-        <p class="text-xs text-[var(--muted-foreground)]">点击后载入简谱输入并播放；重复曲目已与经典曲目合并显示，scores/ 文件保持不变。</p>
-      </div>
-    </section>
-
-    <!-- Tab 2: Endless Procedural Generator -->
-    <section id="tab-endless" class="tab-panel hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 data-i18n="endlessTitle" class="text-sm font-semibold text-[var(--foreground)]">算法即兴作曲机</h2>
-          <p data-i18n="endlessDescription" class="text-xs text-[var(--muted-foreground)]">实时按调式与和弦进行生成永远不重复的新旋律，自动衔接续播</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <span id="seedLabel" class="text-xs font-mono text-[var(--muted-foreground)]">Seed #—</span>
-          <button id="genNewBtn" type="button"
-                  class="text-xs px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 transition cursor-pointer">
-            <span data-i18n="newMelody">换一首新旋律</span>
-          </button>
-        </div>
-      </div>
-
-      <div id="styleGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
-        <label class="flex items-center gap-1.5 text-xs text-[var(--foreground)] cursor-pointer">
-          <input id="autoContinueToggle" type="checkbox" checked class="accent-[var(--primary)]" />
-          <span>播完一段自动生成下一段（无限循环）</span>
-        </label>
-        <button id="saveToEditorBtn" type="button"
-                class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer">
-          发送到「简谱输入」编辑
+        <button id="exportWavBtn" type="button" class="btn btn-sm" title="导出当前曲目为 WAV">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span data-i18n="exportWav">导出 WAV</span>
         </button>
       </div>
 
-      <div class="space-y-1">
-        <div class="text-xs text-[var(--muted-foreground)]">当前生成的简谱预览</div>
-        <div id="genPreview" class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs text-[var(--foreground)] leading-relaxed break-words">
-          选择任意风格或点击「换一首新旋律」开始无限演奏
-        </div>
+      <!-- Visualizer -->
+      <div class="viz-wrap">
+        <canvas id="vizCanvas"></canvas>
       </div>
-    </section>
 
+      <!-- Live Rolling Jianpu Strip -->
+      <div id="liveStrip" class="live-strip" aria-label="实时简谱"></div>
 
-    <!-- Tab 4: Audio to Jianpu -->
-    <section id="tab-audio2jianpu" class="tab-panel hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-      <div>
-          <h2 data-i18n="audioTitle" class="text-sm font-semibold text-[var(--foreground)]">音频转简谱</h2>
-        <p class="text-xs text-[var(--muted-foreground)]">上传音频文件或粘贴音频直链，自动分析主旋律并转成简谱。单旋律（哼唱、独奏、儿歌）效果最好；带伴奏的完整歌曲转出来需要手动修。链接若被对方网站禁止跨站读取，请改用上传文件。</p>
-      </div>
-      <div class="flex flex-wrap gap-2 items-center">
-        <input id="a2jFile" type="file" accept="audio/*,.mid,.midi,.xml,.musicxml" class="text-xs" />
-        <span class="text-xs text-[var(--muted-foreground)]">支持 MIDI / MusicXML（五线谱软件导出）；MusicXML 会读取调号、拍号、速度、休止符和连音，复杂多声部会选最高音</span>
-      </div>
-      <div class="border-t border-[var(--border)] pt-3 space-y-2">
-        <div>
-        <h3 data-i18n="scoreTitle" class="text-sm font-medium text-[var(--foreground)]">图片 / PDF 五线谱（实验性）</h3>
-          <p data-i18n="scoreDescription" class="text-xs text-[var(--muted-foreground)]">上传清晰的单旋律高音谱号五线谱后，可在本地尝试识别为简谱。图片和 PDF 只在浏览器中处理，不会上传；复杂多声部、手写谱和低清扫描仍建议先从制谱软件导出 MusicXML。</p>
+      <!-- Progress Bar -->
+      <div class="progress-row">
+        <div id="progTrack" class="progress-track" role="slider" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+          <div class="progress-rail">
+            <div id="progBar"></div>
+          </div>
         </div>
-        <div class="flex flex-wrap gap-2 items-center">
-          <input id="a2jScoreFile" type="file" accept="image/*,.pdf,application/pdf" class="text-xs" />
-          <span data-i18n="scoreFormats" class="text-xs text-[var(--muted-foreground)]">支持 PNG / JPG / SVG / PDF，单文件不超过 15 MB</span>
-        </div>
-        <p id="a2jScoreStatus" class="text-xs text-[var(--muted-foreground)]" aria-live="polite"><span data-i18n="scoreWaiting">等待选择图片或 PDF…</span></p>
-        <div id="a2jScorePreview" class="hidden rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 overflow-auto max-h-96"></div>
-        <button id="scoreOcrBtn" type="button" class="hidden text-sm px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 cursor-pointer" data-i18n="scoreOcr">识别为简谱</button>
-        <button id="jianpuOcrBtn" type="button" class="hidden text-sm px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium hover:opacity-85 cursor-pointer" data-i18n="jianpuOcr">识别简谱图片</button>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <input id="a2jUrl" type="url" placeholder="粘贴音频直链（mp3/wav/m4a…）" class="flex-1 min-w-52 text-sm px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]" />
-        <button id="a2jUrlBtn" data-i18n="convertUrl" type="button" class="text-sm px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 cursor-pointer">从链接转换</button>
-      </div>
-      <p id="a2jStatus" class="text-xs text-[var(--muted-foreground)]" aria-live="polite">等待选择音频…</p>
-      <textarea id="a2jOutput" rows="4" spellcheck="false" data-i18n-placeholder="outputPlaceholder" placeholder="转换结果简谱会出现在这里" class="w-full text-sm font-mono px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]"></textarea>
-      <div class="flex flex-wrap gap-2">
-        <button id="a2jSendBtn" data-i18n="sendToEditor" type="button" class="text-sm px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 cursor-pointer">发送到简谱输入演奏</button>
-        <button id="a2jCopyBtn" data-i18n="copyJianpu" type="button" class="text-sm px-4 py-2 rounded-lg border border-[var(--border)] font-medium hover:opacity-85 cursor-pointer">复制简谱</button>
-      </div>
-    </section>
-
-    <!-- Tab 3: Custom Jianpu Editor -->
-    <section id="tab-custom" class="tab-panel hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-sm font-semibold text-[var(--foreground)]">简谱输入器</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">支持直接输入或粘贴简谱，实时用你的 7 个采样演奏并可导出 WAV</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button data-preset="canghai" type="button" class="preset-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 cursor-pointer">沧海一声笑</button>
-          <button data-preset="castle" type="button" class="preset-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 cursor-pointer">天空之城片段</button>
-          <button data-preset="mary" type="button" class="preset-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 cursor-pointer">小羊羔</button>
-          <button data-preset="clear" type="button" class="preset-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">清空</button>
+        <div class="time-row">
+          <span id="timeLabel">0:00</span>
+          <span id="totalTimeLabel">0:00</span>
         </div>
       </div>
 
-      <div class="flex flex-wrap gap-1.5 text-xs text-[var(--muted-foreground)]">
-        <span class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">1-7 音符</span>
-        <span class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">0 休止</span>
-        <span class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">' 高八度</span>
-        <span class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">, 低八度</span>
-        <span class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">- 延音1拍</span>
-        <span class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">/ 半拍</span>
-        <span class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">. 附点(1.5拍)</span>
-        <span class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono"># / b 升降半音</span>
-      </div>
-
-      <textarea id="jianpuInput" rows="4" spellcheck="false"
-                class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 font-mono text-sm text-[var(--foreground)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
-                placeholder="例如：3 3/ 5/ 6/ 1'/ 1'/ 6/ | 5 5/ 6/ 5 -"></textarea>
-
-
-
-      <details class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-2">
-        <summary class="text-sm font-semibold cursor-pointer">从外部导入简谱</summary>
-        <p class="text-xs text-[var(--muted-foreground)]">可粘贴从曲谱网页复制的数字简谱，或导入 .txt / .json 文件。图片、PDF、五线谱和双手多声部谱暂不支持自动识别。</p>
-        <label class="block text-xs text-[var(--muted-foreground)]" for="externalScoreFile">选择本地简谱文件（TXT / JSON）</label>
-        <input id="externalScoreFile" type="file" accept=".txt,.json,text/plain,application/json" class="w-full text-xs" />
-        <label class="block text-xs text-[var(--muted-foreground)]" for="externalScoreTitle">曲目名称（可选）</label>
-        <input id="externalScoreTitle" type="text" maxlength="80" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] p-2 text-sm" placeholder="例如：超级玛丽主题曲" />
-        <label class="block text-xs text-[var(--muted-foreground)]" for="externalScoreBpm">速度 BPM（可选，60–160）</label>
-        <input id="externalScoreBpm" type="number" min="60" max="160" step="1" class="w-28 rounded-lg border border-[var(--border)] bg-[var(--card)] p-2 text-sm" placeholder="100" />
-        <label class="block text-xs text-[var(--muted-foreground)]" for="externalScoreText">粘贴外部数字简谱</label>
-        <textarea id="externalScoreText" rows="3" spellcheck="false" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] p-3 font-mono text-sm" placeholder="例如：1 1 5 5 | 6 6 5 -"></textarea>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="importExternalScoreBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">检查并载入编辑器</button>
-          <span id="externalScoreStatus" class="text-xs text-[var(--muted-foreground)]" aria-live="polite">载入前会检查格式，不会自动覆盖当前简谱。</span>
+      <!-- Transport Controls -->
+      <div class="transport-bar">
+        <div class="transport-left">
+          <button id="stopBtn" type="button" class="transport-icon-btn is-muted" aria-label="停止" title="停止">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
+          </button>
         </div>
-      </details>
 
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <span id="parseSummary" class="text-xs text-[var(--muted-foreground)] font-mono">等待输入…</span>
-        <div class="flex items-center gap-2">
-          <button id="playCustomBtn" type="button"
-                  class="text-xs px-4 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 transition cursor-pointer">
-            播放这段简谱
+        <div class="transport-center">
+          <button id="prevTrackBtn" type="button" class="transport-icon-btn" aria-label="上一首" title="上一首">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+          </button>
+          <button id="playPauseBtn" type="button" class="play-hero-btn" aria-label="播放">
+            <svg id="playIcon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="pauseIcon" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+          </button>
+          <button id="nextTrackBtn" type="button" class="transport-icon-btn" aria-label="下一首" title="下一首">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+          </button>
+        </div>
+
+        <div class="transport-right">
+          <button id="settingsToggleBtn" type="button" class="drawer-toggle-btn" aria-expanded="false" aria-controls="playSettingsDrawer" aria-label="声音与伴奏设置" title="声音与伴奏设置">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+              <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+              <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+            </svg>
+            <span data-i18n="soundSettings">声音</span>
           </button>
         </div>
       </div>
-    </section>
 
-
-    <!-- Per-note voice dubbing -->
-    <section id="voiceDubCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-        <span class="text-xs font-semibold text-[var(--foreground)]">为每个音阶配音</span>
-        <p class="text-xs text-[var(--muted-foreground)]">给 1–7 每个音录一段你的声音（或上传音频），勾选上方「叠加人声哼唱」后，旋律就用你的声音唱。没配音的音用合成人声。录音保存在你的浏览器里（刷新页面不会丢），不上传。点「清除」可删掉某个音的配音。</p>
+      <!-- Sound & Accompaniment Drawer (Collapsible) -->
+      <div id="playSettingsDrawer" class="settings-drawer hidden">
+        <div class="sliders-grid">
+          <label class="slider-item">
+            <div class="slider-head">
+              <span data-i18n="tempoLabel">速度 BPM</span>
+              <span id="bpmVal" class="slider-val">100</span>
+            </div>
+            <input id="bpmSlider" type="range" min="60" max="160" value="100" />
+          </label>
+          <label class="slider-item">
+            <div class="slider-head">
+              <span data-i18n="reverbLabel">空间混响</span>
+              <span id="reverbVal" class="slider-val">26%</span>
+            </div>
+            <input id="reverbSlider" type="range" min="0" max="60" value="26" />
+          </label>
         </div>
-        <button id="voiceDubToggleBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-85 cursor-pointer" data-i18n="expandVoice">展开配音设置</button>
-      </div>
-      <div id="voiceDubRows" class="space-y-1.5"></div>
-      <p id="voiceDubStatus" class="text-xs text-[var(--muted-foreground)]" aria-live="polite"></p>
-    </section>
+
+        <div class="switch-groups">
+          <div class="switch-group">
+            <div class="switch-group-label" data-i18n="groupLead">主音与人声</div>
+            <label class="switch-row">
+              <span data-i18n="sampleLayer">原声采样</span>
+              <span class="ios-switch"><input id="sampleToggle" type="checkbox" checked /><span class="ios-switch-track"></span></span>
+            </label>
+            <label class="switch-row">
+              <span data-i18n="voiceLayer">人声哼唱 / 自定义配音</span>
+              <span class="ios-switch"><input id="voiceToggle" type="checkbox" /><span class="ios-switch-track"></span></span>
+            </label>
+            <label class="switch-row">
+              <span data-i18n="suonaLayer">唢呐旋律</span>
+              <span class="ios-switch"><input id="suonaToggle" type="checkbox" /><span class="ios-switch-track"></span></span>
+            </label>
+            <label class="switch-row">
+              <span data-i18n="loopLayer">循环 / 曲库连播</span>
+              <span class="ios-switch"><input id="loopToggle" type="checkbox" checked /><span class="ios-switch-track"></span></span>
+            </label>
+          </div>
+
+          <div class="switch-group">
+            <div class="switch-group-label" data-i18n="groupBacking">和声与节奏</div>
+            <label class="switch-row">
+              <span data-i18n="harmonyLayer">和声伴奏</span>
+              <span class="ios-switch"><input id="harmonyToggle" type="checkbox" checked /><span class="ios-switch-track"></span></span>
+            </label>
+            <label class="switch-row">
+              <span data-i18n="guitarLayer">吉他伴奏</span>
+              <span class="ios-switch"><input id="guitarToggle" type="checkbox" /><span class="ios-switch-track"></span></span>
+            </label>
+            <label class="switch-row">
+              <span data-i18n="beatLayer">轻节拍（木鱼 / 沙锤）</span>
+              <span class="ios-switch"><input id="beatToggle" type="checkbox" /><span class="ios-switch-track"></span></span>
+            </label>
+            <label class="switch-row">
+              <span data-i18n="drumLayer">鼓声</span>
+              <span class="ios-switch"><input id="drumToggle" type="checkbox" /><span class="ios-switch-track"></span></span>
+            </label>
+          </div>
+        </div>
       </div>
     </section>
 
-  </div>
+    <!-- Tactile 7-Key Keyboard -->
+    <section class="card keyboard-card" aria-label="原声采样键盘">
+      <div class="section-top">
+        <div>
+          <span class="section-title" data-i18n="keyboardTitle">原声采样键盘</span>
+          <span class="section-hint" style="margin-left:8px" data-i18n="keyboardHint">点击或按 1–7 / A–J</span>
+        </div>
+        <div class="segmented is-compact" role="group" aria-label="八度切换">
+          <button data-oct="-1" type="button" class="oct-btn seg-btn" data-i18n="octLow">低音</button>
+          <button data-oct="0" type="button" class="oct-btn seg-btn tab-active" data-i18n="octMid">中音</button>
+          <button data-oct="1" type="button" class="oct-btn seg-btn" data-i18n="octHigh">高音</button>
+        </div>
+      </div>
+      <div id="keyboardRow" class="keyboard-row"></div>
+    </section>
 
+    <!-- Primary Mode Segmented Control -->
+    <nav class="segmented" role="tablist" aria-label="功能切换">
+      <button data-tab="library" type="button" role="tab" aria-selected="true" class="tab-btn seg-btn tab-active">
+        <span data-i18n="libraryTab">曲库</span>
+      </button>
+      <button data-tab="endless" type="button" role="tab" aria-selected="false" class="tab-btn seg-btn">
+        <span data-i18n="endlessTab">作曲</span>
+      </button>
+      <button data-tab="custom" type="button" role="tab" aria-selected="false" class="tab-btn seg-btn">
+        <span data-i18n="customTab">简谱</span>
+      </button>
+      <button data-tab="audio2jianpu" type="button" role="tab" aria-selected="false" class="tab-btn seg-btn">
+        <span data-i18n="audioTab">识谱</span>
+      </button>
+      <button data-tab="voice" type="button" role="tab" aria-selected="false" class="tab-btn seg-btn">
+        <span data-i18n="voiceTab">配音</span>
+      </button>
+    </nav>
+
+    <!-- Active Mode Card -->
+    <section class="card" style="padding-top:18px;padding-bottom:18px;">
+      <!-- Tab 1: Unified Song Library -->
+      <div id="tab-library" class="tab-panel" role="tabpanel">
+        <div class="library-toolbar">
+          <div class="filter-pills" role="group" aria-label="曲库筛选">
+            <button type="button" class="filter-pill is-active" data-lib-filter="all" data-i18n="filterAll">全部 18</button>
+            <button type="button" class="filter-pill" data-lib-filter="classic" data-i18n="filterClassic">经典 8</button>
+            <button type="button" class="filter-pill" data-lib-filter="score" data-i18n="filterScore">简谱库 10</button>
+          </div>
+          <input id="songSearchInput" type="search" class="search-input" data-i18n-placeholder="searchPlaceholder" placeholder="搜索曲名…" aria-label="搜索曲名" />
+        </div>
+        <div id="songGrid" class="song-grid"></div>
+      </div>
+
+      <!-- Tab 2: Endless Procedural Generator -->
+      <div id="tab-endless" class="tab-panel hidden" role="tabpanel">
+        <div class="section-top">
+          <div>
+            <h2 data-i18n="endlessTitle" class="section-title">算法即兴作曲</h2>
+            <p data-i18n="endlessDescription" class="section-hint">按调式与和弦进行实时生成不重复旋律</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="seedLabel" class="hint-chip">Seed #—</span>
+            <button id="genNewBtn" type="button" class="btn btn-primary btn-sm">
+              <span data-i18n="newMelody">换一首</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="styleGrid" class="style-grid"></div>
+
+        <div class="panel-footer-row">
+          <label class="switch-row" style="border:none;padding:0;min-height:30px;gap:10px;">
+            <span class="ios-switch"><input id="autoContinueToggle" type="checkbox" checked /><span class="ios-switch-track"></span></span>
+            <span class="text-xs" data-i18n="autoContinue">播完自动续播新旋律</span>
+          </label>
+          <button id="saveToEditorBtn" type="button" class="btn btn-sm" data-i18n="sendToEdit">发送到简谱编辑</button>
+        </div>
+
+        <div id="genPreview" class="code-preview" data-i18n="genPreviewEmpty">选择任意风格或点击「换一首」开始即兴演奏</div>
+      </div>
+
+      <!-- Tab 3: Custom Jianpu Editor -->
+      <div id="tab-custom" class="tab-panel hidden" role="tabpanel">
+        <div class="section-top">
+          <div>
+            <h2 data-i18n="customTitle" class="section-title">简谱输入</h2>
+            <p data-i18n="customDescription" class="section-hint">粘贴数字简谱直接演奏，也可导出 WAV</p>
+          </div>
+          <div class="chip-row">
+            <button data-preset="canghai" type="button" class="preset-btn">沧海一声笑</button>
+            <button data-preset="castle" type="button" class="preset-btn">天空之城</button>
+            <button data-preset="mary" type="button" class="preset-btn">小羊羔</button>
+            <button data-preset="clear" type="button" class="preset-btn" style="color:var(--muted-foreground)" data-i18n="clearBtn">清空</button>
+          </div>
+        </div>
+
+        <div class="chip-row" aria-label="简谱记号提示">
+          <span class="hint-chip">1-7 音符</span>
+          <span class="hint-chip">0 休止</span>
+          <span class="hint-chip">' 高八度</span>
+          <span class="hint-chip">, 低八度</span>
+          <span class="hint-chip">- 延音</span>
+          <span class="hint-chip">/ 半拍</span>
+          <span class="hint-chip">. 附点</span>
+          <span class="hint-chip">#/b 升降</span>
+        </div>
+
+        <textarea id="jianpuInput" rows="4" spellcheck="false" class="field-textarea field-mono"
+                  placeholder="例如：3 3/ 5/ 6/ 1'/ 1'/ 6/ | 5 5/ 6/ 5 -"></textarea>
+
+        <div class="panel-footer-row" style="padding-top:4px;border-top:none;">
+          <span id="parseSummary" class="section-hint font-mono">等待输入…</span>
+          <button id="playCustomBtn" type="button" class="btn btn-primary btn-sm" data-i18n="playCustom">播放这段简谱</button>
+        </div>
+
+        <details class="sub-box">
+          <summary data-i18n="importExtSummary">导入本地 TXT / JSON 或外部简谱</summary>
+          <div class="sub-box-body">
+            <input id="externalScoreFile" type="file" accept=".txt,.json,text/plain,application/json" />
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="externalScoreTitle" type="text" maxlength="80" class="field-input" style="flex:1;min-width:160px;" placeholder="曲目名称（可选）" />
+              <input id="externalScoreBpm" type="number" min="60" max="160" step="1" class="field-input" style="width:120px;" placeholder="BPM 60–160" />
+            </div>
+            <textarea id="externalScoreText" rows="3" spellcheck="false" class="field-textarea field-mono" placeholder="粘贴外部数字简谱，例如：1 1 5 5 | 6 6 5 -"></textarea>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="importExternalScoreBtn" type="button" class="btn btn-primary btn-sm">检查并载入编辑器</button>
+              <span id="externalScoreStatus" class="text-xs text-[var(--muted-foreground)]" aria-live="polite">载入前会检查格式，不会自动覆盖当前简谱。</span>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Tab 4: Audio / MIDI / MusicXML / Image OCR to Jianpu -->
+      <div id="tab-audio2jianpu" class="tab-panel hidden" role="tabpanel">
+        <div>
+          <h2 data-i18n="audioTitle" class="section-title">音频 / 曲谱转简谱</h2>
+          <p data-i18n="audioSubtitle" class="section-hint">全部在浏览器本地完成，文件不会上传</p>
+        </div>
+
+        <div class="import-grid">
+          <div class="import-tile">
+            <div class="import-tile-title" data-i18n="audioTileTitle">音频 / MIDI / MusicXML</div>
+            <p class="import-tile-desc" data-i18n="audioTileDesc">单旋律音频、MIDI 或五线谱软件导出的 MusicXML 效果最佳</p>
+            <input id="a2jFile" type="file" accept="audio/*,.mid,.midi,.xml,.musicxml" />
+          </div>
+
+          <div class="import-tile">
+            <div class="import-tile-title" data-i18n="scoreTitle">图片 / PDF 曲谱识别（实验）</div>
+            <p class="import-tile-desc" data-i18n="scoreFormats">支持 PNG / JPG / SVG / PDF，不超过 15 MB</p>
+            <input id="a2jScoreFile" type="file" accept="image/*,.pdf,application/pdf" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <input id="a2jUrl" type="url" data-i18n-placeholder="urlPlaceholder" placeholder="或粘贴音频直链（mp3 / wav / m4a…）" class="field-input flex-1 min-w-52" />
+          <button id="a2jUrlBtn" data-i18n="convertUrl" type="button" class="btn btn-primary btn-sm">从链接转换</button>
+        </div>
+
+        <p id="a2jScoreStatus" class="text-xs text-[var(--muted-foreground)]" aria-live="polite"><span data-i18n="scoreWaiting">等待选择图片或 PDF…</span></p>
+        <div id="a2jScorePreview" class="hidden rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 overflow-auto max-h-96"></div>
+        <div class="flex flex-wrap gap-2">
+          <button id="scoreOcrBtn" type="button" class="hidden btn btn-primary btn-sm" data-i18n="scoreOcr">识别五线谱</button>
+          <button id="jianpuOcrBtn" type="button" class="hidden btn btn-sm" data-i18n="jianpuOcr">识别简谱图片</button>
+        </div>
+
+        <p id="a2jStatus" class="text-xs text-[var(--muted-foreground)]" aria-live="polite">等待选择音频…</p>
+        <textarea id="a2jOutput" rows="4" spellcheck="false" data-i18n-placeholder="outputPlaceholder" placeholder="转换结果简谱会出现在这里" class="field-textarea field-mono"></textarea>
+
+        <div class="flex flex-wrap gap-2">
+          <button id="a2jSendBtn" data-i18n="sendToEditor" type="button" class="btn btn-primary btn-sm">发送到简谱输入演奏</button>
+          <button id="a2jCopyBtn" data-i18n="copyJianpu" type="button" class="btn btn-sm">复制简谱</button>
+        </div>
+      </div>
+
+      <!-- Tab 5: Voice Dubbing -->
+      <div id="tab-voice" class="tab-panel hidden" role="tabpanel">
+        <div id="voiceDubCard" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="section-top">
+            <div>
+              <h2 data-i18n="voiceTitle" class="section-title">为每个音阶配音</h2>
+              <p data-i18n="voiceDescription" class="section-hint">录下 1–7 你的声音，开启上方「人声哼唱」后生效（仅存本地浏览器）</p>
+            </div>
+            <label class="switch-row" style="border:none;padding:0;min-height:30px;gap:8px;">
+              <span class="text-xs text-[var(--muted-foreground)]" data-i18n="voiceQuickEnable">启用人声</span>
+              <span class="ios-switch"><input id="voiceQuickToggle" type="checkbox" /><span class="ios-switch-track"></span></span>
+            </label>
+          </div>
+          <div id="voiceDubRows" class="voice-rows"></div>
+          <p id="voiceDubStatus" class="text-xs text-[var(--muted-foreground)]" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <button id="shareSiteBtn" type="button" class="footer-link-btn" data-i18n="shareSite">分享网站</button>
+      <span id="shareStatus" class="text-xs" aria-live="polite"></span>
+      <span>·</span>
+      <button id="openGithubGuestbookBtn" type="button" class="footer-link-btn" data-i18n="openPublicGuestbook">公开留言</button>
+      <span>·</span>
+      <span><span data-i18n="followOnX">作者：</span><a href="https://x.com/Nokia_users" target="_blank" rel="noopener noreferrer" class="footer-x-link">𝕏 @Nokia_users</a></span>
+    </footer>
+
+    <!-- Collapsible Public Guestbook -->
+    <section id="publicGuestbookCard" class="card guestbook-card hidden">
+      <div class="section-top" style="margin-bottom:10px;">
+        <div>
+          <h2 data-i18n="publicGuestbookTitle" class="section-title">公开留言（GitHub）</h2>
+          <p data-i18n="publicGuestbookDescription" class="section-hint">公开留言会发布到 GitHub Issues，需登录 GitHub。</p>
+        </div>
+      </div>
+      <div id="githubGuestbook"></div>
+    </section>
+  </main>
   <script>
     // Embedded 7 user-recorded scale MP3 samples (base64)
     const NOTE_MP3_B64 = {"1": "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KivmK7KRzov5bdHp/mTWJOEdiq3T/9L1mvVtX5exVKqBgIUcUGMZ1KFmuUtpUcoDkU8b2hIACtx+n+jT4mCGpcJDI3FmUvDLyAP/82LElB9j3rROwMT3qjdRQFNYEX2MSEZLLr0vNQal4RkvnSpmln+m05+fWa7A2sXnB+SA+XPxe1H5VY1FUhyGKZnNUZxny9ram/v35X1IHCIAAoDMiwqIwESeCwkAhq/KzxYkM//p/+t/ELmDLHLlY87VcJsaYrBVgmbp0qLGOUpaVRjpoELYdyrWXxTmdOH4Q4yqrFVAn7fn1l2b//NgxKYeye6ALtME0HIk2Vmaa2v/FVLVp2KRojbZq8rfPnu2yddVZEwcASrLM10RSaJxSU5T5U2idc/1JaJyRsU+PGkSlkYSOtGjYSCRH7gWB0lflsJEVUxBTUUzLjEwMVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NixLkdEhY4AMpM7FVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zYsRvAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=", "2": "SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/83DAAAAAAAAAAAAASW5mbwAAAA8AAAAaAAAQoQAUFBQdHR0dJycnJzAwMDA6Ojo6Q0NDQ0xMTFZWVlZfX19faWlpaXJycnJ8fHx8hYWFjo6OjpiYmJihoaGhq6urq7S0tLS+vr6+x8fH0NDQ0Nra2trj4+Pj7e3t7fb29vb///8AAAAATGF2ZgAAAAAAAAAAAAAAAAAAAAAAJAJAAAAAAAAAEKGrva6pAAAAAAAAAAAAAAAAAP/zYMQAG7J2NA1ZEAIgLTDAC4BgCGIIBhGOBUc12zy0Prw+tDsgCHAuWbL5vqixZc8tGuuL5/+64AAMcDAxbkAwMW6EJoSQhCMoARTgZ3Qhw5znf//QhAggkhCfIc5zv53//5AMDPQhCN//9SEAAAMeUkKwfNf6ncP//lHgEAAfa2/fOy7ueD5gZWJYOMMZml8yle0CtngtStcrnv/zYsQgJzrmql+YaAAzCTDt5ATC/BbSCTB7g5BykmfQHx158tVWcNCmPq1HCi65obpEoPNygak01DCFpQQ+xKGjqqYzWPcvvmZcW6GkeOGBpat1GZsT1HFOmg2p0mdbtWgpRoaH2Z7LW5cNJcQpp6a0kaH+29A6a7OzL9M0QBMPu////RAFDtxQMK5FK3ttto7JI23K8KuES/VicAf/82LEEyRqat2/j1gCaLBcH57k7w5p6xdKDcMGAjl9j2NpUdXodhoTADhrIGdxDFDGvQVHbQ4MiaQJE3op/DUTtyVGrnS45NXyjui52wNpDW+uYY19f8Pecv/a2SSO22OmHTx9sivn/+WT/88Gpm1XW4DkyhScLoAyetjwCpB4THTqxp47/8ak8Y5EjQHZQp71njuzTwMjetEVRMKk//NixBEkOfqcb9lYAA0UMhIIBgIF0jocaaY78SgRrb/Oo4dNICAk8g9ellTRFdkTbIjV4rl71ES4PBAg7D4ZEwlpNPoS46cTUp7Plq5oVkofCKZnEkZNW1brr/+pl7Kb/2+WTcUmvQ8VGLUqeaqXFHofIxYaIBYTL6QIm40CdBxX/esOga5q0G54SgYiA/4UtRnGoDYexJkrioRtYP/zYMQQIzrOtG9ZmAEcHBgMGSgLrHDaDq1VGdrkd96ZSxK6rx558C4gwqLIGTFKFIrsOwnCInCLDwLPHOHgh5Hk+OZetTK0XSLhdPrdVak2ZrtUvRS0C+aOXzZFM6fbui7//+ktEyTWpNDuvQTqT3qr1upnUtav/SOsXTA2KKBeOsN+icrSiDf/9RA2ZG4iBEEAyIQAJ10smextx//zYsQSI6LqvR+aWAFI5YZcy3pWvMxtIEggEJHhJhSqAcMB9DYmDpBMA6Pw7CcxwIc4DBLHYynmjiS1EeiEN31zmjWNKB/QVLSebG21WLcTjqG7sfzlMf/J9au+59zTV1uqWPd9cfPV72ft5itlw+Wx1zaaBxBr3x1P91M//zbH/PV/8TUm9v0/BQhenkDe2P+AsCrbLmGsMQbZEXX/82LEEyRiprT1mmgAV3wwAAAWDG6wJFGtOoqmcciV8KuLcYgk5Jj+DiJIyG4dg9DFEepCKR0byQRMw2jOmVGTmSReWNYjLIrWSqZsoqMSaamTqqMFGprZRMNUF6Cj7sauzpMi1NNFma1BbJPU6pdLpkk62/TRrWtupK6S67XOkqXVt20ks6Y19mDJFUdN7ws9Gdrq4XjZRKiAEVqQ//NixBEkoqaoK5t4AQKlz+Gr4Q8LFRlTwAAkgHUMFtZUMjklYtK7cd9Eh1ev4kTWVFDfNcdwvVjjw2JEql9GXaEZ+oacQxgiP9+9J5JdZ6eUJxt8fFs6iYiT//emVuxn4xEkoUvtr/Xz96v9Yrf6zdqcNbxubPv/rTV90rfNM3pT//W9f/P8Cd6fT392S7WCqoEQYmkIoCeYOg/gtP/zYMQOIyPWsFWPaAAhaMFjTI8BSwsj8A6k6CSBDxrWcBIh6mQ6Ew1MknMnYmuipGijqRZ0K1HiT1JJKQUmoxSOpOjMUE1ai4pBN7qYwTTVsupX0y+ZqROvT1Oi/WyPV/vTqWgXC4aEuXyXLhKWdv/7/f25oXi4zm7mlkTdM0Qb///////nTdVyKFm1EpqAAShD+pLMiWw7Bep7qf/zYsQQI2M2pFOaUADVgbUOOmYTmPSN4AALEDy1QwmDaSFwABYnBpANEQjkMkUXVQ4/RJyT0OiBAq855yoXIhaFZTWker1Oc7qhMBkAcOmegxFlNKKMyGzG2NQiEMDICIiTJrCt0uSI3+5pKbpiKPBZBtRzUOOU0epOMMr/1zp2//zTUOIjQVqrOqUBSSkHGrdyPuk3dwIBdhDgmSz/82LEEh3xerR12kAASBykyME5YRai0n1g2ktRWPTMxdsKLFkHh4Fw0C89RcwG5Z420tXLs8xjhsHqcKiwqSz0PVpjuo//55ie7UYOEYZBVjrdv0iEGWGVpMiyAEpA8UNAyDLPMRUEzIMhUVIjWGXfiws1Age2nbg/slZE+SN7kF6WlslTHVIFFjriPN0vuwRm7uy+HaWxnSV+0Z2I//NixCofMX6kV1kYAMRkGUdOqJWWhVjMxZUqBBuPPjGamzMc639UqoM6LAz6hOYEWyhGLiBQNjSyyZwXUIIbHGHuY3myCIq8ne8WAoOE3FAeOPgMERw5At7eib42Mfa5UdYZDIcIjqlr0mk2utFFt2W9hmGllobrvzZI/MmBthYTXJYu6UBZHygQTBDIDMymiOEmJbRM08ZErKxNkv/zYMQ9LzsS4n+YeAI4qxFHqMcON8aSiey/LA6HWaAohCFPMooRClAo5Y+f8Fg1vWb5FxVh1WtbOJVKWLLq/bMRL1uqM7vWRhYn97fNK31uSvh7xut6xI/syLDyLuV/7Z180fY39QcTxKfG/jNM6zr7YIl2T4tEzM/2z2iTMrE+167x8XYanf/U5SEu0AlACtV1Kqu1DWDlUO6xif/zYsQPHxG+nC/aQAAaKgAUQEhy2DP5zArR0S0tItdjgTlenq3966kt7j93keZA62sp+ZUkxIEqi4gg8cpDDc5ybq65//f60uoJVeZnHU+3peQQPjxa1dbSi5NGbKAXEYxYj/aPMOwZWWQRaEhUmBSpFpttf0XrS2b6qrQ5JZHJZJdh7EYWVtrCe3qqZUMTBXKolBnAPaN+8Sw8jYf/82LEIiBaguW+ewa6G32DB0rj4PYvJRUWT7kBIUD2B8fwkBAoA0EghhWjKgIDoeJFnXfpQhYiv/5fPqg6l3Tw5kHexuRgxiVKZw+55JmrIy7wiM3vXv+X/IziQ6zLX1I8lp/YwiZ/5ZXtft31sBb8pSy3/HkAsFBFWq0Sj65NJ4MSzWdrXTTapqikgbQseqsSOKuLmBb1WGpmkVFY//NixDAfK/LdnmIE3yhZYv52/////2+Ch4CzxfNxZSlYtiO7vR///0MYzmYoVCKoN3MhXOKMGBI5f9f7/yuhnMZ/MaQ6mZVZGZHRWdOm1u3XbpR0BoFQrT3SQwEyTl3EpBSrBq3Uy7L0oXRKEnSoUyDDjzxag3jTWas9jL5Q1iO5opwq04IZ3iHvY+d/+2Oz60OFpsuou2gmAzQGkP/zYMRDHsG6tNbBhvYkp1Fw5M+8Sbuc/kKnCriXHOaMcFnbMCCPc4Kpc4eYCbSfKH9/eaP1GUOLlY35P5oaK3tkibGF6At3bdJHnfphUOmVO3RejE2xF5xjQyjBZZFl7VLl6tMf98XaeWGoNOoD7Eiqvh/0z6dZDJR9+s2HvYCDEyN0Z6oxznnprT2+qEZ2f/S+39CuRRZDocxVNP/zYsRXH7LKuA7KRPHnove3O0uikDgg6O7W2MpUOzkHF/sXVWY5gEpcbpcGBiX////f+mqqQCAbnfty71xJemoeoHtEKEvsqsR2abt6//Nvq1mHPGEKlfVxGaiFYpqyP//TtocYjYzJc5//lrOEaaa0f+R//4/z5sFs/b/t67VO553L2Lb+4eamlblxCcW1xZhh4EacikrVoW1w9Zn/82LEaB8cFuW2eE0e+7PqiYDEGpTU1Ob2msrJqVqTQJmVjcCVWePtNbvukgyJ02nIw3nQs0kCmGpuuFhb5YNi0Pkf9bqdGtMiagrT5AbcaWO+dpTZWglACkYNR+DUcjhUcnEalMZxKWl9Wp7N/p+fmYNqjDHxSHB701YDGIeFzxloDKEBHLlEHk3Cy8/+cSaYaYmR2qAjqBS16H/9//NgxHsfUcMGfjMGvv/61cBrhYZUtl1NVmblqE/ZrrqEBWNJVNhlPZo0fUaHWyB1B1Pda1LY2YvGJwwL5cN0DYxPFZaSo4hJRmE3CYB/EGDlDOPg/lxNB1poJoPUtkUl7dUyKSLnn1frU90dqS1We9FR1ZGemSwlFdVQWJN4WYRMuF3CKLet3m//yypsKSRgCdlhRNYLOLfZA9o0//NixIweyga8/09oAA0B8FJvq6fY5pMKnijADiRiiRtmB6CwEXLaDQYPOZE0ozRzLFL9sghuxJ5fSnUwaSAcRSyV30M6emn4cZ2sO27Bc60YcCR3qB9n0eqepJQ2ByWQx+3byx0yuFUt3Xa7Q5XfpO7x1ArW0ETEn+lVPf+tAL62J/lfVNbnX8sw/+FPbxmKHdfle7nGLGNqtq1nO//zYsSgOrNukHWayABrWdLcpKbuFXd+lh+Xyy5rLk9NWIf5avSiltb1nzuG+yq1/6x13/3//h27XsV92K1nPuf9/Hme7me9Z9/mHcccct6t/+hSwIYP0aq95Ftuu2WWW3a7Xa0QWlVEFDH1mExppsiEl0KUDeA3RhK9az8BjA3kcDwV8cE6oW4uybgD8JWW9hNFSG+sszMqE61oxRn/82LERTDDatm/mHgC40gzsDgklvU/fK46byvFCcLjfVs9mZnLf/aL4r/rdG1NrjOvmNHujtT6tl+q3rlbdNtnzXVcaWtySNsCa2nDMJihw70pt1bdK0xir62sXuyuL3G62nrBrC3imYHzi8md4/rrGbb1rFvnGYOs/xcR7uEurU38Z+vj6jsW2d+VCkAWShm1mEN8uhPtPxh68cWW//NgxBIiGi6EF9gwAbhgQZyGwFGYAgTpd1yZQ/W9b1lbMokZN4LCNxLd20rW8zvfHx2YJ52/7D9m37m/KenOnYh8uLzcnc/+a3eDdy2ggDlZiaF//f+1t2laKquz9HAwN631X0Eg1VXrkqvSKqqux+WWGkS6/ZtVX21N+9/r//n/tX91SAEyvs0VfsWcVDJg61Y04UbnUtUaQSRK//NixBggeoJQFsGK1CZa6UYd7uW0SOJT+1HEqJNaIMmjW+ZnKdql8fP3kkKTRr07G82Y0z7GVEereYrP+qOVDgoBBIHAEKAwCjhYqs7JQ4qIjg8NHGelUsbMmUYLCIi1AUKB48oCiUREgKKElYrAVaf/wkONEd5MQU1FMy4xMDGqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqv/zYsQmAAADSAAAAACqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqo=", "3": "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", "4": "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", "5": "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", "6": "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", "7": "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"};
@@ -1422,12 +2418,14 @@ body.xmas .xmas-lights{display:flex}
     const loopToggle = document.getElementById("loopToggle");
     const exportWavBtn = document.getElementById("exportWavBtn");
     const songGrid = document.getElementById("songGrid");
-    const libraryPickerBtn = document.getElementById("libraryPickerBtn");
-    libraryPickerBtn.addEventListener("click",()=>{
-      const expanded=!songGrid.classList.contains("hidden");
-      songGrid.classList.toggle("hidden",expanded);
-      libraryPickerBtn.setAttribute("aria-expanded",String(!expanded));
-    });
+    const totalTimeLabel = document.getElementById("totalTimeLabel");
+    const progTrack = document.getElementById("progTrack");
+    const prevTrackBtn = document.getElementById("prevTrackBtn");
+    const nextTrackBtn = document.getElementById("nextTrackBtn");
+    const settingsToggleBtn = document.getElementById("settingsToggleBtn");
+    const playSettingsDrawer = document.getElementById("playSettingsDrawer");
+    const voiceQuickToggle = document.getElementById("voiceQuickToggle");
+    const voiceToggleEl = document.getElementById("voiceToggle");
     const styleGrid = document.getElementById("styleGrid");
     const genNewBtn = document.getElementById("genNewBtn");
     const seedLabel = document.getElementById("seedLabel");
@@ -1478,7 +2476,9 @@ body.xmas .xmas-lights{display:flex}
       bpmSlider.disabled = false;
       progBar.style.width = "0%";
       timeLabel.textContent = "0:00";
-      statusBadge.textContent = "已停止";
+      document.body.classList.remove("is-playing");
+      if (nowChord) nowChord.classList.add("hidden");
+      statusBadge.textContent = currentLanguage === "en" ? "Stopped" : "已停止";
       highlightStrip(-1);
     }
 
@@ -1503,7 +2503,8 @@ body.xmas .xmas-lights{display:flex}
       pauseIcon.classList.add("hidden");
       playPauseBtn.setAttribute("aria-label", "继续播放");
       bpmSlider.disabled = false;
-      statusBadge.textContent = "已暂停";
+      document.body.classList.remove("is-playing");
+      statusBadge.textContent = currentLanguage === "en" ? "Paused" : "已暂停";
       progBar.style.width = `${Math.min(100, (playOffsetBeats / Math.max(0.1, totalSongBeats)) * 100)}%`;
       timeLabel.textContent = fmtSec(playOffsetBeats * beatSec);
     }
@@ -1543,15 +2544,16 @@ body.xmas .xmas-lights{display:flex}
       bpmSlider.value = track.bpm || 100;
       bpmVal.textContent = bpmSlider.value;
 
+      const estSec = totalSongBeats * 60 / parseInt(bpmSlider.value, 10);
       nowTitle.textContent = track.title;
-      nowMeta.textContent = `${track.subtitle || ""} · ${currentEvents.length} 音`;
-      nowSub.textContent = `${totalSongBeats.toFixed(1)} 拍 · 约 ${fmtSec(totalSongBeats * 60 / parseInt(bpmSlider.value, 10))}`;
+      nowMeta.textContent = `${track.subtitle || ""} · ${track.meter || "4/4"}`;
+      nowSub.textContent = currentLanguage === "en" ? `${currentEvents.length} notes · ${totalSongBeats.toFixed(1)} beats · ~${fmtSec(estSec)}` : `${currentEvents.length} 音 · ${totalSongBeats.toFixed(1)} 拍 · 约 ${fmtSec(estSec)}`;
+      if (totalTimeLabel) totalTimeLabel.textContent = fmtSec(estSec);
       nowChord.classList.add("hidden");
       renderLiveStrip(currentEvents, 0);
 
       document.querySelectorAll(".song-card").forEach(el => {
-        const active = el.dataset.id === track.id;
-        el.style.borderColor = active ? "var(--primary)" : "";
+        el.classList.toggle("is-current", el.dataset.id === track.id);
       });
 
       if (track.isGenerated) {
@@ -1587,7 +2589,8 @@ body.xmas .xmas-lights{display:flex}
         pauseIcon.classList.remove("hidden");
         playPauseBtn.setAttribute("aria-label", "暂停");
         bpmSlider.disabled = true;
-        statusBadge.textContent = `播放中：${currentTrack.title}`;
+        document.body.classList.add("is-playing");
+        statusBadge.textContent = currentTrack.title;
 
         let beatPos = 0;
         let lastChordBeat = -999;
@@ -1658,10 +2661,10 @@ body.xmas .xmas-lights{display:flex}
             lastSeed = Math.floor(Math.random() * 90000) + 1000;
             loadTrack(generateProceduralSong(currentStyleId, lastSeed), true);
           } else if (loopToggle.checked) {
-            if (currentTab === "library") {
-              const curLibIdx = SONG_LIBRARY.findIndex(s => s.id === currentTrack.id);
-              const nextIdx = (curLibIdx + 1) % SONG_LIBRARY.length;
-              loadTrack(SONG_LIBRARY[nextIdx], true);
+            if (currentTab === "library" && typeof UNIFIED_LIBRARY !== "undefined") {
+              const curLibIdx = UNIFIED_LIBRARY.findIndex(s => s.id === currentTrack.id);
+              const nextIdx = (curLibIdx + 1) % UNIFIED_LIBRARY.length;
+              loadTrack(UNIFIED_LIBRARY[nextIdx], true);
             } else {
               playOffsetBeats = 0;
               startPlayback();
@@ -1676,6 +2679,7 @@ body.xmas .xmas-lights{display:flex}
           clearScheduled();
           stopScheduledAudioSources();
           isPlaying = false;
+          document.body.classList.remove("is-playing");
           statusBadge.textContent = "音频启动失败，请重新点击播放";
           playIcon.classList.remove("hidden");
           pauseIcon.classList.add("hidden");
@@ -1800,24 +2804,92 @@ body.xmas .xmas-lights{display:flex}
       return new Blob([wav], { type: "audio/wav" });
     }
 
-    // Build Library Cards
-    SONG_LIBRARY.forEach(song => {
-      const card = document.createElement("button");
-      card.type = "button";
-      card.dataset.id = song.id;
-      card.className = "song-card text-xs px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer";
-      card.textContent = song.title;
-      card.title = `${song.subtitle} · ${song.meter} · ${song.bpm} BPM`;
-      card.addEventListener("click", () => loadTrack(song, true));
-      songGrid.appendChild(card);
+    // Unified Song Library (8 classic + 10 unique scores/)
+    const EXTRA_SCORES = [
+      { id: "score-yifenqian", title: "一分钱", subtitle: "简谱曲库 · scores/", meter: "4/4", bpm: 100, category: "score", score: "5 6 5 3 | 5 6 5 3 | 2 3 4 5 | 5 - - - |\n1' 6 5 6 | 5 3 2 - | 2 3 2 1 | 1 - - - |" },
+      { id: "score-lundundaqiao", title: "伦敦大桥", subtitle: "简谱曲库 · scores/", meter: "4/4", bpm: 108, category: "score", score: "5 6 5 4 | 3 4 5 - | 2 3 4 - | 3 4 5 - |\n5 6 5 4 | 3 4 5 - | 2 5 3 2 | 1 - - - |" },
+      { id: "score-fengyangge", title: "凤阳歌", subtitle: "简谱曲库 · scores/", meter: "4/4", bpm: 96, category: "score", score: "5 3 5 3 | 5 6 5 - | 3 2 3 5 | 2 - - - |\n5 3 5 3 | 5 6 5 - | 3 2 1 2 | 1 - - - |" },
+      { id: "score-huachuange", title: "划船歌", subtitle: "简谱曲库 · scores/", meter: "4/4", bpm: 104, category: "score", score: "1 1 1 2 | 3 - 3 2 | 3 4 5 - | 1' 1' 1' 5 5 5 3 3 3 1 1 1 |\n5 4 3 2 | 1 - - - |" },
+      { id: "score-xiaobaicai", title: "小白菜", subtitle: "简谱曲库 · scores/", meter: "4/4", bpm: 84, category: "score", score: "6 5 6 1' | 6 5 3 - | 5 6 5 3 | 2 - 1 - |\n6 5 6 1' | 6 5 3 - | 5 6 5 3 | 2 - 1 - |" },
+      { id: "score-kangding", title: "康定情歌", subtitle: "简谱曲库 · scores/", meter: "4/4", bpm: 96, category: "score", score: "1 1 2 3 | 5 - 3 - | 5 5 6 5 | 3 - 2 - |\n1 1 2 3 | 5 - 3 - | 5 6 5 3 | 2 - 1 - |" },
+      { id: "score-zhaopengyou", title: "找朋友", subtitle: "简谱曲库 · scores/", meter: "4/4", bpm: 108, category: "score", score: "5 6 5 3 | 5 6 5 3 | 2 3 4 5 | 5 - - - |\n5 6 5 3 | 5 6 5 3 | 2 3 2 1 | 1 - - - |" },
+      { id: "score-xinnianhao", title: "新年好", subtitle: "简谱曲库 · scores/", meter: "4/4", bpm: 104, category: "score", score: "3 3 3 1 | 3 3 3 1 | 3 5 2 3 | 1 - - - |\n3 3 3 1 | 3 3 3 1 | 3 5 2 3 | 1 - - - |\n5 5 5 3 | 5 5 5 3 | 5 1' 6 5 | 3 - - - |\n5 5 5 3 | 5 5 5 3 | 5 1' 6 5 | 3 - - - |" },
+      { id: "score-mali", title: "玛丽有只小羊羔", subtitle: "简谱曲库 · scores/", meter: "4/4", bpm: 108, category: "score", score: "3 2 1 2 | 3 3 3 - | 2 2 2 - | 3 5 5 - |\n3 2 1 2 | 3 3 3 3 | 2 2 3 2 | 1 - - - |" },
+      { id: "score-fenshuajiang", title: "粉刷匠", subtitle: "简谱曲库 · scores/", meter: "4/4", bpm: 112, category: "score", score: "5 3 5 3 | 5 5 3 - | 2 4 3 2 | 1 - - - |\n5 3 5 3 | 5 5 3 - | 2 4 3 2 | 1 - - - |\n2 4 5 5 | 4 3 2 - | 5 3 5 3 | 5 5 3 - |\n2 4 3 2 | 1 - - - |" }
+    ];
+    const UNIFIED_LIBRARY = [
+      ...SONG_LIBRARY.map(s => ({ ...s, category: "classic" })),
+      ...EXTRA_SCORES
+    ];
+    let libFilter = "all";
+    let libQuery = "";
+
+    function renderSongLibrary() {
+      const q = libQuery.trim().toLowerCase();
+      const filtered = UNIFIED_LIBRARY.filter(song => {
+        if (libFilter !== "all" && song.category !== libFilter) return false;
+        if (q && !song.title.toLowerCase().includes(q) && !(song.subtitle || "").toLowerCase().includes(q)) return false;
+        return true;
+      });
+      songGrid.innerHTML = "";
+      if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "library-empty";
+        empty.textContent = currentLanguage === "en" ? "No matching songs" : "未找到匹配的曲目";
+        songGrid.appendChild(empty);
+        return;
+      }
+      filtered.forEach(song => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.dataset.id = song.id;
+        card.className = "song-card" + (currentTrack && currentTrack.id === song.id ? " is-current" : "");
+        card.title = `${song.subtitle} · ${song.meter} · ${song.bpm} BPM`;
+        const iconSvg = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>`;
+        card.innerHTML = `
+          <div class="song-card-left">
+            <span class="song-dot">${iconSvg}</span>
+            <div class="song-card-text">
+              <div class="song-card-title">${song.title}</div>
+              <div class="song-card-sub">${song.subtitle}</div>
+            </div>
+          </div>
+          <span class="song-card-badge">${song.meter}</span>
+        `;
+        card.addEventListener("click", () => {
+          if (song.category === "score" && jianpuInput) {
+            jianpuInput.value = song.score;
+            externalImportedTitle = song.title;
+            updateParseSummary();
+          }
+          loadTrack(song, true);
+        });
+        songGrid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll("[data-lib-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        libFilter = btn.dataset.libFilter;
+        document.querySelectorAll("[data-lib-filter]").forEach(b => b.classList.toggle("is-active", b === btn));
+        renderSongLibrary();
+      });
     });
+    const songSearchInput = document.getElementById("songSearchInput");
+    if (songSearchInput) {
+      songSearchInput.addEventListener("input", () => {
+        libQuery = songSearchInput.value;
+        renderSongLibrary();
+      });
+    }
+    renderSongLibrary();
 
     // Build Endless Style Cards
     GEN_STYLES.forEach(st => {
       const b = document.createElement("button");
       b.type = "button";
       b.dataset.style = st.id;
-      b.className = "style-card text-left p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:opacity-90 transition space-y-1 cursor-pointer";
+      b.className = "style-card cursor-pointer";
       b.innerHTML = `
         <div class="flex items-center justify-between">
           <span class="text-sm font-medium text-[var(--foreground)]">${st.name}</span>
@@ -1836,7 +2908,7 @@ body.xmas .xmas-lights{display:flex}
 
     function updateStyleSelection() {
       document.querySelectorAll(".style-card").forEach(el => {
-        el.style.borderColor = el.dataset.style === currentStyleId ? "var(--primary)" : "";
+        el.classList.toggle("is-selected", el.dataset.style === currentStyleId);
       });
     }
     updateStyleSelection();
@@ -2004,8 +3076,8 @@ body.xmas .xmas-lights{display:flex}
     for (let deg = 1; deg <= 7; deg++) {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "py-3 sm:py-4 rounded-lg bg-[var(--background)] border border-[var(--border)] flex flex-col items-center justify-center gap-0.5 hover:opacity-90 transition cursor-pointer";
-      b.innerHTML = `<span class="text-base font-bold">${deg}</span><span class="text-xs text-[var(--muted-foreground)]">${SOLFEGE[deg]}</span>`;
+      b.className = "cursor-pointer";
+      b.innerHTML = `<span class="k-num">${deg}</span><span class="k-sol">${SOLFEGE[deg]}</span>`;
       b.addEventListener("click", () => playManualKey(deg));
       keyboardRow.appendChild(b);
       keyEls[deg] = b;
@@ -2538,8 +3610,8 @@ body.xmas .xmas-lights{display:flex}
       let recorder=null, recDeg=0, chunks=[];
       for(let deg=1;deg<=7;deg++){
         const row=document.createElement("div");
-        row.className="flex flex-wrap items-center gap-2 text-xs";
-        row.innerHTML=`<span class="w-14 font-medium">${deg} ${SOLFEGE[deg]}</span>
+        row.className="voice-row";
+        row.innerHTML=`<span class="voice-note-label">${deg} ${SOLFEGE[deg]}</span>
           <button type="button" data-rec="${deg}" class="px-3 py-1.5 rounded-lg border border-[var(--border)] cursor-pointer hover:opacity-85">录音</button>
           <label class="px-3 py-1.5 rounded-lg border border-[var(--border)] cursor-pointer hover:opacity-85">上传<input type="file" accept="audio/*" data-up="${deg}" class="hidden"></label>
           <button type="button" data-test="${deg}" class="px-3 py-1.5 rounded-lg border border-[var(--border)] cursor-pointer hover:opacity-85">试听</button>
@@ -2575,7 +3647,7 @@ body.xmas .xmas-lights{display:flex}
         else ctx=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100);
         voiceBuffers[deg]=processVoiceBuffer(ctx, await ctx.decodeAudioData(arrayBuffer.slice(0)));
         wrap.querySelector(`[data-state="${deg}"]`).textContent="已配音 ✓";
-        const vt=document.getElementById("voiceToggle"); if(vt) vt.checked=true;
+        const vt=document.getElementById("voiceToggle"); if(vt) vt.checked=true; const vqt=document.getElementById("voiceQuickToggle"); if(vqt) vqt.checked=true;
         status.textContent=deg+" "+SOLFEGE[deg]+" 配音完成，播放时将用你的声音唱这个音。";
         if(save) voiceDbOp("readwrite",st=>st.put(arrayBuffer,deg));
       }
@@ -2703,7 +3775,7 @@ body.xmas .xmas-lights{display:flex}
       }
       function setXmas(on,save){
         document.body.classList.toggle("xmas",on);
-        btn.textContent=on?"🎄 圣诞主题（开）":"🎄 圣诞主题";
+        btn.setAttribute("aria-pressed", String(on)); btn.title = on ? "圣诞主题（已开启）" : "圣诞主题"; btn.style.borderColor = on ? "var(--accent)" : "";
         if(on) startSnow();
         else {
           cancelAnimationFrame(snowTimer);
@@ -2716,8 +3788,7 @@ body.xmas .xmas-lights{display:flex}
       }
       btn.addEventListener("click",()=>setXmas(!document.body.classList.contains("xmas"),true));
       let saved=null; try{ saved=localStorage.getItem("music-box-xmas-manual"); }catch(e){}
-      const now=new Date(), isXmasSeason=(now.getMonth()===11 && now.getDate()>=20)||(now.getMonth()===0 && now.getDate()<=2);
-      if(saved==="1" || (saved===null && isXmasSeason)) setXmas(true);
+      if(saved==="1") setXmas(true);
     })();
 
     // Tabs
@@ -2726,82 +3797,256 @@ body.xmas .xmas-lights{display:flex}
       document.querySelectorAll(".tab-btn").forEach(b => {
         const active = b.dataset.tab === tab;
         b.classList.toggle("tab-active", active);
-        if (!active) {
-          b.classList.add("bg-[var(--card)]", "text-[var(--foreground)]");
-        } else {
-          b.classList.remove("bg-[var(--card)]", "text-[var(--foreground)]");
-        }
+        b.setAttribute("aria-selected", String(active));
       });
       document.querySelectorAll(".tab-panel").forEach(p => {
         p.classList.toggle("hidden", p.id !== `tab-${tab}`);
       });
     }
     document.querySelectorAll(".tab-btn").forEach(b => {
-      b.addEventListener("click", () => {
-        switchTab(b.dataset.tab);
-        const tabMenu=document.getElementById("tabMenu"), menuToggleBtn=document.getElementById("menuToggleBtn");
-        if(window.matchMedia("(max-width:639px)").matches){
-          tabMenu.classList.add("menu-closed");
-          if(menuToggleBtn) menuToggleBtn.setAttribute("aria-expanded","false");
-        }
-      });
-    });
-    const menuToggleBtn=document.getElementById("menuToggleBtn"), tabMenu=document.getElementById("tabMenu");
-    document.addEventListener("click",(event)=>{
-      const menuButton=event.target.closest("#menuToggleBtn");
-      if(!menuButton) return;
-      const createImportZone=document.getElementById("createImportZone"), createImportToggleBtn=document.getElementById("createImportToggleBtn");
-      if(!createImportZone.classList.contains("is-open")){
-        createImportZone.classList.add("is-open");
-        createImportToggleBtn.setAttribute("aria-expanded","true");
-        createImportToggleBtn.textContent=translations[currentLanguage].closeCreateImport;
-      }
-      const closed=tabMenu.classList.toggle("menu-closed");
-      menuButton.setAttribute("aria-expanded",String(!closed));
-    });
-    const createImportZone=document.getElementById("createImportZone"), createImportToggleBtn=document.getElementById("createImportToggleBtn");
-    createImportToggleBtn.addEventListener("click",()=>{
-      const open=createImportZone.classList.toggle("is-open");
-      createImportToggleBtn.setAttribute("aria-expanded",String(open));
-      createImportToggleBtn.textContent=open?translations[currentLanguage].closeCreateImport:translations[currentLanguage].openCreateImport;
-    });
-    const playerCard=document.getElementById("playerCard"), collapsePlayerBtn=document.getElementById("collapsePlayerBtn");
-    collapsePlayerBtn.addEventListener("click",()=>{
-      const collapsed=playerCard.classList.toggle("is-collapsed");
-      updateCollapseBtnText();
-      collapsePlayerBtn.setAttribute("aria-expanded",String(!collapsed));
+      b.addEventListener("click", () => switchTab(b.dataset.tab));
     });
 
+    // Sound & Accompaniment Drawer toggle
+    if (settingsToggleBtn && playSettingsDrawer) {
+      settingsToggleBtn.addEventListener("click", () => {
+        const hidden = playSettingsDrawer.classList.toggle("hidden");
+        settingsToggleBtn.setAttribute("aria-expanded", String(!hidden));
+      });
+    }
+
+    // Sync voice quick toggle inside Voice tab with main #voiceToggle
+    if (voiceQuickToggle && voiceToggleEl) {
+      voiceQuickToggle.checked = voiceToggleEl.checked;
+      voiceToggleEl.addEventListener("change", () => { voiceQuickToggle.checked = voiceToggleEl.checked; });
+      voiceQuickToggle.addEventListener("change", () => { voiceToggleEl.checked = voiceQuickToggle.checked; });
+    }
+
+    // Previous / Next track buttons across unified library
+    function stepTrack(delta) {
+      if (!UNIFIED_LIBRARY.length) return;
+      const curIdx = currentTrack ? UNIFIED_LIBRARY.findIndex(s => s.id === currentTrack.id) : -1;
+      const nextIdx = curIdx < 0 ? 0 : (curIdx + delta + UNIFIED_LIBRARY.length) % UNIFIED_LIBRARY.length;
+      const target = UNIFIED_LIBRARY[nextIdx];
+      if (target.category === "score" && jianpuInput) {
+        jianpuInput.value = target.score;
+        externalImportedTitle = target.title;
+        updateParseSummary();
+      }
+      loadTrack(target, isPlaying);
+    }
+    if (prevTrackBtn) prevTrackBtn.addEventListener("click", () => stepTrack(-1));
+    if (nextTrackBtn) nextTrackBtn.addEventListener("click", () => stepTrack(1));
+
+    // Interactive progress seek bar
+    function seekToRatio(ratio) {
+      if (!totalSongBeats) return;
+      const clamped = Math.max(0, Math.min(1, ratio));
+      const targetBeat = clamped * totalSongBeats;
+      const beatSec = 60 / parseInt(bpmSlider.value, 10);
+      if (isPlaying) {
+        playbackRunId++;
+        clearScheduled();
+        stopScheduledAudioSources();
+        isPlaying = false;
+        playOffsetBeats = targetBeat;
+        startPlayback();
+      } else {
+        playOffsetBeats = targetBeat;
+        progBar.style.width = `${clamped * 100}%`;
+        timeLabel.textContent = fmtSec(targetBeat * beatSec);
+      }
+    }
+    if (progTrack) {
+      progTrack.addEventListener("click", e => {
+        const rect = progTrack.getBoundingClientRect();
+        seekToRatio((e.clientX - rect.left) / Math.max(1, rect.width));
+      });
+      progTrack.addEventListener("keydown", e => {
+        if (e.key === "ArrowRight") { e.preventDefault(); seekToRatio((playOffsetBeats + 2) / Math.max(1, totalSongBeats)); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); seekToRatio((playOffsetBeats - 2) / Math.max(1, totalSongBeats)); }
+      });
+    }
+
     // ===== Interface language =====
-    const translations={
-      zh:{title:"七音阶音乐盒",tagline:"基于你云盘的 7 个原声采样（1do～7si）· 多曲目播放 · 无限自动作曲 · 简谱直弹",samplesWaiting:"音频采样待加载",collapsePlayer:"收起播放器",expandPlayer:"展开播放器",exportWav:"导出 WAV",menu:"功能菜单",createImportTitle:"创作与导入",createImportDescription:"无限作曲、导入与转谱、录自己的声音",openCreateImport:"展开",closeCreateImport:"收起",libraryTab:"曲库",libraryPicker:"经典曲目",endlessTab:"无限作曲（自动生成）",customTab:"简谱输入（自定义演奏）",audioTab:"音频转简谱",endlessTitle:"算法即兴作曲机",endlessDescription:"实时按调式与和弦进行生成永远不重复的新旋律，自动衔接续播",newMelody:"换一首新旋律",audioTitle:"音频转简谱",scoreTitle:"图片 / PDF 五线谱（实验性）",scoreDescription:"上传清晰的单旋律高音谱号五线谱后，可在本地尝试识别为简谱。图片和 PDF 只在浏览器中处理，不会上传；复杂多声部、手写谱和低清扫描仍建议先从制谱软件导出 MusicXML。",scoreFormats:"支持 PNG / JPG / SVG / PDF，单文件不超过 15 MB",scoreWaiting:"等待选择图片或 PDF…",scoreOcr:"识别五线谱",jianpuOcr:"识别简谱图片",convertUrl:"从链接转换",outputPlaceholder:"转换结果简谱会出现在这里",sendToEditor:"发送到简谱输入演奏",copyJianpu:"复制简谱",shareSite:"分享网站",shareCopied:"链接已复制",shareFailed:"分享失败，请手动复制网址",expandVoice:"展开配音设置",collapseVoice:"收起配音设置",suonaLayer:"唢呐旋律",guitarLayer:"吉他伴奏",drumLayer:"鼓声",openGuestbook:"打开留言板",closeGuestbook:"收起留言板",publicGuestbookTitle:"公开留言（GitHub）",publicGuestbookDescription:"公开留言会发布到项目的 GitHub 页面，其他访客也能看到；需要 GitHub 登录。",openPublicGuestbook:"打开公开留言区",followOnX:"关注作者：",switchLangAria:"切换语言"},
-      en:{title:"Seven-Note Music Box",tagline:"Seven original samples (1do–7si) · song library · endless composition · play numbered notation",samplesWaiting:"Audio samples loading",collapsePlayer:"Collapse player",expandPlayer:"Expand player",exportWav:"Export WAV",menu:"Menu",createImportTitle:"Create & import",createImportDescription:"Endless composition, conversion and voice recording",openCreateImport:"Expand",closeCreateImport:"Collapse",libraryTab:"Song library",libraryPicker:"Classic songs",endlessTab:"Endless composition",customTab:"Numbered notation",audioTab:"Audio to notation",endlessTitle:"Algorithmic improviser",endlessDescription:"Generate endlessly varied melodies from scales and chords, with seamless continuation",newMelody:"New melody",audioTitle:"Audio to numbered notation",scoreTitle:"Staff image / PDF (experimental)",scoreDescription:"Upload a clear single-melody treble-clef staff to try local notation recognition. Images and PDFs stay in your browser; for complex, handwritten or low-resolution scores, export MusicXML when possible.",scoreFormats:"PNG / JPG / SVG / PDF, up to 15 MB per file",scoreWaiting:"Waiting for an image or PDF…",scoreOcr:"Recognize staff",jianpuOcr:"Recognize notation image",convertUrl:"Convert from URL",outputPlaceholder:"Converted notation will appear here",sendToEditor:"Send to notation editor",copyJianpu:"Copy notation",shareSite:"Share website",shareCopied:"Link copied",shareFailed:"Sharing failed; copy the URL manually",expandVoice:"Expand voice settings",collapseVoice:"Collapse voice settings",suonaLayer:"Suona melody",guitarLayer:"Guitar accompaniment",drumLayer:"Drums",openGuestbook:"Open guestbook",closeGuestbook:"Collapse guestbook",publicGuestbookTitle:"Public guestbook (GitHub)",publicGuestbookDescription:"Public messages are posted to the project’s GitHub page for everyone to see; GitHub sign-in is required.",openPublicGuestbook:"Open public guestbook",followOnX:"Follow the author on ",switchLangAria:"Switch language"}
+    const translations = {
+      zh: {
+        title: "七音阶音乐盒",
+        tagline: "原声采样 · 曲库 · 作曲 · 简谱直弹",
+        samplesWaiting: "已就绪",
+        exportWav: "导出 WAV",
+        soundSettings: "声音",
+        tempoLabel: "速度 BPM",
+        reverbLabel: "空间混响",
+        groupLead: "主音与人声",
+        groupBacking: "和声与节奏",
+        sampleLayer: "原声采样",
+        voiceLayer: "人声哼唱 / 自定义配音",
+        suonaLayer: "唢呐旋律",
+        loopLayer: "循环 / 曲库连播",
+        harmonyLayer: "和声伴奏",
+        guitarLayer: "吉他伴奏",
+        beatLayer: "轻节拍（木鱼 / 沙锤）",
+        drumLayer: "鼓声",
+        keyboardTitle: "原声采样键盘",
+        keyboardHint: "点击或按 1–7 / A–J",
+        octLow: "低音",
+        octMid: "中音",
+        octHigh: "高音",
+        libraryTab: "曲库",
+        endlessTab: "作曲",
+        customTab: "简谱",
+        audioTab: "识谱",
+        voiceTab: "配音",
+        filterAll: "全部 18",
+        filterClassic: "经典 8",
+        filterScore: "简谱库 10",
+        searchPlaceholder: "搜索曲名…",
+        endlessTitle: "算法即兴作曲",
+        endlessDescription: "按调式与和弦进行实时生成不重复旋律",
+        newMelody: "换一首",
+        autoContinue: "播完自动续播新旋律",
+        sendToEdit: "发送到简谱编辑",
+        genPreviewEmpty: "选择任意风格或点击「换一首」开始即兴演奏",
+        customTitle: "简谱输入",
+        customDescription: "粘贴数字简谱直接演奏，也可导出 WAV",
+        clearBtn: "清空",
+        playCustom: "播放这段简谱",
+        importExtSummary: "导入本地 TXT / JSON 或外部简谱",
+        audioTitle: "音频 / 曲谱转简谱",
+        audioSubtitle: "全部在浏览器本地完成，文件不会上传",
+        audioTileTitle: "音频 / MIDI / MusicXML",
+        audioTileDesc: "单旋律音频、MIDI 或五线谱软件导出的 MusicXML 效果最佳",
+        scoreTitle: "图片 / PDF 曲谱识别（实验）",
+        scoreFormats: "支持 PNG / JPG / SVG / PDF，不超过 15 MB",
+        scoreWaiting: "等待选择图片或 PDF…",
+        scoreOcr: "识别五线谱",
+        jianpuOcr: "识别简谱图片",
+        urlPlaceholder: "或粘贴音频直链（mp3 / wav / m4a…）",
+        convertUrl: "从链接转换",
+        outputPlaceholder: "转换结果简谱会出现在这里",
+        sendToEditor: "发送到简谱输入演奏",
+        copyJianpu: "复制简谱",
+        voiceTitle: "为每个音阶配音",
+        voiceDescription: "录下 1–7 你的声音，开启「人声哼唱」后生效（仅存本地浏览器）",
+        voiceQuickEnable: "启用人声",
+        shareSite: "分享网站",
+        shareCopied: "链接已复制",
+        shareFailed: "分享失败，请手动复制网址",
+        publicGuestbookTitle: "公开留言（GitHub）",
+        publicGuestbookDescription: "公开留言会发布到 GitHub Issues，需登录 GitHub。",
+        openPublicGuestbook: "公开留言",
+        closePublicGuestbook: "收起留言",
+        followOnX: "作者：",
+        switchLangAria: "Switch to English"
+      },
+      en: {
+        title: "Music Box",
+        tagline: "Samples · Library · Compose · Notation",
+        samplesWaiting: "Ready",
+        exportWav: "Export WAV",
+        soundSettings: "Sound",
+        tempoLabel: "Tempo BPM",
+        reverbLabel: "Reverb",
+        groupLead: "Lead & Voice",
+        groupBacking: "Backing & Rhythm",
+        sampleLayer: "Original samples",
+        voiceLayer: "Voice hum / custom dub",
+        suonaLayer: "Suona melody",
+        loopLayer: "Loop / auto-next",
+        harmonyLayer: "Harmony accompaniment",
+        guitarLayer: "Guitar accompaniment",
+        beatLayer: "Soft beat (woodblock)",
+        drumLayer: "Drums",
+        keyboardTitle: "Sample Keyboard",
+        keyboardHint: "Tap or press 1–7 / A–J",
+        octLow: "Low",
+        octMid: "Mid",
+        octHigh: "High",
+        libraryTab: "Library",
+        endlessTab: "Compose",
+        customTab: "Notation",
+        audioTab: "Scan",
+        voiceTab: "Voice",
+        filterAll: "All 18",
+        filterClassic: "Classic 8",
+        filterScore: "Scores 10",
+        searchPlaceholder: "Search songs…",
+        endlessTitle: "Algorithmic Improviser",
+        endlessDescription: "Generate endlessly varied melodies from scales and chords",
+        newMelody: "New",
+        autoContinue: "Auto-generate next melody",
+        sendToEdit: "Edit in Notation",
+        genPreviewEmpty: "Pick a style or click New to start improvising",
+        customTitle: "Numbered Notation",
+        customDescription: "Paste jianpu notation to play live or export WAV",
+        clearBtn: "Clear",
+        playCustom: "Play notation",
+        importExtSummary: "Import local TXT / JSON or external score",
+        audioTitle: "Audio / Score to Notation",
+        audioSubtitle: "Processed locally in your browser — nothing is uploaded",
+        audioTileTitle: "Audio / MIDI / MusicXML",
+        audioTileDesc: "Single-melody audio, MIDI, or MusicXML exports work best",
+        scoreTitle: "Image / PDF Recognition (Beta)",
+        scoreFormats: "PNG / JPG / SVG / PDF, up to 15 MB",
+        scoreWaiting: "Waiting for an image or PDF…",
+        scoreOcr: "Recognize staff",
+        jianpuOcr: "Recognize notation",
+        urlPlaceholder: "Or paste a direct audio URL (mp3 / wav / m4a…)",
+        convertUrl: "Convert URL",
+        outputPlaceholder: "Converted notation will appear here",
+        sendToEditor: "Send to editor",
+        copyJianpu: "Copy notation",
+        voiceTitle: "Custom Voice Per Note",
+        voiceDescription: "Record 1–7 in your own voice (stored locally in browser)",
+        voiceQuickEnable: "Enable voice",
+        shareSite: "Share",
+        shareCopied: "Link copied",
+        shareFailed: "Sharing failed; copy URL manually",
+        publicGuestbookTitle: "Public Guestbook (GitHub)",
+        publicGuestbookDescription: "Messages are posted to GitHub Issues (sign-in required).",
+        openPublicGuestbook: "Guestbook",
+        closePublicGuestbook: "Hide guestbook",
+        followOnX: "By ",
+        switchLangAria: "切换为中文"
+      }
     };
-    let currentLanguage="zh";
-    try{ currentLanguage=localStorage.getItem("music-box-language")==="en"?"en":"zh"; }catch(e){}
-    function updateCollapseBtnText(){
-      const label=collapsePlayerBtn.querySelector("[data-i18n]");
-      if(label){ const dict=translations[currentLanguage]; label.textContent=playerCard.classList.contains("is-collapsed")?dict.expandPlayer:dict.collapsePlayer; }
+    let currentLanguage = "zh";
+    try { currentLanguage = localStorage.getItem("music-box-language") === "en" ? "en" : "zh"; } catch (e) {}
+
+    function applyLanguage(lang) {
+      currentLanguage = lang === "en" ? "en" : "zh";
+      const dict = translations[currentLanguage];
+      document.documentElement.lang = currentLanguage === "en" ? "en" : "zh-CN";
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n];
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        if (dict[el.dataset.i18nPlaceholder]) el.placeholder = dict[el.dataset.i18nPlaceholder];
+      });
+      const langToggle = document.getElementById("langToggle");
+      langToggle.textContent = currentLanguage === "en" ? "中文" : "EN";
+      langToggle.setAttribute("aria-label", dict.switchLangAria);
+      const gbCard = document.getElementById("publicGuestbookCard");
+      const gbBtn = document.getElementById("openGithubGuestbookBtn");
+      if (gbCard && gbBtn) {
+        gbBtn.textContent = gbCard.classList.contains("hidden") ? dict.openPublicGuestbook : dict.closePublicGuestbook;
+      }
+      const sb = document.getElementById("statusBadge");
+      if (sb) {
+        if (!isPlaying && playOffsetBeats > 0) sb.textContent = currentLanguage === "en" ? "Paused" : "已暂停";
+        else if (!isPlaying) sb.textContent = currentLanguage === "en" ? "Stopped" : "已停止";
+      }
+      if (currentTrack && totalSongBeats > 0) {
+        const estSec = totalSongBeats * 60 / parseInt(bpmSlider.value, 10);
+        nowSub.textContent = currentLanguage === "en"
+          ? `${currentEvents.length} notes · ${totalSongBeats.toFixed(1)} beats · ~${fmtSec(estSec)}`
+          : `${currentEvents.length} 音 · ${totalSongBeats.toFixed(1)} 拍 · 约 ${fmtSec(estSec)}`;
+      }
+      renderSongLibrary();
+      try { localStorage.setItem("music-box-language", currentLanguage); } catch (e) {}
     }
-    function applyLanguage(lang){
-      currentLanguage=lang==="en"?"en":"zh";
-      const dict=translations[currentLanguage];
-      document.documentElement.lang=currentLanguage==="en"?"en":"zh-CN";
-      document.querySelectorAll("[data-i18n]").forEach(el=>{ if(el.dataset.i18n!=="collapsePlayer") el.textContent=dict[el.dataset.i18n]||el.textContent; });
-      updateCollapseBtnText();
-      if(typeof updateSecondaryToggleLabels === "function") updateSecondaryToggleLabels();
-      const createImportToggle=document.getElementById("createImportToggleBtn");
-      const createImport=document.getElementById("createImportZone");
-      if(createImportToggle && createImport) createImportToggle.textContent=createImport.classList.contains("is-open")?dict.closeCreateImport:dict.openCreateImport;
-      const publicGuestbookBtn=document.getElementById("openGithubGuestbookBtn"), publicGuestbook=document.getElementById("githubGuestbook");
-      if(publicGuestbookBtn && publicGuestbook && publicGuestbook.dataset.loaded) publicGuestbookBtn.textContent=publicGuestbook.classList.contains("hidden")?dict.openPublicGuestbook:(currentLanguage==="en"?"Hide public guestbook":"收起公开留言区");
-      document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{ el.placeholder=dict[el.dataset.i18nPlaceholder]||el.placeholder; });
-      const langToggle=document.getElementById("langToggle");
-      langToggle.textContent=currentLanguage==="en"?"中文":"English";
-      langToggle.setAttribute("aria-label",dict.switchLangAria);
-      try{ localStorage.setItem("music-box-language",currentLanguage); }catch(e){}
-    }
-    document.getElementById("langToggle").addEventListener("click",()=>applyLanguage(currentLanguage==="en"?"zh":"en"));
+    document.getElementById("langToggle").addEventListener("click", () => applyLanguage(currentLanguage === "en" ? "zh" : "en"));
     applyLanguage(currentLanguage);
 
     // Controls events
@@ -2809,6 +4054,9 @@ body.xmas .xmas-lights{display:flex}
     stopBtn.addEventListener("click", stopPlayback);
     bpmSlider.addEventListener("input", () => {
       bpmVal.textContent = bpmSlider.value;
+      if (totalTimeLabel && totalSongBeats) {
+        totalTimeLabel.textContent = fmtSec(totalSongBeats * 60 / parseInt(bpmSlider.value, 10));
+      }
       updateParseSummary();
     });
     reverbSlider.addEventListener("input", () => {
@@ -2820,13 +4068,19 @@ body.xmas .xmas-lights{display:flex}
     function getThemeColors() {
       const cs = getComputedStyle(document.documentElement);
       return {
-        primary: (cs.getPropertyValue("--primary") || "#3b82f6").trim(),
-        accent: (cs.getPropertyValue("--chart-2") || cs.getPropertyValue("--accent") || "#10b981").trim(),
-        muted: (cs.getPropertyValue("--border") || "#444").trim(),
+        primary: (cs.getPropertyValue("--primary") || "#007aff").trim(),
+        accent: (cs.getPropertyValue("--chart-2") || "#5856d6").trim(),
+        muted: (cs.getPropertyValue("--border-strong") || "#d2d2d7").trim(),
       };
     }
     let colors = getThemeColors();
     window.addEventListener("themechange", () => { colors = getThemeColors(); });
+    document.getElementById("xmasToggle").addEventListener("click", () => {
+      setTimeout(() => { colors = getThemeColors(); }, 30);
+    });
+    if (window.matchMedia) {
+      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { colors = getThemeColors(); });
+    }
 
     function resizeViz() {
       const rect = canvas.getBoundingClientRect();
@@ -2838,14 +4092,15 @@ body.xmas .xmas-lights{display:flex}
     resizeViz();
     window.addEventListener("resize", resizeViz);
 
-    const BARS = 40;
-    const heights = new Float32Array(BARS).fill(0.08);
+    const BARS = 44;
+    const heights = new Float32Array(BARS).fill(0.10);
     function drawLoop() {
       if (isPlaying && audioCtx) {
-        const elapsed = Math.min(totalSongBeats * 60 / playbackBpm,
-          Math.max(0, audioCtx.currentTime - playStartCtxTime));
         const totalDur = totalSongBeats * 60 / playbackBpm;
-        progBar.style.width = `${Math.min(100, (elapsed / Math.max(0.1, totalDur)) * 100)}%`;
+        const elapsed = Math.min(totalDur, Math.max(0, audioCtx.currentTime - playStartCtxTime));
+        const pct = Math.min(100, (elapsed / Math.max(0.1, totalDur)) * 100);
+        progBar.style.width = `${pct}%`;
+        if (progTrack) progTrack.setAttribute("aria-valuenow", String(Math.round(pct)));
         timeLabel.textContent = fmtSec(elapsed);
       }
 
@@ -2859,24 +4114,24 @@ body.xmas .xmas-lights{display:flex}
         hasSignal = freqData.reduce((a, b) => a + b, 0) > 16;
       }
 
-      const gap = 3;
-      const bw = Math.max(2, (w - gap * (BARS - 1)) / BARS);
+      const gap = 3.5;
+      const bw = Math.max(2.5, (w - gap * (BARS - 1)) / BARS);
       for (let i = 0; i < BARS; i++) {
         let target = 0.08;
         if (hasSignal) {
-          const bin = Math.min(freqData.length - 1, Math.floor((i / BARS) * (freqData.length * 0.85)));
-          target = Math.max(0.08, freqData[bin] / 255);
+          const bin = Math.min(freqData.length - 1, Math.floor((i / BARS) * (freqData.length * 0.8)));
+          target = Math.max(0.10, freqData[bin] / 255);
         } else {
-          target = 0.06 + 0.12 * Math.sin((i / (BARS - 1)) * Math.PI);
+          target = 0.09 + 0.16 * Math.sin((i / (BARS - 1)) * Math.PI);
         }
-        heights[i] += (target - heights[i]) * (hasSignal ? 0.36 : 0.12);
-        const bh = Math.max(3, heights[i] * (h - 10));
+        heights[i] += (target - heights[i]) * (hasSignal ? 0.34 : 0.10);
+        const bh = Math.max(3, heights[i] * (h - 12));
         const x = i * (bw + gap);
         const y = (h - bh) / 2;
-        ctx2d.fillStyle = hasSignal ? (i % 3 === 0 ? colors.accent : colors.primary) : colors.muted;
-        ctx2d.globalAlpha = hasSignal ? 0.9 : 0.5;
+        ctx2d.fillStyle = hasSignal ? (i % 4 === 0 ? colors.accent : colors.primary) : colors.muted;
+        ctx2d.globalAlpha = hasSignal ? 0.92 : 0.45;
         ctx2d.beginPath();
-        if (ctx2d.roundRect) ctx2d.roundRect(x, y, bw, bh, 2);
+        if (ctx2d.roundRect) ctx2d.roundRect(x, y, bw, bh, bw / 2);
         else ctx2d.rect(x, y, bw, bh);
         ctx2d.fill();
       }
@@ -2884,92 +4139,57 @@ body.xmas .xmas-lights{display:flex}
       rafId = requestAnimationFrame(drawLoop);
     }
 
+    // Share & Public Guestbook
+    const shareBtn = document.getElementById("shareSiteBtn");
+    const shareStatus = document.getElementById("shareStatus");
+    shareBtn.addEventListener("click", async () => {
+      const shareData = { title: "七音阶音乐盒", text: "在线玩七音阶音乐盒", url: "https://ye-tu-cang-lu.github.io/music-box/" };
+      try {
+        if (navigator.share) await navigator.share(shareData);
+        else {
+          await navigator.clipboard.writeText(shareData.url);
+          shareStatus.textContent = translations[currentLanguage].shareCopied;
+          setTimeout(() => { shareStatus.textContent = ""; }, 2400);
+        }
+      } catch (e) {
+        if (e.name !== "AbortError") shareStatus.textContent = translations[currentLanguage].shareFailed;
+      }
+    });
+
+    const publicGuestbookBtn = document.getElementById("openGithubGuestbookBtn");
+    const publicGuestbookCard = document.getElementById("publicGuestbookCard");
+    const publicGuestbook = document.getElementById("githubGuestbook");
+    publicGuestbookBtn.addEventListener("click", () => {
+      const dict = translations[currentLanguage];
+      if (!publicGuestbook.dataset.loaded) {
+        publicGuestbookCard.classList.remove("hidden");
+        publicGuestbook.dataset.loaded = "1";
+        publicGuestbookBtn.textContent = dict.closePublicGuestbook;
+        const script = document.createElement("script");
+        script.src = "https://utteranc.es/client.js";
+        script.async = true;
+        script.crossOrigin = "anonymous";
+        script.setAttribute("repo", "ye-tu-cang-lu/music-box");
+        script.setAttribute("issue-term", "pathname");
+        script.setAttribute("label", "guestbook");
+        script.setAttribute("theme", window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "github-dark" : "github-light");
+        publicGuestbook.appendChild(script);
+        publicGuestbookCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return;
+      }
+      const hidden = publicGuestbookCard.classList.toggle("hidden");
+      publicGuestbookBtn.textContent = hidden ? dict.openPublicGuestbook : dict.closePublicGuestbook;
+      if (!hidden) publicGuestbookCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
     // Boot with Mo Li Hua ready
-    loadTrack(SONG_LIBRARY[0], false);
+    loadTrack(UNIFIED_LIBRARY[0], false);
     drawLoop();
   </script>
-
-    <script>
-    (function(){
-      var SCORES = {"一分钱": "5 6 5 3 | 5 6 5 3 | 2 3 4 5 | 5 - - - |\n1' 6 5 6 | 5 3 2 - | 2 3 2 1 | 1 - - - |", "伦敦大桥": "5 6 5 4 | 3 4 5 - | 2 3 4 - | 3 4 5 - |\n5 6 5 4 | 3 4 5 - | 2 5 3 2 | 1 - - - |", "凤阳歌": "5 3 5 3 | 5 6 5 - | 3 2 3 5 | 2 - - - |\n5 3 5 3 | 5 6 5 - | 3 2 1 2 | 1 - - - |", "划船歌": "1 1 1 2 | 3 - 3 2 | 3 4 5 - | 1' 1' 1' 5 5 5 3 3 3 1 1 1 |\n5 4 3 2 | 1 - - - |", "小白菜": "6 5 6 1' | 6 5 3 - | 5 6 5 3 | 2 - 1 - |\n6 5 6 1' | 6 5 3 - | 5 6 5 3 | 2 - 1 - |", "平安夜": "5 - 6/ 5/ 3 - - 5 - 6/ 5/ 3 - - 2' - 2' 7 - - 1' - 1' 5 - - 6 - 6 1' - 7/ 6/ 5 - 6/ 5/ 3 - - 6 - 6 1' - 7/ 6/ 5 - 6/ 5/ 3 - - 2' - 2' 4' - 2'/ 7/ 1' - - 3' - - 3' - 1'/ 3/ 5 - 4/ 2/ 1 - - -", "康定情歌": "1 1 2 3 | 5 - 3 - | 5 5 6 5 | 3 - 2 - |\n1 1 2 3 | 5 - 3 - | 5 6 5 3 | 2 - 1 - |", "找朋友": "5 6 5 3 | 5 6 5 3 | 2 3 4 5 | 5 - - - |\n5 6 5 3 | 5 6 5 3 | 2 3 2 1 | 1 - - - |", "新年好": "3 3 3 1 | 3 3 3 1 | 3 5 2 3 | 1 - - - |\n3 3 3 1 | 3 3 3 1 | 3 5 2 3 | 1 - - - |\n5 5 5 3 | 5 5 5 3 | 5 1' 6 5 | 3 - - - |\n5 5 5 3 | 5 5 5 3 | 5 1' 6 5 | 3 - - - |", "玛丽有只小羊羔": "3 2 1 2 | 3 3 3 - | 2 2 2 - | 3 5 5 - |\n3 2 1 2 | 3 3 3 3 | 2 2 3 2 | 1 - - - |", "粉刷匠": "5 3 5 3 | 5 5 3 - | 2 4 3 2 | 1 - - - |\n5 3 5 3 | 5 5 3 - | 2 4 3 2 | 1 - - - |\n2 4 5 5 | 4 3 2 - | 5 3 5 3 | 5 5 3 - |\n2 4 3 2 | 1 - - - |", "送别": "5 3 1' 7 | 6 5 6 - | 5 3 5 6 | 5 - - - |\n5 3 1' 7 | 6 5 6 - | 5 2 3 2 | 1 - - - |", "铃儿响叮当": "3 3 3 - | 3 3 3 - | 3 5 1 2 | 3 - - - |\n4 4 4 4 | 4 3 3 3 | 3 2 2 3 | 2 - 5 - |\n3 3 3 - | 3 3 3 - | 3 5 1 2 | 3 - - - |\n4 4 4 4 | 4 3 3 3 | 5 5 4 2 | 1 - - - |"};
-      var input = document.getElementById('jianpuInput');
-      document.querySelectorAll('.score-lib-btn').forEach(function(btn){
-        btn.addEventListener('click', function(){
-          var name = btn.getAttribute('data-score-name');
-          if (!SCORES[name] || !input) return;
-          input.value = SCORES[name];
-          input.dispatchEvent(new Event('input', {bubbles:true}));
-          var play = document.getElementById('playCustomBtn');
-          if (play) play.click();
-        });
-      });
-    })();
-    </script>
-    <script>
-      if ("serviceWorker" in navigator && location.protocol !== "file:") {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      }
-    </script>
-    <div class="max-w-5xl mx-auto mb-3 flex justify-center">
-      <button id="menuToggleBtn" type="button" class="menu-toggle text-sm px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer" aria-expanded="false" aria-controls="tabMenu">
-        <svg class="inline-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="menu">功能菜单</span>
-      </button>
-    </div>
-    <section id="publicGuestbookCard" class="max-w-5xl mx-auto mb-4 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-      <div>
-        <h2 data-i18n="publicGuestbookTitle" class="text-sm font-semibold text-[var(--foreground)]">公开留言（GitHub）</h2>
-        <p data-i18n="publicGuestbookDescription" class="text-xs text-[var(--muted-foreground)]">公开留言会发布到项目的 GitHub 页面，其他访客也能看到；需要 GitHub 登录。</p>
-      </div>
-      <button id="openGithubGuestbookBtn" type="button" class="text-sm px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-85 cursor-pointer" data-i18n="openPublicGuestbook">打开公开留言区</button>
-      <div id="githubGuestbook" class="hidden"></div>
-    </section>
-    <footer class="text-center text-xs text-[var(--muted-foreground)] pb-4 space-y-2">
-      <div>
-        <button id="shareSiteBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 cursor-pointer" data-i18n="shareSite">分享网站</button>
-        <span id="shareStatus" class="ml-2" aria-live="polite"></span>
-      </div>
-      <span data-i18n="followOnX">关注作者：</span>
-      <a href="https://x.com/Nokia_users" target="_blank" rel="noopener noreferrer" class="text-[var(--primary)] hover:opacity-80">𝕏 @Nokia_users</a>
-    </footer>
-    <script>
-      const shareBtn = document.getElementById("shareSiteBtn");
-      const shareStatus = document.getElementById("shareStatus");
-      shareBtn.addEventListener("click", async () => {
-        const shareData = { title: "七音阶音乐盒", text: "在线玩七音阶音乐盒", url: "https://ye-tu-cang-lu.github.io/music-box/" };
-        try {
-          if (navigator.share) await navigator.share(shareData);
-          else {
-            await navigator.clipboard.writeText(shareData.url);
-            shareStatus.textContent = translations[currentLanguage].shareCopied;
-            setTimeout(() => { shareStatus.textContent = ""; }, 2400);
-          }
-        } catch (e) {
-          if (e.name !== "AbortError") shareStatus.textContent = translations[currentLanguage].shareFailed;
-        }
-      });
-    </script>
-    <script>
-      const voiceDubCard = document.getElementById("voiceDubCard"), voiceDubToggleBtn = document.getElementById("voiceDubToggleBtn");
-      function updateSecondaryToggleLabels(){
-        const dict=translations[currentLanguage];
-        voiceDubToggleBtn.textContent=voiceDubCard.classList.contains("is-open")?dict.collapseVoice:dict.expandVoice;
-      }
-      voiceDubToggleBtn.addEventListener("click",()=>{ voiceDubCard.classList.toggle("is-open"); updateSecondaryToggleLabels(); });
-      updateSecondaryToggleLabels();
-
-      const publicGuestbookBtn=document.getElementById("openGithubGuestbookBtn"), publicGuestbook=document.getElementById("githubGuestbook");
-      publicGuestbookBtn.addEventListener("click",()=>{
-        if(publicGuestbook.dataset.loaded){
-          publicGuestbook.classList.toggle("hidden");
-          publicGuestbookBtn.textContent=publicGuestbook.classList.contains("hidden")?translations[currentLanguage].openPublicGuestbook:(currentLanguage==="en"?"Hide public guestbook":"收起公开留言区");
-          return;
-        }
-        publicGuestbook.classList.remove("hidden"); publicGuestbook.dataset.loaded="1";
-        publicGuestbookBtn.textContent=currentLanguage==="en"?"Hide public guestbook":"收起公开留言区";
-        const script=document.createElement("script"); script.src="https://utteranc.es/client.js"; script.async=true; script.crossOrigin="anonymous";
-        script.setAttribute("repo","ye-tu-cang-lu/music-box"); script.setAttribute("issue-term","pathname"); script.setAttribute("label","guestbook"); script.setAttribute("theme","github-light");
-        publicGuestbook.appendChild(script);
-      });
-    </script>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  </script>
 </body>
 </html>
