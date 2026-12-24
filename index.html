@@ -14,7 +14,7 @@
   <meta name="twitter:title" content="七音阶音乐盒 — 简谱弹奏 · 无限作曲">
   <meta name="twitter:description" content="多曲目播放、无限自动作曲、粘贴简谱直接弹、音频转简谱，还能录自己的声音唱。打开就能玩，免费。">
   <meta name="twitter:image" content="https://ye-tu-cang-lu.github.io/music-box/og-image.png">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="vendor/pdf.min.js"></script>
   <style>
 
 :root{color-scheme:light dark;--background:#eef0ec;--foreground:#1c2321;--card:#ffffff;--muted-foreground:#5b6963;--border:#d7ddd8;--primary:#0f766e;--primary-foreground:#ffffff;--accent:#b45309;--chart-2:#b45309}
@@ -2122,7 +2122,7 @@ body.xmas .xmas-lights{display:flex}
     async function renderScoreForRecognition(file){
       if(file.type==="application/pdf"||/\.pdf$/i.test(file.name)){
         if(!window.pdfjsLib) throw new Error("PDF 识别组件尚未加载，请刷新页面后重试");
-        window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc=new URL("vendor/pdf.worker.min.js",document.baseURI).href;
         const pdf=await window.pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
         const page=await pdf.getPage(1), viewport=page.getViewport({scale:2});
         const canvas=document.createElement("canvas"); canvas.width=viewport.width; canvas.height=viewport.height;
@@ -2199,10 +2199,13 @@ body.xmas .xmas-lights{display:flex}
     async function runJianpuOcr(){
       if(!scoreOcrFile) return; jianpuOcrBtn.disabled=true; scoreOcrStatus("正在加载简谱识别组件…");
       try{
-        if(!window.Tesseract){ await new Promise((resolve,reject)=>{ const s=document.createElement("script"); s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"; s.onload=resolve; s.onerror=()=>reject(new Error("简谱识别组件加载失败，请检查网络后重试")); document.head.appendChild(s); }); }
+        if(!window.Tesseract){ await new Promise((resolve,reject)=>{ const s=document.createElement("script"); s.src="vendor/tesseract.min.js"; s.onload=resolve; s.onerror=()=>reject(new Error("本地简谱识别组件加载失败，请确认网页资源已完整下载")); document.head.appendChild(s); }); }
         scoreOcrStatus("正在识别数字、点和节奏符号…"); scoreOcrCanvas=await renderScoreForRecognition(scoreOcrFile);
         const ocrCanvas=prepareJianpuOcrCanvas(scoreOcrCanvas);
-        const result=await window.Tesseract.recognize(ocrCanvas,"eng",{logger:m=>{ if(m.status==="recognizing text"&&Number.isFinite(m.progress)) scoreOcrStatus("正在识别简谱… "+Math.round(m.progress*100)+"%"); },tessedit_char_whitelist:"01234567.,'-|/",preserve_interword_spaces:"1"});
+        const base=new URL("vendor/",document.baseURI).href;
+        const worker=await window.Tesseract.createWorker("eng",1,{workerPath:base+"tesseract-worker.min.js",corePath:base+"tesseract-core.wasm.js",langPath:base+"tesseract-lang",logger:m=>{ if(m.status==="recognizing text"&&Number.isFinite(m.progress)) scoreOcrStatus("正在识别简谱… "+Math.round(m.progress*100)+"%"); }});
+        await worker.setParameters({tessedit_char_whitelist:"01234567.,'-|/",preserve_interword_spaces:"1"});
+        const result=await worker.recognize(ocrCanvas); await worker.terminate();
         const notation=normalizeJianpuOcrText(result.data.text||"");
         if((notation.match(/[0-7]/g)||[]).length<2) throw new Error("没有识别到足够的简谱数字，请裁剪掉手机界面和多余空白后重试");
         a2jOutput.value=notation; a2jStatus.textContent="简谱图片识别完成：结果可编辑，点下面按钮发送到简谱输入演奏。"; a2jScoreStatus.textContent="简谱图片识别完成：已提取数字和常用符号。请检查连音、点音和小节线后再播放。";
@@ -2793,6 +2796,10 @@ body.xmas .xmas-lights{display:flex}
       });
     })();
     </script>
-    <script data-goatcounter="https://yetucanglu-musicbox.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+    <script>
+      if ("serviceWorker" in navigator && location.protocol !== "file:") {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+    </script>
 </body>
 </html>
