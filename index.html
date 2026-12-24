@@ -496,6 +496,18 @@ body.xmas .xmas-lights{display:flex}
         <input id="a2jFile" type="file" accept="audio/*,.mid,.midi,.xml,.musicxml" class="text-xs" />
         <span class="text-xs text-[var(--muted-foreground)]">支持 MIDI / MusicXML（五线谱软件导出）；MusicXML 会读取调号、拍号、速度、休止符和连音，复杂多声部会选最高音</span>
       </div>
+      <div class="border-t border-[var(--border)] pt-3 space-y-2">
+        <div>
+          <h3 class="text-sm font-medium text-[var(--foreground)]">图片 / PDF 五线谱（实验性）</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">先上传清晰的单旋律五线谱进行预览。图片和 PDF 只在本地浏览器中处理，不会上传；复杂多声部、手写谱和低清扫描仍建议先从制谱软件导出 MusicXML。</p>
+        </div>
+        <div class="flex flex-wrap gap-2 items-center">
+          <input id="a2jScoreFile" type="file" accept="image/*,.pdf,application/pdf" class="text-xs" />
+          <span class="text-xs text-[var(--muted-foreground)]">支持 PNG / JPG / SVG / PDF，单文件不超过 15 MB</span>
+        </div>
+        <p id="a2jScoreStatus" class="text-xs text-[var(--muted-foreground)]" aria-live="polite">等待选择图片或 PDF…</p>
+        <div id="a2jScorePreview" class="hidden rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 overflow-auto max-h-96"></div>
+      </div>
       <div class="flex flex-wrap gap-2">
         <input id="a2jUrl" type="url" placeholder="粘贴音频直链（mp3/wav/m4a…）" class="flex-1 min-w-52 text-sm px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]" />
         <button id="a2jUrlBtn" type="button" class="text-sm px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 cursor-pointer">从链接转换</button>
@@ -2033,9 +2045,37 @@ body.xmas .xmas-lights{display:flex}
       return merged;
     }
 
-    const a2jFile=document.getElementById("a2jFile"),a2jUrl=document.getElementById("a2jUrl"),
+    const a2jFile=document.getElementById("a2jFile"),a2jScoreFile=document.getElementById("a2jScoreFile"),
+      a2jScoreStatus=document.getElementById("a2jScoreStatus"),a2jScorePreview=document.getElementById("a2jScorePreview"),
+      a2jUrl=document.getElementById("a2jUrl"),
       a2jUrlBtn=document.getElementById("a2jUrlBtn"),a2jStatus=document.getElementById("a2jStatus"),
       a2jOutput=document.getElementById("a2jOutput");
+    let a2jScoreObjectUrl="";
+    function clearScorePreview(){
+      if(a2jScoreObjectUrl){ URL.revokeObjectURL(a2jScoreObjectUrl); a2jScoreObjectUrl=""; }
+      a2jScorePreview.replaceChildren();
+      a2jScorePreview.classList.add("hidden");
+    }
+    a2jScoreFile.addEventListener("change",()=>{
+      const f=a2jScoreFile.files[0];
+      clearScorePreview();
+      if(!f) return;
+      const max=15*1024*1024;
+      if(f.size>max){ a2jScoreStatus.textContent="文件超过 15 MB，请先压缩图片或拆分 PDF。"; a2jScoreFile.value=""; return; }
+      const isPdf=f.type==="application/pdf"||f.name.toLowerCase().endsWith(".pdf");
+      const isImage=f.type.startsWith("image/")||/\.(png|jpe?g|gif|webp|svg)$/i.test(f.name);
+      if(!isPdf&&!isImage){ a2jScoreStatus.textContent="暂不支持这种文件格式，请选择图片或 PDF。"; return; }
+      a2jScoreObjectUrl=URL.createObjectURL(f);
+      const node=isPdf?document.createElement("object"):document.createElement("img");
+      node.className=isPdf?"w-full min-h-80":"max-w-full h-auto mx-auto";
+      node.setAttribute("aria-label",f.name+" 五线谱预览");
+      node.data=a2jScoreObjectUrl;
+      if(isPdf){ node.type="application/pdf"; node.innerHTML="此浏览器不支持内嵌 PDF，请下载后查看。"; }
+      else { node.src=a2jScoreObjectUrl; node.alt=f.name+" 五线谱预览"; }
+      a2jScorePreview.appendChild(node);
+      a2jScorePreview.classList.remove("hidden");
+      a2jScoreStatus.textContent=(isPdf?"PDF 预览已加载：":"图片预览已加载：")+f.name+"。当前版本先完成本地预览，自动识谱仍在实验阶段。";
+    });
     function a2jPitch(buf,sr){
       let rms=0; for(let i=0;i<buf.length;i++) rms+=buf[i]*buf[i];
       rms=Math.sqrt(rms/buf.length); if(rms<0.01) return -1;
