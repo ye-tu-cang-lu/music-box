@@ -14,6 +14,7 @@
   <meta name="twitter:title" content="七音阶音乐盒 — 简谱弹奏 · 无限作曲">
   <meta name="twitter:description" content="多曲目播放、无限自动作曲、粘贴简谱直接弹、音频转简谱，还能录自己的声音唱。打开就能玩，免费。">
   <meta name="twitter:image" content="https://ye-tu-cang-lu.github.io/music-box/og-image.png">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
 
 :root{color-scheme:light dark;--background:#eef0ec;--foreground:#1c2321;--card:#ffffff;--muted-foreground:#5b6963;--border:#d7ddd8;--primary:#0f766e;--primary-foreground:#ffffff;--accent:#b45309;--chart-2:#b45309}
@@ -543,7 +544,7 @@ body.xmas .xmas-lights{display:flex}
       <div class="border-t border-[var(--border)] pt-3 space-y-2">
         <div>
         <h3 data-i18n="scoreTitle" class="text-sm font-medium text-[var(--foreground)]">图片 / PDF 五线谱（实验性）</h3>
-          <p data-i18n="scoreDescription" class="text-xs text-[var(--muted-foreground)]">先上传清晰的单旋律五线谱进行预览。图片和 PDF 只在本地浏览器中处理，不会上传；复杂多声部、手写谱和低清扫描仍建议先从制谱软件导出 MusicXML。</p>
+          <p data-i18n="scoreDescription" class="text-xs text-[var(--muted-foreground)]">上传清晰的单旋律高音谱号五线谱后，可在本地尝试识别为简谱。图片和 PDF 只在浏览器中处理，不会上传；复杂多声部、手写谱和低清扫描仍建议先从制谱软件导出 MusicXML。</p>
         </div>
         <div class="flex flex-wrap gap-2 items-center">
           <input id="a2jScoreFile" type="file" accept="image/*,.pdf,application/pdf" class="text-xs" />
@@ -551,6 +552,7 @@ body.xmas .xmas-lights{display:flex}
         </div>
         <p id="a2jScoreStatus" class="text-xs text-[var(--muted-foreground)]" aria-live="polite"><span data-i18n="scoreWaiting">等待选择图片或 PDF…</span></p>
         <div id="a2jScorePreview" class="hidden rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 overflow-auto max-h-96"></div>
+        <button id="scoreOcrBtn" type="button" class="hidden text-sm px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 cursor-pointer" data-i18n="scoreOcr">识别为简谱</button>
       </div>
       <div class="flex flex-wrap gap-2">
         <input id="a2jUrl" type="url" placeholder="粘贴音频直链（mp3/wav/m4a…）" class="flex-1 min-w-52 text-sm px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]" />
@@ -2097,16 +2099,92 @@ body.xmas .xmas-lights{display:flex}
 
     const a2jFile=document.getElementById("a2jFile"),a2jScoreFile=document.getElementById("a2jScoreFile"),
       a2jScoreStatus=document.getElementById("a2jScoreStatus"),a2jScorePreview=document.getElementById("a2jScorePreview"),
+      scoreOcrBtn=document.getElementById("scoreOcrBtn"),
       a2jUrl=document.getElementById("a2jUrl"),
       a2jUrlBtn=document.getElementById("a2jUrlBtn"),a2jStatus=document.getElementById("a2jStatus"),
       a2jOutput=document.getElementById("a2jOutput");
-    let a2jScoreObjectUrl="";
+    let a2jScoreObjectUrl="", scoreOcrCanvas=null, scoreOcrFile=null;
     function clearScorePreview(){
       if(a2jScoreObjectUrl){ URL.revokeObjectURL(a2jScoreObjectUrl); a2jScoreObjectUrl=""; }
       a2jScorePreview.replaceChildren();
       a2jScorePreview.classList.add("hidden");
+      scoreOcrCanvas=null; scoreOcrFile=null; scoreOcrBtn.classList.add("hidden");
     }
-    a2jScoreFile.addEventListener("change",()=>{
+    function drawScoreImage(source){
+      const maxWidth=1800, scale=Math.min(1,maxWidth/(source.width||maxWidth));
+      const canvas=document.createElement("canvas");
+      canvas.width=Math.max(1,Math.round(source.width*scale)); canvas.height=Math.max(1,Math.round(source.height*scale));
+      const c=canvas.getContext("2d",{willReadFrequently:true}); c.fillStyle="#fff"; c.fillRect(0,0,canvas.width,canvas.height);
+      c.drawImage(source,0,0,canvas.width,canvas.height); return canvas;
+    }
+    async function renderScoreForRecognition(file){
+      if(file.type==="application/pdf"||/\.pdf$/i.test(file.name)){
+        if(!window.pdfjsLib) throw new Error("PDF 识别组件尚未加载，请刷新页面后重试");
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        const pdf=await window.pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+        const page=await pdf.getPage(1), viewport=page.getViewport({scale:2});
+        const canvas=document.createElement("canvas"); canvas.width=viewport.width; canvas.height=viewport.height;
+        await page.render({canvasContext:canvas.getContext("2d"),viewport}).promise; return canvas;
+      }
+      if(window.createImageBitmap){ return drawScoreImage(await createImageBitmap(file)); }
+      return new Promise((resolve,reject)=>{ const img=new Image(); img.onload=()=>resolve(drawScoreImage(img)); img.onerror=reject; img.src=URL.createObjectURL(file); });
+    }
+    function recognizeStaffToJianpu(canvas){
+      const ctx=canvas.getContext("2d",{willReadFrequently:true}), w=canvas.width, h=canvas.height;
+      const data=ctx.getImageData(0,0,w,h).data, dark=new Uint8Array(w*h);
+      for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const i=(y*w+x)*4; dark[y*w+x]=(data[i]+data[i+1]+data[i+2]<570)?1:0; }
+      const rowScore=[]; for(let y=0;y<h;y++){ let n=0; for(let x=0;x<w;x++) n+=dark[y*w+x]; rowScore[y]=n/w; }
+      const lineGroups=[]; let group=[];
+      for(let y=0;y<h;y++){
+        if(rowScore[y]>.28) group.push(y);
+        else if(group.length){ lineGroups.push(group); group=[]; }
+      }
+      if(group.length) lineGroups.push(group);
+      const lines=lineGroups.map(g=>g[Math.floor(g.length/2)]).filter((y,i,a)=>!i||y-a[i-1]>2);
+      let staff=null;
+      for(let i=0;i<=lines.length-5;i++){
+        const d=(lines[i+4]-lines[i])/4;
+        if(d>=4&&d<=45&&lines.slice(i,i+5).every((y,j)=>j===0||Math.abs((y-lines[i+j-1])-d)<d*.35)){ staff={top:lines[i],bottom:lines[i+4],gap:d}; break; }
+      }
+      if(!staff) throw new Error("没有检测到完整的五线谱，请上传清晰、水平的谱面图片");
+      const erased=dark.slice(), bandTop=Math.max(0,Math.floor(staff.top-1)), bandBottom=Math.min(h-1,Math.ceil(staff.bottom+1));
+      for(let y=bandTop;y<=bandBottom;y++) for(let x=0;x<w;x++){
+        const near=lines.some(line=>Math.abs(y-line)<=1); if(near) erased[y*w+x]=0;
+      }
+      const seen=new Uint8Array(w*h), comps=[];
+      for(let y=Math.max(0,staff.top-staff.gap*1.2);y<=Math.min(h-1,staff.bottom+staff.gap*1.2);y++) for(let x=0;x<w;x++){
+        const at=y*w+x; if(!erased[at]||seen[at]) continue;
+        const q=[at]; seen[at]=1; let minX=x,maxX=x,minY=y,maxY=y,area=0;
+        while(q.length){ const p=q.pop(), py=Math.floor(p/w), px=p%w; area++; minX=Math.min(minX,px);maxX=Math.max(maxX,px);minY=Math.min(minY,py);maxY=Math.max(maxY,py);
+          for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx=px+dx,ny=py+dy,ni=ny*w+nx; if(nx>=0&&nx<w&&ny>=bandTop&&ny<=bandBottom&&erased[ni]&&!seen[ni]){seen[ni]=1;q.push(ni);} }
+        }
+        const cw=maxX-minX+1,ch=maxY-minY+1;
+        if(area>=8&&area<=900&&cw>=3&&cw<=55&&ch>=3&&ch<=55) comps.push({x:(minX+maxX)/2,y:(minY+maxY)/2,area});
+      }
+      comps.sort((a,b)=>a.x-b.x); const notes=[];
+      for(const c of comps){
+        if(notes.length&&c.x-notes[notes.length-1].x<Math.max(8,staff.gap*.8)){
+          if(c.area>notes[notes.length-1].area) notes[notes.length-1]=c; continue;
+        }
+        const pos=Math.round((staff.bottom-c.y)/(staff.gap/2));
+        if(pos>=-4&&pos<=12) notes.push({...c,pos});
+      }
+      if(!notes.length) throw new Error("检测到五线谱，但没有找到音符，请使用黑色音符和白色背景的清晰谱面");
+      const tokens=notes.map(n=>{ const idx=3+n.pos, degree=((idx%7)+7)%7+1, octave=Math.floor(idx/7); return String(degree)+(octave>0?"'".repeat(octave):octave<0?",".repeat(-octave):""); });
+      return {tokens,staff,notes};
+    }
+    async function runScoreOcr(){
+      if(!scoreOcrFile) return; scoreOcrBtn.disabled=true; scoreOcrStatus("正在本地分析谱线和音符…");
+      try{
+        scoreOcrCanvas=await renderScoreForRecognition(scoreOcrFile);
+        const result=recognizeStaffToJianpu(scoreOcrCanvas); a2jOutput.value=result.tokens.join(" ");
+        a2jStatus.textContent="图片识谱完成：检测到 "+result.tokens.length+" 个音符（C 大调、等时值初始估计），结果可编辑。";
+        a2jScoreStatus.textContent="识谱完成：已写入下方简谱结果，可编辑后发送到简谱输入演奏。";
+      }catch(e){ a2jScoreStatus.textContent=e.message||"识谱失败，请换一张更清晰的单声部谱面。"; }
+      finally{ scoreOcrBtn.disabled=false; }
+    }
+    function scoreOcrStatus(text){ a2jScoreStatus.textContent=text; }
+    a2jScoreFile.addEventListener("change",async()=>{
       const f=a2jScoreFile.files[0];
       clearScorePreview();
       if(!f) return;
@@ -2124,8 +2202,10 @@ body.xmas .xmas-lights{display:flex}
       else { node.src=a2jScoreObjectUrl; node.alt=f.name+" 五线谱预览"; }
       a2jScorePreview.appendChild(node);
       a2jScorePreview.classList.remove("hidden");
-      a2jScoreStatus.textContent=(isPdf?"PDF 预览已加载：":"图片预览已加载：")+f.name+"。当前版本先完成本地预览，自动识谱仍在实验阶段。";
+      scoreOcrFile=f; scoreOcrBtn.classList.remove("hidden");
+      a2jScoreStatus.textContent=(isPdf?"PDF 预览已加载：":"图片预览已加载：")+f.name+"。点击“识别为简谱”开始本地分析。";
     });
+    scoreOcrBtn.addEventListener("click",runScoreOcr);
     function a2jPitch(buf,sr){
       let rms=0; for(let i=0;i<buf.length;i++) rms+=buf[i]*buf[i];
       rms=Math.sqrt(rms/buf.length); if(rms<0.01) return -1;
@@ -2553,8 +2633,8 @@ body.xmas .xmas-lights{display:flex}
 
     // ===== Interface language =====
     const translations={
-      zh:{title:"七音阶音乐盒",tagline:"基于你云盘的 7 个原声采样（1do～7si）· 多曲目播放 · 无限自动作曲 · 简谱直弹",samplesWaiting:"音频采样待加载",collapsePlayer:"收起播放器",expandPlayer:"展开播放器",exportWav:"导出 WAV",menu:"功能菜单",libraryTab:"曲库播放（6 首经典）",libraryPicker:"选择曲目",endlessTab:"无限作曲（自动生成）",customTab:"简谱输入（自定义演奏）",audioTab:"音频转简谱",endlessTitle:"算法即兴作曲机",endlessDescription:"实时按调式与和弦进行生成永远不重复的新旋律，自动衔接续播",newMelody:"换一首新旋律",audioTitle:"音频转简谱",scoreTitle:"图片 / PDF 五线谱（实验性）",scoreDescription:"先上传清晰的单旋律五线谱进行预览。图片和 PDF 只在本地浏览器中处理，不会上传；复杂多声部、手写谱和低清扫描仍建议先从制谱软件导出 MusicXML。",scoreFormats:"支持 PNG / JPG / SVG / PDF，单文件不超过 15 MB",scoreWaiting:"等待选择图片或 PDF…",convertUrl:"从链接转换",outputPlaceholder:"转换结果简谱会出现在这里",sendToEditor:"发送到简谱输入演奏",copyJianpu:"复制简谱",switchLangAria:"切换语言"},
-      en:{title:"Seven-Note Music Box",tagline:"Seven original samples (1do–7si) · song library · endless composition · play numbered notation",samplesWaiting:"Audio samples loading",collapsePlayer:"Collapse player",expandPlayer:"Expand player",exportWav:"Export WAV",menu:"Menu",libraryTab:"Song library (6 classics)",libraryPicker:"Choose a song",endlessTab:"Endless composition",customTab:"Numbered notation",audioTab:"Audio to notation",endlessTitle:"Algorithmic improviser",endlessDescription:"Generate endlessly varied melodies from scales and chords, with seamless continuation",newMelody:"New melody",audioTitle:"Audio to numbered notation",scoreTitle:"Staff image / PDF (experimental)",scoreDescription:"Upload a clear single-melody staff for local preview. Images and PDFs stay in your browser; for complex, handwritten or low-resolution scores, export MusicXML when possible.",scoreFormats:"PNG / JPG / SVG / PDF, up to 15 MB per file",scoreWaiting:"Waiting for an image or PDF…",convertUrl:"Convert from URL",outputPlaceholder:"Converted notation will appear here",sendToEditor:"Send to notation editor",copyJianpu:"Copy notation",switchLangAria:"Switch language"}
+      zh:{title:"七音阶音乐盒",tagline:"基于你云盘的 7 个原声采样（1do～7si）· 多曲目播放 · 无限自动作曲 · 简谱直弹",samplesWaiting:"音频采样待加载",collapsePlayer:"收起播放器",expandPlayer:"展开播放器",exportWav:"导出 WAV",menu:"功能菜单",libraryTab:"曲库播放（6 首经典）",libraryPicker:"选择曲目",endlessTab:"无限作曲（自动生成）",customTab:"简谱输入（自定义演奏）",audioTab:"音频转简谱",endlessTitle:"算法即兴作曲机",endlessDescription:"实时按调式与和弦进行生成永远不重复的新旋律，自动衔接续播",newMelody:"换一首新旋律",audioTitle:"音频转简谱",scoreTitle:"图片 / PDF 五线谱（实验性）",scoreDescription:"上传清晰的单旋律高音谱号五线谱后，可在本地尝试识别为简谱。图片和 PDF 只在浏览器中处理，不会上传；复杂多声部、手写谱和低清扫描仍建议先从制谱软件导出 MusicXML。",scoreFormats:"支持 PNG / JPG / SVG / PDF，单文件不超过 15 MB",scoreWaiting:"等待选择图片或 PDF…",scoreOcr:"识别为简谱",convertUrl:"从链接转换",outputPlaceholder:"转换结果简谱会出现在这里",sendToEditor:"发送到简谱输入演奏",copyJianpu:"复制简谱",switchLangAria:"切换语言"},
+      en:{title:"Seven-Note Music Box",tagline:"Seven original samples (1do–7si) · song library · endless composition · play numbered notation",samplesWaiting:"Audio samples loading",collapsePlayer:"Collapse player",expandPlayer:"Expand player",exportWav:"Export WAV",menu:"Menu",libraryTab:"Song library (6 classics)",libraryPicker:"Choose a song",endlessTab:"Endless composition",customTab:"Numbered notation",audioTab:"Audio to notation",endlessTitle:"Algorithmic improviser",endlessDescription:"Generate endlessly varied melodies from scales and chords, with seamless continuation",newMelody:"New melody",audioTitle:"Audio to numbered notation",scoreTitle:"Staff image / PDF (experimental)",scoreDescription:"Upload a clear single-melody treble-clef staff to try local notation recognition. Images and PDFs stay in your browser; for complex, handwritten or low-resolution scores, export MusicXML when possible.",scoreFormats:"PNG / JPG / SVG / PDF, up to 15 MB per file",scoreWaiting:"Waiting for an image or PDF…",scoreOcr:"Recognize as notation",convertUrl:"Convert from URL",outputPlaceholder:"Converted notation will appear here",sendToEditor:"Send to notation editor",copyJianpu:"Copy notation",switchLangAria:"Switch language"}
     };
     let currentLanguage="zh";
     try{ currentLanguage=localStorage.getItem("music-box-language")==="en"?"en":"zh"; }catch(e){}
