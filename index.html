@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>七音阶音乐盒 — 多曲目 · 无限作曲 · 简谱弹奏</title>
+  <meta name="description" content="基于 7 个原声采样的音乐盒网页：多曲目播放、无限自动作曲、简谱输入直弹、音频/MIDI 转简谱，还能录自己的声音当音色。打开就能玩，免费。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="七音阶音乐盒 — 简谱弹奏 · 无限作曲">
+  <meta property="og:description" content="多曲目播放、无限自动作曲、粘贴简谱直接弹、音频转简谱，还能录自己的声音唱。打开就能玩，免费。">
+  <meta property="og:url" content="https://ye-tu-cang-lu.github.io/music-box/">
+  <meta property="og:image" content="https://ye-tu-cang-lu.github.io/music-box/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="七音阶音乐盒 — 简谱弹奏 · 无限作曲">
+  <meta name="twitter:description" content="多曲目播放、无限自动作曲、粘贴简谱直接弹、音频转简谱，还能录自己的声音唱。打开就能玩，免费。">
+  <meta name="twitter:image" content="https://ye-tu-cang-lu.github.io/music-box/og-image.png">
   <style>
 
 :root{color-scheme:light dark;--background:#eef0ec;--foreground:#1c2321;--card:#ffffff;--muted-foreground:#5b6963;--border:#d7ddd8;--primary:#0f766e;--primary-foreground:#ffffff;--accent:#b45309;--chart-2:#b45309}
@@ -527,6 +537,27 @@ body.xmas .xmas-lights{display:flex}
       <textarea id="jianpuInput" rows="4" spellcheck="false"
                 class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 font-mono text-sm text-[var(--foreground)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
                 placeholder="例如：3 3/ 5/ 6/ 1'/ 1'/ 6/ | 5 5/ 6/ 5 -"></textarea>
+      <details open class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-2">
+        <summary class="text-sm font-semibold cursor-pointer">简谱曲库（13 首，点歌名直接播放）</summary>
+        <input id="scoreLibrarySearch" type="search" placeholder="搜歌名…" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] p-2 text-sm" />
+        <div id="scoreLibrary" class="flex flex-wrap gap-1.5">
+          <button type="button" class="score-lib-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 cursor-pointer" data-score-name="一分钱">一分钱</button>
+          <button type="button" class="score-lib-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 cursor-pointer" data-score-name="伦敦大桥">伦敦大桥</button>
+          <button type="button" class="score-lib-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 cursor-pointer" data-score-name="凤阳歌">凤阳歌</button>
+          <button type="button" class="score-lib-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 cursor-pointer" data-score-name="划船歌">划船歌</button>
+          <button type="button" class="score-lib-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 cursor-pointer" data-score-name="小白菜">小白菜</button>
+          <button type="button" class="score-lib-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 cursor-pointer" data-score-name="平安夜">平安夜</button>
+          <button type="button" class="score-lib-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 cursor-pointer" data-score-name="康定情歌">康定情歌</button>
+          <button type="button" class="score-lib-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 cursor-pointer" data-score-name="找朋友">找朋友</button>
+          <button type="button" class="score-lib-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 cursor-pointer" data-score-name="新年好">新年好</button>
+          <button type="button" class="score-lib-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 cursor-pointer" data-score-name="玛丽有只小羊羔">玛丽有只小羊羔</button>
+          <button type="button" class="score-lib-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 cursor-pointer" data-score-name="粉刷匠">粉刷匠</button>
+          <button type="button" class="score-lib-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 cursor-pointer" data-score-name="送别">送别</button>
+          <button type="button" class="score-lib-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 cursor-pointer" data-score-name="铃儿响叮当">铃儿响叮当</button>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)]">点一首会载入上方编辑器并立即播放，可以再改。简谱文件也在仓库 scores/ 文件夹里。</p>
+      </details>
+
 
       <details class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-2">
         <summary class="text-sm font-semibold cursor-pointer">从外部导入简谱</summary>
@@ -2347,5 +2378,29 @@ body.xmas .xmas-lights{display:flex}
     loadTrack(SONG_LIBRARY[0], false);
     drawLoop();
   </script>
+
+    <script>
+    (function(){
+      var SCORES = {"一分钱": "5 6 5 3 | 5 6 5 3 | 2 3 4 5 | 5 - - - |\n1' 6 5 6 | 5 3 2 - | 2 3 2 1 | 1 - - - |", "伦敦大桥": "5 6 5 4 | 3 4 5 - | 2 3 4 - | 3 4 5 - |\n5 6 5 4 | 3 4 5 - | 2 5 3 2 | 1 - - - |", "凤阳歌": "5 3 5 3 | 5 6 5 - | 3 2 3 5 | 2 - - - |\n5 3 5 3 | 5 6 5 - | 3 2 1 2 | 1 - - - |", "划船歌": "1 1 1 2 | 3 - 3 2 | 3 4 5 - | 1' 1' 1' 5 5 5 3 3 3 1 1 1 |\n5 4 3 2 | 1 - - - |", "小白菜": "6 5 6 1' | 6 5 3 - | 5 6 5 3 | 2 - 1 - |\n6 5 6 1' | 6 5 3 - | 5 6 5 3 | 2 - 1 - |", "平安夜": "5 - 6/ 5/ 3 - - 5 - 6/ 5/ 3 - - 2' - 2' 7 - - 1' - 1' 5 - - 6 - 6 1' - 7/ 6/ 5 - 6/ 5/ 3 - - 6 - 6 1' - 7/ 6/ 5 - 6/ 5/ 3 - - 2' - 2' 4' - 2'/ 7/ 1' - - 3' - - 3' - 1'/ 3/ 5 - 4/ 2/ 1 - - -", "康定情歌": "1 1 2 3 | 5 - 3 - | 5 5 6 5 | 3 - 2 - |\n1 1 2 3 | 5 - 3 - | 5 6 5 3 | 2 - 1 - |", "找朋友": "5 6 5 3 | 5 6 5 3 | 2 3 4 5 | 5 - - - |\n5 6 5 3 | 5 6 5 3 | 2 3 2 1 | 1 - - - |", "新年好": "3 3 3 1 | 3 3 3 1 | 3 5 2 3 | 1 - - - |\n3 3 3 1 | 3 3 3 1 | 3 5 2 3 | 1 - - - |\n5 5 5 3 | 5 5 5 3 | 5 1' 6 5 | 3 - - - |\n5 5 5 3 | 5 5 5 3 | 5 1' 6 5 | 3 - - - |", "玛丽有只小羊羔": "3 2 1 2 | 3 3 3 - | 2 2 2 - | 3 5 5 - |\n3 2 1 2 | 3 3 3 3 | 2 2 3 2 | 1 - - - |", "粉刷匠": "5 3 5 3 | 5 5 3 - | 2 4 3 2 | 1 - - - |\n5 3 5 3 | 5 5 3 - | 2 4 3 2 | 1 - - - |\n2 4 5 5 | 4 3 2 - | 5 3 5 3 | 5 5 3 - |\n2 4 3 2 | 1 - - - |", "送别": "5 3 1' 7 | 6 5 6 - | 5 3 5 6 | 5 - - - |\n5 3 1' 7 | 6 5 6 - | 5 2 3 2 | 1 - - - |", "铃儿响叮当": "3 3 3 - | 3 3 3 - | 3 5 1 2 | 3 - - - |\n4 4 4 4 | 4 3 3 3 | 3 2 2 3 | 2 - 5 - |\n3 3 3 - | 3 3 3 - | 3 5 1 2 | 3 - - - |\n4 4 4 4 | 4 3 3 3 | 5 5 4 2 | 1 - - - |"};
+      var input = document.getElementById('jianpuInput');
+      var search = document.getElementById('scoreLibrarySearch');
+      document.querySelectorAll('.score-lib-btn').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          var name = btn.getAttribute('data-score-name');
+          if (!SCORES[name] || !input) return;
+          input.value = SCORES[name];
+          input.dispatchEvent(new Event('input', {bubbles:true}));
+          var play = document.getElementById('playCustomBtn');
+          if (play) play.click();
+        });
+      });
+      if (search) search.addEventListener('input', function(){
+        var q = search.value.trim();
+        document.querySelectorAll('.score-lib-btn').forEach(function(btn){
+          btn.style.display = (!q || btn.getAttribute('data-score-name').indexOf(q) !== -1) ? '' : 'none';
+        });
+      });
+    })();
+    </script>
 </body>
 </html>
