@@ -328,7 +328,7 @@ body.xmas .xmas-lights{display:flex}
         <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">基于你云盘的 7 个原声采样（1do～7si）· 多曲目播放 · 无限自动作曲 · 简谱直弹</p>
       </div>
       <div class="flex items-center gap-2">
-        <span id="statusBadge" class="text-xs px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
+        <span id="statusBadge" aria-live="polite" class="text-xs px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
           音频采样待加载
         </span>
       </div>
@@ -1156,7 +1156,8 @@ body.xmas .xmas-lights{display:flex}
       g.gain.exponentialRampToValueAtTime(0.0001, startTime + playLen);
 
       const st = document.getElementById("sampleToggle");
-      const sampleOn = !st || st.checked || ctx !== audioCtx;
+      // Keep live playback and OfflineAudioContext export consistent with the toggle.
+      const sampleOn = !st || st.checked;
       if (sampleOn) {
         src.connect(g);
         g.connect(targetDry);
@@ -1793,12 +1794,17 @@ body.xmas .xmas-lights{display:flex}
     });
 
     jianpuInput.value = PRESETS.canghai;
-    jianpuInput.addEventListener("input", updateParseSummary);
+    jianpuInput.addEventListener("input", () => {
+      // Manual edits start a new custom track instead of retaining an old import title.
+      externalImportedTitle = "";
+      updateParseSummary();
+    });
     updateParseSummary();
 
     document.querySelectorAll(".preset-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         const key = btn.dataset.preset;
+        externalImportedTitle = "";
         jianpuInput.value = key === "clear" ? "" : (PRESETS[key] || "");
         updateParseSummary();
       });
@@ -1983,18 +1989,38 @@ body.xmas .xmas-lights{display:flex}
       }
       return sr/(minP+corrs.indexOf(maxCorr));
     }
+    const A2J_MAX_BYTES = 20 * 1024 * 1024;
+    const A2J_MAX_SECONDS = 60;
     async function a2jConvert(arrayBuffer,label){
+      if (arrayBuffer.byteLength > A2J_MAX_BYTES) {
+        a2jStatus.textContent="音频超过 20 MB，请先压缩或截取较短片段。";
+        return;
+      }
       a2jStatus.textContent="正在分析："+label+" …";
       const ctx=new (window.AudioContext||window.webkitAudioContext)();
       let audio;
       try{ audio=await ctx.decodeAudioData(arrayBuffer); }
-      catch(e){ a2jStatus.textContent="无法解码这个音频，请换 mp3/wav/m4a 文件重试。"; return; }
+      catch(e){
+        a2jStatus.textContent="无法解码这个音频，请换 mp3/wav/m4a 文件重试。";
+        try{ await ctx.close(); }catch(_){ }
+        return;
+      }
+      if (!Number.isFinite(audio.duration) || audio.duration <= 0 || audio.duration > A2J_MAX_SECONDS) {
+        a2jStatus.textContent="音频需为 1–60 秒的有效单旋律片段。";
+        try{ await ctx.close(); }catch(_){ }
+        return;
+      }
       const sr=audio.sampleRate, ch=audio.getChannelData(0);
       const frame=Math.floor(sr*0.046), hop=Math.floor(sr*0.023);
       const midis=[];
       for(let start=0;start+frame<ch.length;start+=hop){
         const f=a2jPitch(ch.subarray(start,start+frame),sr);
         midis.push(f>0?Math.round(69+12*Math.log2(f/440)):-1);
+      }
+      if (!midis.length) {
+        a2jStatus.textContent="音频太短，无法分析。";
+        try{ await ctx.close(); }catch(_){ }
+        return;
       }
       // median filter (window 5)
       const med=midis.map((_,i)=>{
@@ -2017,7 +2043,11 @@ body.xmas .xmas-lights{display:flex}
       // trim leading/trailing silence
       while(merged.length&&merged[0].midi<0) merged.shift();
       while(merged.length&&merged[merged.length-1].midi<0) merged.pop();
-      if(!merged.length){ a2jStatus.textContent="没有检测到旋律，请换一段更清晰的单旋律音频。"; return; }
+      if(!merged.length){
+        a2jStatus.textContent="没有检测到旋律，请换一段更清晰的单旋律音频。";
+        try{ await ctx.close(); }catch(_){ }
+        return;
+      }
       // estimate tonic: most common pitch class among long notes -> treat as 1 (C major mapping fallback)
       const pcCount={};
       merged.forEach(sg=>{ if(sg.midi>0){ const pc=((sg.midi%12)+12)%12; pcCount[pc]=(pcCount[pc]||0)+sg.frames; }});
@@ -2052,9 +2082,15 @@ body.xmas .xmas-lights{display:flex}
       // group 8 tokens per line with bar lines every 4 beats approx
       a2jOutput.value=tokens.join(" ");
       a2jStatus.textContent="转换完成："+merged.filter(s=>s.midi>0).length+" 个音符。结果可编辑，点下面按钮发送到简谱输入演奏。";
+      try{ await ctx.close(); }catch(_){ }
     }
     a2jFile.addEventListener("change",async()=>{
       const f=a2jFile.files[0]; if(!f) return;
+      if (f.size > A2J_MAX_BYTES) {
+        a2jStatus.textContent="音频超过 20 MB，请先压缩或截取较短片段。";
+        a2jFile.value="";
+        return;
+      }
       const name=f.name.toLowerCase();
       try{
         if(name.endsWith(".mid")||name.endsWith(".midi")){
