@@ -345,6 +345,17 @@ body.xmas .xmas-lights{display:flex}
     body:not(.xmas) #keyboardRow button { background: var(--card); box-shadow: 0 2px 8px rgba(0,0,0,.06); border-color: transparent; }
     body:not(.xmas) #keyboardRow button:hover { box-shadow: 0 4px 14px rgba(0,0,0,.10); opacity: 1; }
     body:not(.xmas) .tab-active { box-shadow: 0 2px 8px rgba(0,122,255,.22); }
+    .inline-nav-icon { width: 15px; height: 15px; flex: 0 0 auto; display: inline-block; vertical-align: middle; }
+    .inline-nav-label { display: inline-flex; align-items: center; gap: .45rem; }
+    .create-import-zone { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1rem; box-shadow: 0 8px 28px rgba(0,0,0,.045); }
+    .create-import-header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+    .zone-heading { margin: 0; font-size: .875rem; font-weight: 600; color: var(--foreground); }
+    .zone-description { margin: .2rem 0 0; font-size: .75rem; color: var(--muted-foreground); }
+    .create-import-body { margin-top: 1rem; }
+    #createImportZone:not(.is-open) .create-import-body { display: none; }
+    #createImportZone.is-open .create-import-body { display: block; }
+    #createImportZone .create-import-body > .tab-panel { margin-top: .75rem; }
+    @media (max-width: 639px) { .create-import-header { align-items: flex-start; } }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -367,7 +378,7 @@ body.xmas .xmas-lights{display:flex}
     </header>
 
     <!-- Now Playing & Visualizer Card -->
-    <section id="playerCard" class="collapse-card is-collapsed bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+    <section id="playerCard" class="collapse-card bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
@@ -460,11 +471,35 @@ body.xmas .xmas-lights{display:flex}
       </div>
     </section>
 
+    <!-- Bottom Interactive 7-Key Keyboard -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold text-[var(--foreground)]">原声采样键盘</span>
+          <span class="text-xs text-[var(--muted-foreground)]">点击或按电脑键盘 1–7 弹奏</span>
+        </div>
+        <div class="flex items-center gap-1 text-xs">
+          <button data-oct="-1" type="button" class="oct-btn px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">低音</button>
+          <button data-oct="0" type="button" class="oct-btn tab-active px-2 py-0.5 rounded border border-[var(--border)] cursor-pointer">中音</button>
+          <button data-oct="1" type="button" class="oct-btn px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">高音</button>
+        </div>
+      </div>
+      <div id="keyboardRow" class="grid grid-cols-7 gap-2"></div>
+    </section>
+
+
+    <!-- Secondary zone: Create & Import, collapsed by default -->
+    <section id="createImportZone" class="create-import-zone" aria-label="创作与导入">
+      <div class="create-import-header">
+        <div>
+          <h2 data-i18n="createImportTitle" class="zone-heading">创作与导入</h2>
+          <p data-i18n="createImportDescription" class="zone-description">无限作曲、导入与转谱、录自己的声音</p>
+        </div>
+        <button id="createImportToggleBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer" aria-expanded="false" aria-controls="createImportBody" data-i18n="openCreateImport">展开</button>
+      </div>
+      <div id="createImportBody" class="create-import-body">
     <!-- Mode Tabs -->
     <div class="flex items-center justify-between gap-2 pb-1">
-      <button id="menuToggleBtn" type="button" class="menu-toggle text-sm px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer" aria-expanded="false" aria-controls="tabMenu">
-        <span aria-hidden="true">☰</span><span data-i18n="menu">功能菜单</span>
-      </button>
       <div id="tabMenu" class="menu-closed flex flex-wrap items-center gap-2">
       <button data-tab="library" type="button"
               class="tab-btn tab-active text-xs sm:text-sm px-4 py-2 rounded-lg border border-[var(--border)] font-medium transition cursor-pointer">
@@ -489,7 +524,7 @@ body.xmas .xmas-lights{display:flex}
     <section id="tab-library" class="tab-panel space-y-3">
       <button id="libraryPickerBtn" type="button" aria-expanded="false" aria-controls="songGrid"
               class="w-full flex items-center justify-between gap-2 text-left text-sm px-4 py-3 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer">
-        <span data-i18n="libraryPicker">选择曲目</span><span aria-hidden="true">⌄</span>
+        <span class="inline-nav-label"><svg class="inline-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span data-i18n="libraryPicker">选择曲目</span></span><svg class="inline-nav-icon chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </button>
       <div id="songGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </section>
@@ -647,21 +682,6 @@ body.xmas .xmas-lights{display:flex}
       </div>
     </section>
 
-    <!-- Bottom Interactive 7-Key Keyboard -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="text-xs font-semibold text-[var(--foreground)]">原声采样键盘</span>
-          <span class="text-xs text-[var(--muted-foreground)]">点击或按电脑键盘 1–7 弹奏</span>
-        </div>
-        <div class="flex items-center gap-1 text-xs">
-          <button data-oct="-1" type="button" class="oct-btn px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">低音</button>
-          <button data-oct="0" type="button" class="oct-btn tab-active px-2 py-0.5 rounded border border-[var(--border)] cursor-pointer">中音</button>
-          <button data-oct="1" type="button" class="oct-btn px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">高音</button>
-        </div>
-      </div>
-      <div id="keyboardRow" class="grid grid-cols-7 gap-2"></div>
-    </section>
 
     <!-- Per-note voice dubbing -->
     <section id="voiceDubCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
@@ -674,6 +694,8 @@ body.xmas .xmas-lights{display:flex}
       </div>
       <div id="voiceDubRows" class="space-y-1.5"></div>
       <p id="voiceDubStatus" class="text-xs text-[var(--muted-foreground)]" aria-live="polite"></p>
+    </section>
+      </div>
     </section>
 
   </div>
@@ -2650,14 +2672,28 @@ body.xmas .xmas-lights{display:flex}
         const tabMenu=document.getElementById("tabMenu"), menuToggleBtn=document.getElementById("menuToggleBtn");
         if(window.matchMedia("(max-width:639px)").matches){
           tabMenu.classList.add("menu-closed");
-          menuToggleBtn.setAttribute("aria-expanded","false");
+          if(menuToggleBtn) menuToggleBtn.setAttribute("aria-expanded","false");
         }
       });
     });
     const menuToggleBtn=document.getElementById("menuToggleBtn"), tabMenu=document.getElementById("tabMenu");
-    menuToggleBtn.addEventListener("click",()=>{
+    document.addEventListener("click",(event)=>{
+      const menuButton=event.target.closest("#menuToggleBtn");
+      if(!menuButton) return;
+      const createImportZone=document.getElementById("createImportZone"), createImportToggleBtn=document.getElementById("createImportToggleBtn");
+      if(!createImportZone.classList.contains("is-open")){
+        createImportZone.classList.add("is-open");
+        createImportToggleBtn.setAttribute("aria-expanded","true");
+        createImportToggleBtn.textContent=translations[currentLanguage].closeCreateImport;
+      }
       const closed=tabMenu.classList.toggle("menu-closed");
-      menuToggleBtn.setAttribute("aria-expanded",String(!closed));
+      menuButton.setAttribute("aria-expanded",String(!closed));
+    });
+    const createImportZone=document.getElementById("createImportZone"), createImportToggleBtn=document.getElementById("createImportToggleBtn");
+    createImportToggleBtn.addEventListener("click",()=>{
+      const open=createImportZone.classList.toggle("is-open");
+      createImportToggleBtn.setAttribute("aria-expanded",String(open));
+      createImportToggleBtn.textContent=open?translations[currentLanguage].closeCreateImport:translations[currentLanguage].openCreateImport;
     });
     const playerCard=document.getElementById("playerCard"), collapsePlayerBtn=document.getElementById("collapsePlayerBtn");
     collapsePlayerBtn.addEventListener("click",()=>{
@@ -2668,8 +2704,8 @@ body.xmas .xmas-lights{display:flex}
 
     // ===== Interface language =====
     const translations={
-      zh:{title:"七音阶音乐盒",tagline:"基于你云盘的 7 个原声采样（1do～7si）· 多曲目播放 · 无限自动作曲 · 简谱直弹",samplesWaiting:"音频采样待加载",collapsePlayer:"收起播放器",expandPlayer:"展开播放器",exportWav:"导出 WAV",menu:"功能菜单",libraryTab:"曲库播放（6 首经典）",libraryPicker:"选择曲目",endlessTab:"无限作曲（自动生成）",customTab:"简谱输入（自定义演奏）",audioTab:"音频转简谱",endlessTitle:"算法即兴作曲机",endlessDescription:"实时按调式与和弦进行生成永远不重复的新旋律，自动衔接续播",newMelody:"换一首新旋律",audioTitle:"音频转简谱",scoreTitle:"图片 / PDF 五线谱（实验性）",scoreDescription:"上传清晰的单旋律高音谱号五线谱后，可在本地尝试识别为简谱。图片和 PDF 只在浏览器中处理，不会上传；复杂多声部、手写谱和低清扫描仍建议先从制谱软件导出 MusicXML。",scoreFormats:"支持 PNG / JPG / SVG / PDF，单文件不超过 15 MB",scoreWaiting:"等待选择图片或 PDF…",scoreOcr:"识别五线谱",jianpuOcr:"识别简谱图片",convertUrl:"从链接转换",outputPlaceholder:"转换结果简谱会出现在这里",sendToEditor:"发送到简谱输入演奏",copyJianpu:"复制简谱",shareSite:"分享网站",shareCopied:"链接已复制",shareFailed:"分享失败，请手动复制网址",expandVoice:"展开配音设置",collapseVoice:"收起配音设置",openGuestbook:"打开留言板",closeGuestbook:"收起留言板",publicGuestbookTitle:"公开留言（GitHub）",publicGuestbookDescription:"公开留言会发布到项目的 GitHub 页面，其他访客也能看到；需要 GitHub 登录。",openPublicGuestbook:"打开公开留言区",followOnX:"关注作者：",switchLangAria:"切换语言"},
-      en:{title:"Seven-Note Music Box",tagline:"Seven original samples (1do–7si) · song library · endless composition · play numbered notation",samplesWaiting:"Audio samples loading",collapsePlayer:"Collapse player",expandPlayer:"Expand player",exportWav:"Export WAV",menu:"Menu",libraryTab:"Song library (6 classics)",libraryPicker:"Choose a song",endlessTab:"Endless composition",customTab:"Numbered notation",audioTab:"Audio to notation",endlessTitle:"Algorithmic improviser",endlessDescription:"Generate endlessly varied melodies from scales and chords, with seamless continuation",newMelody:"New melody",audioTitle:"Audio to numbered notation",scoreTitle:"Staff image / PDF (experimental)",scoreDescription:"Upload a clear single-melody treble-clef staff to try local notation recognition. Images and PDFs stay in your browser; for complex, handwritten or low-resolution scores, export MusicXML when possible.",scoreFormats:"PNG / JPG / SVG / PDF, up to 15 MB per file",scoreWaiting:"Waiting for an image or PDF…",scoreOcr:"Recognize staff",jianpuOcr:"Recognize notation image",convertUrl:"Convert from URL",outputPlaceholder:"Converted notation will appear here",sendToEditor:"Send to notation editor",copyJianpu:"Copy notation",shareSite:"Share website",shareCopied:"Link copied",shareFailed:"Sharing failed; copy the URL manually",expandVoice:"Expand voice settings",collapseVoice:"Collapse voice settings",openGuestbook:"Open guestbook",closeGuestbook:"Collapse guestbook",publicGuestbookTitle:"Public guestbook (GitHub)",publicGuestbookDescription:"Public messages are posted to the project’s GitHub page for everyone to see; GitHub sign-in is required.",openPublicGuestbook:"Open public guestbook",followOnX:"Follow the author on ",switchLangAria:"Switch language"}
+      zh:{title:"七音阶音乐盒",tagline:"基于你云盘的 7 个原声采样（1do～7si）· 多曲目播放 · 无限自动作曲 · 简谱直弹",samplesWaiting:"音频采样待加载",collapsePlayer:"收起播放器",expandPlayer:"展开播放器",exportWav:"导出 WAV",menu:"功能菜单",createImportTitle:"创作与导入",createImportDescription:"无限作曲、导入与转谱、录自己的声音",openCreateImport:"展开",closeCreateImport:"收起",libraryTab:"曲库播放（6 首经典）",libraryPicker:"选择曲目",endlessTab:"无限作曲（自动生成）",customTab:"简谱输入（自定义演奏）",audioTab:"音频转简谱",endlessTitle:"算法即兴作曲机",endlessDescription:"实时按调式与和弦进行生成永远不重复的新旋律，自动衔接续播",newMelody:"换一首新旋律",audioTitle:"音频转简谱",scoreTitle:"图片 / PDF 五线谱（实验性）",scoreDescription:"上传清晰的单旋律高音谱号五线谱后，可在本地尝试识别为简谱。图片和 PDF 只在浏览器中处理，不会上传；复杂多声部、手写谱和低清扫描仍建议先从制谱软件导出 MusicXML。",scoreFormats:"支持 PNG / JPG / SVG / PDF，单文件不超过 15 MB",scoreWaiting:"等待选择图片或 PDF…",scoreOcr:"识别五线谱",jianpuOcr:"识别简谱图片",convertUrl:"从链接转换",outputPlaceholder:"转换结果简谱会出现在这里",sendToEditor:"发送到简谱输入演奏",copyJianpu:"复制简谱",shareSite:"分享网站",shareCopied:"链接已复制",shareFailed:"分享失败，请手动复制网址",expandVoice:"展开配音设置",collapseVoice:"收起配音设置",openGuestbook:"打开留言板",closeGuestbook:"收起留言板",publicGuestbookTitle:"公开留言（GitHub）",publicGuestbookDescription:"公开留言会发布到项目的 GitHub 页面，其他访客也能看到；需要 GitHub 登录。",openPublicGuestbook:"打开公开留言区",followOnX:"关注作者：",switchLangAria:"切换语言"},
+      en:{title:"Seven-Note Music Box",tagline:"Seven original samples (1do–7si) · song library · endless composition · play numbered notation",samplesWaiting:"Audio samples loading",collapsePlayer:"Collapse player",expandPlayer:"Expand player",exportWav:"Export WAV",menu:"Menu",createImportTitle:"Create & import",createImportDescription:"Endless composition, conversion and voice recording",openCreateImport:"Expand",closeCreateImport:"Collapse",libraryTab:"Song library (6 classics)",libraryPicker:"Choose a song",endlessTab:"Endless composition",customTab:"Numbered notation",audioTab:"Audio to notation",endlessTitle:"Algorithmic improviser",endlessDescription:"Generate endlessly varied melodies from scales and chords, with seamless continuation",newMelody:"New melody",audioTitle:"Audio to numbered notation",scoreTitle:"Staff image / PDF (experimental)",scoreDescription:"Upload a clear single-melody treble-clef staff to try local notation recognition. Images and PDFs stay in your browser; for complex, handwritten or low-resolution scores, export MusicXML when possible.",scoreFormats:"PNG / JPG / SVG / PDF, up to 15 MB per file",scoreWaiting:"Waiting for an image or PDF…",scoreOcr:"Recognize staff",jianpuOcr:"Recognize notation image",convertUrl:"Convert from URL",outputPlaceholder:"Converted notation will appear here",sendToEditor:"Send to notation editor",copyJianpu:"Copy notation",shareSite:"Share website",shareCopied:"Link copied",shareFailed:"Sharing failed; copy the URL manually",expandVoice:"Expand voice settings",collapseVoice:"Collapse voice settings",openGuestbook:"Open guestbook",closeGuestbook:"Collapse guestbook",publicGuestbookTitle:"Public guestbook (GitHub)",publicGuestbookDescription:"Public messages are posted to the project’s GitHub page for everyone to see; GitHub sign-in is required.",openPublicGuestbook:"Open public guestbook",followOnX:"Follow the author on ",switchLangAria:"Switch language"}
     };
     let currentLanguage="zh";
     try{ currentLanguage=localStorage.getItem("music-box-language")==="en"?"en":"zh"; }catch(e){}
@@ -2684,6 +2720,9 @@ body.xmas .xmas-lights{display:flex}
       document.querySelectorAll("[data-i18n]").forEach(el=>{ if(el.dataset.i18n!=="collapsePlayer") el.textContent=dict[el.dataset.i18n]||el.textContent; });
       updateCollapseBtnText();
       if(typeof updateSecondaryToggleLabels === "function") updateSecondaryToggleLabels();
+      const createImportToggle=document.getElementById("createImportToggleBtn");
+      const createImport=document.getElementById("createImportZone");
+      if(createImportToggle && createImport) createImportToggle.textContent=createImport.classList.contains("is-open")?dict.closeCreateImport:dict.openCreateImport;
       const publicGuestbookBtn=document.getElementById("openGithubGuestbookBtn"), publicGuestbook=document.getElementById("githubGuestbook");
       if(publicGuestbookBtn && publicGuestbook && publicGuestbook.dataset.loaded) publicGuestbookBtn.textContent=publicGuestbook.classList.contains("hidden")?dict.openPublicGuestbook:(currentLanguage==="en"?"Hide public guestbook":"收起公开留言区");
       document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{ el.placeholder=dict[el.dataset.i18nPlaceholder]||el.placeholder; });
@@ -2808,6 +2847,11 @@ body.xmas .xmas-lights{display:flex}
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       }
     </script>
+    <div class="max-w-5xl mx-auto mb-3 flex justify-center">
+      <button id="menuToggleBtn" type="button" class="menu-toggle text-sm px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer" aria-expanded="false" aria-controls="tabMenu">
+        <svg class="inline-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="menu">功能菜单</span>
+      </button>
+    </div>
     <section id="publicGuestbookCard" class="max-w-5xl mx-auto mb-4 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
       <div>
         <h2 data-i18n="publicGuestbookTitle" class="text-sm font-semibold text-[var(--foreground)]">公开留言（GitHub）</h2>
@@ -2827,7 +2871,6 @@ body.xmas .xmas-lights{display:flex}
     <script>
       const shareBtn = document.getElementById("shareSiteBtn");
       const shareStatus = document.getElementById("shareStatus");
-      if (typeof applyLanguage === "function") applyLanguage(currentLanguage);
       shareBtn.addEventListener("click", async () => {
         const shareData = { title: "七音阶音乐盒", text: "在线玩七音阶音乐盒", url: "https://ye-tu-cang-lu.github.io/music-box/" };
         try {
