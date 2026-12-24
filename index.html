@@ -317,10 +317,6 @@ body.xmas .xmas-lights{display:flex}
     .collapse-card.is-collapsed > :not(:first-child) { display: none !important; }
     .menu-toggle { display: inline-flex; align-items: center; gap: .4rem; }
     #tabMenu.menu-closed { display: none; }
-    @media (min-width:640px) {
-      #tabMenu.menu-closed { display: flex; }
-      .menu-toggle { display: none; }
-    }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -343,7 +339,7 @@ body.xmas .xmas-lights{display:flex}
     </header>
 
     <!-- Now Playing & Visualizer Card -->
-    <section id="playerCard" class="collapse-card bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+    <section id="playerCard" class="collapse-card is-collapsed bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
@@ -426,18 +422,6 @@ body.xmas .xmas-lights{display:flex}
           <span>开启轻节拍（木鱼 / 沙锤）</span>
         </label>
         <label class="flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
-          <input id="suonaToggle" type="checkbox" class="accent-[var(--primary)]" />
-          <span data-i18n="suonaLayer">唢呐旋律</span>
-        </label>
-        <label class="flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
-          <input id="guitarToggle" type="checkbox" class="accent-[var(--primary)]" />
-          <span data-i18n="guitarLayer">吉他伴奏</span>
-        </label>
-        <label class="flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
-          <input id="drumToggle" type="checkbox" class="accent-[var(--primary)]" />
-          <span data-i18n="drumLayer">鼓声</span>
-        </label>
-        <label class="flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
           <input id="voiceToggle" type="checkbox" class="accent-[var(--primary)]" />
           <span>叠加人声哼唱（合成「啊」声）</span>
         </label>
@@ -450,10 +434,10 @@ body.xmas .xmas-lights{display:flex}
 
     <!-- Mode Tabs -->
     <div class="flex items-center justify-between gap-2 pb-1">
-      <button id="menuToggleBtn" type="button" class="menu-toggle text-sm px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer" aria-expanded="true" aria-controls="tabMenu">
+      <button id="menuToggleBtn" type="button" class="menu-toggle text-sm px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer" aria-expanded="false" aria-controls="tabMenu">
         <span aria-hidden="true">☰</span><span data-i18n="menu">功能菜单</span>
       </button>
-      <div id="tabMenu" class="flex flex-wrap items-center gap-2">
+      <div id="tabMenu" class="menu-closed flex flex-wrap items-center gap-2">
       <button data-tab="library" type="button"
               class="tab-btn tab-active text-xs sm:text-sm px-4 py-2 rounded-lg border border-[var(--border)] font-medium transition cursor-pointer">
         <span data-i18n="libraryTab">曲库播放（6 首经典）</span>
@@ -583,7 +567,7 @@ body.xmas .xmas-lights{display:flex}
       <textarea id="jianpuInput" rows="4" spellcheck="false"
                 class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 font-mono text-sm text-[var(--foreground)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
                 placeholder="例如：3 3/ 5/ 6/ 1'/ 1'/ 6/ | 5 5/ 6/ 5 -"></textarea>
-      <details open class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-2">
+      <details class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-2">
         <summary class="text-sm font-semibold cursor-pointer">简谱曲库（13 首，点歌名直接播放）</summary>
         <input id="scoreLibrarySearch" type="search" placeholder="搜歌名…" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] p-2 text-sm" />
         <div id="scoreLibrary" class="flex flex-wrap gap-1.5">
@@ -1274,44 +1258,6 @@ body.xmas .xmas-lights{display:flex}
       osc.stop(startTime + 0.09);
     }
 
-    function midiForDegree(deg, oct=0, acc=0) {
-      const scaleSemi=[0,0,2,4,5,7,9,11];
-      return 60+(scaleSemi[deg]??0)+oct*12+acc;
-    }
-    function playSuonaOnCtx(ctx, dest, startTime, durSec, midi, gainVal=0.11) {
-      const freq=440*Math.pow(2,(midi-69)/12), len=Math.max(0.18,durSec*0.92);
-      const osc=ctx.createOscillator(), harm=ctx.createOscillator(), g=ctx.createGain(), filter=ctx.createBiquadFilter();
-      osc.type="sawtooth"; harm.type="square"; osc.frequency.value=freq; harm.frequency.value=freq*2.01;
-      filter.type="lowpass"; filter.frequency.setValueAtTime(Math.min(5200,freq*7),startTime); filter.Q.value=1.4;
-      g.gain.setValueAtTime(0.0001,startTime); g.gain.linearRampToValueAtTime(gainVal,startTime+0.025);
-      g.gain.setValueAtTime(gainVal,startTime+Math.max(0.04,len-0.08)); g.gain.exponentialRampToValueAtTime(0.0001,startTime+len);
-      osc.connect(filter); harm.connect(filter); filter.connect(g); g.connect(dest);
-      if(ctx===audioCtx){ activeAudioSources.add(osc); osc.addEventListener("ended",()=>activeAudioSources.delete(osc),{once:true}); }
-      osc.start(startTime); harm.start(startTime); osc.stop(startTime+len+0.03); harm.stop(startTime+len+0.03);
-    }
-    function playGuitarOnCtx(ctx, dest, startTime, durSec, midi, gainVal=0.16) {
-      const freq=440*Math.pow(2,(midi-69)/12), len=Math.max(0.24,durSec*0.9);
-      const osc=ctx.createOscillator(), g=ctx.createGain(), filter=ctx.createBiquadFilter();
-      osc.type="triangle"; osc.frequency.setValueAtTime(freq,startTime); osc.detune.setValueAtTime(-4,startTime);
-      filter.type="lowpass"; filter.frequency.setValueAtTime(Math.min(3600,freq*5),startTime); filter.frequency.exponentialRampToValueAtTime(Math.max(700,freq*1.5),startTime+len);
-      g.gain.setValueAtTime(0.0001,startTime); g.gain.exponentialRampToValueAtTime(gainVal,startTime+0.008); g.gain.exponentialRampToValueAtTime(0.0001,startTime+len);
-      osc.connect(filter); filter.connect(g); g.connect(dest);
-      if(ctx===audioCtx){ activeAudioSources.add(osc); osc.addEventListener("ended",()=>activeAudioSources.delete(osc),{once:true}); }
-      osc.start(startTime); osc.stop(startTime+len+0.03);
-    }
-    function playDrumKitOnCtx(ctx, dest, isDownbeat, startTime) {
-      const kick=ctx.createOscillator(), kg=ctx.createGain();
-      kick.type="sine"; kick.frequency.setValueAtTime(isDownbeat?150:105,startTime); kick.frequency.exponentialRampToValueAtTime(48,startTime+0.16);
-      kg.gain.setValueAtTime(0.0001,startTime); kg.gain.exponentialRampToValueAtTime(isDownbeat?0.34:0.22,startTime+0.006); kg.gain.exponentialRampToValueAtTime(0.0001,startTime+0.18);
-      kick.connect(kg); kg.connect(dest); kick.start(startTime); kick.stop(startTime+0.2);
-      const noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*0.12),ctx.sampleRate), data=noise.getChannelData(0);
-      for(let i=0;i<data.length;i++) data[i]=Math.random()*2-1;
-      const snare=ctx.createBufferSource(), sg=ctx.createGain(), hp=ctx.createBiquadFilter();
-      snare.buffer=noise; hp.type="highpass"; hp.frequency.value=1100; sg.gain.setValueAtTime(isDownbeat?0.12:0.07,startTime); sg.gain.exponentialRampToValueAtTime(0.0001,startTime+0.1);
-      snare.connect(hp); hp.connect(sg); sg.connect(dest); snare.start(startTime); snare.stop(startTime+0.12);
-      if(ctx===audioCtx){ activeAudioSources.add(kick); activeAudioSources.add(snare); kick.addEventListener("ended",()=>activeAudioSources.delete(kick),{once:true}); snare.addEventListener("ended",()=>activeAudioSources.delete(snare),{once:true}); }
-    }
-
     function inferHarmonyRoot(deg) {
       // Simple pleasing diatonic root mapping when a song has no explicit chord chart
       if (deg === 1 || deg === 3) return 1;
@@ -1360,9 +1306,6 @@ body.xmas .xmas-lights{display:flex}
     const reverbVal = document.getElementById("reverbVal");
     const harmonyToggle = document.getElementById("harmonyToggle");
     const beatToggle = document.getElementById("beatToggle");
-    const suonaToggle = document.getElementById("suonaToggle");
-    const guitarToggle = document.getElementById("guitarToggle");
-    const drumToggle = document.getElementById("drumToggle");
     const loopToggle = document.getElementById("loopToggle");
     const exportWavBtn = document.getElementById("exportWavBtn");
     const songGrid = document.getElementById("songGrid");
@@ -1542,7 +1485,6 @@ body.xmas .xmas-lights{display:flex}
           const t = baseTime + (noteBeat - offsetBeats) * beatSec;
           const dur = ev.beats * beatSec;
           playSampleOnCtx(audioCtx, dryGain, reverbNode, sampleBuffers, ev.deg, ev.oct, ev.acc, t, dur, 0.85);
-          if (suonaToggle.checked && ev.deg > 0) playSuonaOnCtx(audioCtx, dryGain, t, dur, midiForDegree(ev.deg, ev.oct, ev.acc));
 
         // Harmony accompaniment (low root & fifth from user's own samples!)
         if (harmonyToggle.checked && ev.deg > 0) {
@@ -1556,10 +1498,6 @@ body.xmas .xmas-lights{display:flex}
             const cDur = beatsPerBar * beatSec * 0.92;
             playSampleOnCtx(audioCtx, dryGain, reverbNode, sampleBuffers, root, -1, 0, t, cDur, 0.34);
             playSampleOnCtx(audioCtx, dryGain, reverbNode, sampleBuffers, fifth, -1, 0, t + 0.02, cDur * 0.85, 0.20);
-            if (guitarToggle.checked) {
-              playGuitarOnCtx(audioCtx, dryGain, t, cDur, midiForDegree(root, -1, 0), 0.18);
-              playGuitarOnCtx(audioCtx, dryGain, t + beatSec * 0.5, cDur * 0.7, midiForDegree(fifth, -1, 0), 0.12);
-            }
             lastChordBeat = noteBeat;
             const chordName = explicitChord ? explicitChord.name : ({1:"C",2:"Dm",3:"Em",4:"F",5:"G",6:"Am",7:"B°"}[root] || "");
             const tidC = setTimeout(() => {
@@ -1587,12 +1525,6 @@ body.xmas .xmas-lights{display:flex}
           for (let b = Math.ceil(offsetBeats); b < totalSongBeats; b++) {
             const bt = baseTime + (b - offsetBeats) * beatSec;
             playPercussionOnCtx(audioCtx, dryGain, (b % beatsPerBar === 0), bt);
-          }
-        }
-        if (drumToggle.checked) {
-          for (let b = Math.ceil(offsetBeats); b < totalSongBeats; b++) {
-            const bt = baseTime + (b - offsetBeats) * beatSec;
-            playDrumKitOnCtx(audioCtx, dryGain, (b % beatsPerBar === 0), bt);
           }
         }
 
@@ -1663,7 +1595,6 @@ body.xmas .xmas-lights{display:flex}
           const t = beatPos * beatSec;
           const dur = ev.beats * beatSec;
           playSampleOnCtx(off, dry, rev, sampleBuffers, ev.deg, ev.oct, ev.acc, t, dur, 0.8);
-          if (suonaToggle.checked && ev.deg > 0) playSuonaOnCtx(off, dry, t, dur, midiForDegree(ev.deg, ev.oct, ev.acc), 0.1);
           if (harmonyToggle.checked && ev.deg > 0) {
             const explicitChord = currentTrack.chords
               ? currentTrack.chords.find(c => Math.abs(c.beat - (beatPos - 0.08 / beatSec)) < 0.05)
@@ -1674,10 +1605,6 @@ body.xmas .xmas-lights{display:flex}
               const fifth = ((root + 4 - 1) % 7) + 1;
               playSampleOnCtx(off, dry, rev, sampleBuffers, root, -1, 0, t, beatsPerBar * beatSec * 0.9, 0.30);
               playSampleOnCtx(off, dry, rev, sampleBuffers, fifth, -1, 0, t + 0.02, beatsPerBar * beatSec * 0.8, 0.18);
-              if (guitarToggle.checked) {
-                playGuitarOnCtx(off, dry, t, beatsPerBar * beatSec * 0.9, midiForDegree(root, -1, 0), 0.16);
-                playGuitarOnCtx(off, dry, t + beatSec * 0.5, beatsPerBar * beatSec * 0.65, midiForDegree(fifth, -1, 0), 0.11);
-              }
               lastChordBeat = beatPos;
             }
           }
@@ -1686,11 +1613,6 @@ body.xmas .xmas-lights{display:flex}
         if (beatToggle.checked) {
           for (let b = 0; b < Math.ceil(totalSongBeats); b++) {
             playPercussionOnCtx(off, dry, (b % beatsPerBar === 0), 0.08 + b * beatSec);
-          }
-        }
-        if (drumToggle.checked) {
-          for (let b = 0; b < Math.ceil(totalSongBeats); b++) {
-            playDrumKitOnCtx(off, dry, (b % beatsPerBar === 0), 0.08 + b * beatSec);
           }
         }
 
@@ -2605,8 +2527,8 @@ body.xmas .xmas-lights{display:flex}
 
     // ===== Interface language =====
     const translations={
-      zh:{title:"七音阶音乐盒",tagline:"基于你云盘的 7 个原声采样（1do～7si）· 多曲目播放 · 无限自动作曲 · 简谱直弹",samplesWaiting:"音频采样待加载",collapsePlayer:"收起播放器",expandPlayer:"展开播放器",exportWav:"导出 WAV",menu:"功能菜单",libraryTab:"曲库播放（6 首经典）",libraryPicker:"选择曲目",endlessTab:"无限作曲（自动生成）",customTab:"简谱输入（自定义演奏）",audioTab:"音频转简谱",endlessTitle:"算法即兴作曲机",endlessDescription:"实时按调式与和弦进行生成永远不重复的新旋律，自动衔接续播",newMelody:"换一首新旋律",audioTitle:"音频转简谱",scoreTitle:"图片 / PDF 五线谱（实验性）",scoreDescription:"先上传清晰的单旋律五线谱进行预览。图片和 PDF 只在本地浏览器中处理，不会上传；复杂多声部、手写谱和低清扫描仍建议先从制谱软件导出 MusicXML。",scoreFormats:"支持 PNG / JPG / SVG / PDF，单文件不超过 15 MB",scoreWaiting:"等待选择图片或 PDF…",convertUrl:"从链接转换",outputPlaceholder:"转换结果简谱会出现在这里",sendToEditor:"发送到简谱输入演奏",copyJianpu:"复制简谱",suonaLayer:"唢呐旋律",guitarLayer:"吉他伴奏",drumLayer:"鼓声",switchLangAria:"切换语言"},
-      en:{title:"Seven-Note Music Box",tagline:"Seven original samples (1do–7si) · song library · endless composition · play numbered notation",samplesWaiting:"Audio samples loading",collapsePlayer:"Collapse player",expandPlayer:"Expand player",exportWav:"Export WAV",menu:"Menu",libraryTab:"Song library (6 classics)",libraryPicker:"Choose a song",endlessTab:"Endless composition",customTab:"Numbered notation",audioTab:"Audio to notation",endlessTitle:"Algorithmic improviser",endlessDescription:"Generate endlessly varied melodies from scales and chords, with seamless continuation",newMelody:"New melody",audioTitle:"Audio to numbered notation",scoreTitle:"Staff image / PDF (experimental)",scoreDescription:"Upload a clear single-melody staff for local preview. Images and PDFs stay in your browser; for complex, handwritten or low-resolution scores, export MusicXML when possible.",scoreFormats:"PNG / JPG / SVG / PDF, up to 15 MB per file",scoreWaiting:"Waiting for an image or PDF…",convertUrl:"Convert from URL",outputPlaceholder:"Converted notation will appear here",sendToEditor:"Send to notation editor",copyJianpu:"Copy notation",suonaLayer:"Suona melody",guitarLayer:"Guitar accompaniment",drumLayer:"Drums",switchLangAria:"Switch language"}
+      zh:{title:"七音阶音乐盒",tagline:"基于你云盘的 7 个原声采样（1do～7si）· 多曲目播放 · 无限自动作曲 · 简谱直弹",samplesWaiting:"音频采样待加载",collapsePlayer:"收起播放器",expandPlayer:"展开播放器",exportWav:"导出 WAV",menu:"功能菜单",libraryTab:"曲库播放（6 首经典）",libraryPicker:"选择曲目",endlessTab:"无限作曲（自动生成）",customTab:"简谱输入（自定义演奏）",audioTab:"音频转简谱",endlessTitle:"算法即兴作曲机",endlessDescription:"实时按调式与和弦进行生成永远不重复的新旋律，自动衔接续播",newMelody:"换一首新旋律",audioTitle:"音频转简谱",scoreTitle:"图片 / PDF 五线谱（实验性）",scoreDescription:"先上传清晰的单旋律五线谱进行预览。图片和 PDF 只在本地浏览器中处理，不会上传；复杂多声部、手写谱和低清扫描仍建议先从制谱软件导出 MusicXML。",scoreFormats:"支持 PNG / JPG / SVG / PDF，单文件不超过 15 MB",scoreWaiting:"等待选择图片或 PDF…",convertUrl:"从链接转换",outputPlaceholder:"转换结果简谱会出现在这里",sendToEditor:"发送到简谱输入演奏",copyJianpu:"复制简谱",switchLangAria:"切换语言"},
+      en:{title:"Seven-Note Music Box",tagline:"Seven original samples (1do–7si) · song library · endless composition · play numbered notation",samplesWaiting:"Audio samples loading",collapsePlayer:"Collapse player",expandPlayer:"Expand player",exportWav:"Export WAV",menu:"Menu",libraryTab:"Song library (6 classics)",libraryPicker:"Choose a song",endlessTab:"Endless composition",customTab:"Numbered notation",audioTab:"Audio to notation",endlessTitle:"Algorithmic improviser",endlessDescription:"Generate endlessly varied melodies from scales and chords, with seamless continuation",newMelody:"New melody",audioTitle:"Audio to numbered notation",scoreTitle:"Staff image / PDF (experimental)",scoreDescription:"Upload a clear single-melody staff for local preview. Images and PDFs stay in your browser; for complex, handwritten or low-resolution scores, export MusicXML when possible.",scoreFormats:"PNG / JPG / SVG / PDF, up to 15 MB per file",scoreWaiting:"Waiting for an image or PDF…",convertUrl:"Convert from URL",outputPlaceholder:"Converted notation will appear here",sendToEditor:"Send to notation editor",copyJianpu:"Copy notation",switchLangAria:"Switch language"}
     };
     let currentLanguage="zh";
     try{ currentLanguage=localStorage.getItem("music-box-language")==="en"?"en":"zh"; }catch(e){}
