@@ -317,6 +317,31 @@ body.xmas .xmas-lights{display:flex}
     .collapse-card.is-collapsed > :not(:first-child) { display: none !important; }
     .menu-toggle { display: inline-flex; align-items: center; gap: .4rem; }
     #tabMenu.menu-closed { display: none; }
+    /* Minimal Apple-inspired interface */
+    :root {
+      --background: #f5f5f7;
+      --foreground: #1d1d1f;
+      --card: #ffffff;
+      --muted-foreground: #6e6e73;
+      --border: #d2d2d7;
+      --primary: #007aff;
+      --primary-foreground: #ffffff;
+    }
+    @media (prefers-color-scheme:dark) {
+      :root { --background:#1c1c1e; --foreground:#f5f5f7; --card:#2c2c2e; --muted-foreground:#98989d; --border:#48484a; --primary:#0a84ff; --primary-foreground:#ffffff; }
+    }
+    body { letter-spacing: .005em; }
+    body:not(.xmas) { background: var(--background); }
+    body:not(.xmas) > .max-w-5xl > section,
+    body:not(.xmas) #playerCard,
+    body:not(.xmas) .tab-panel { box-shadow: 0 8px 28px rgba(0,0,0,.045); }
+    body:not(.xmas) button { border-radius: 10px; }
+    body:not(.xmas) input,
+    body:not(.xmas) textarea,
+    body:not(.xmas) details { border-radius: 12px; }
+    body:not(.xmas) #keyboardRow button { background: var(--card); box-shadow: 0 2px 8px rgba(0,0,0,.06); border-color: transparent; }
+    body:not(.xmas) #keyboardRow button:hover { box-shadow: 0 4px 14px rgba(0,0,0,.10); opacity: 1; }
+    body:not(.xmas) .tab-active { box-shadow: 0 2px 8px rgba(0,122,255,.22); }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
