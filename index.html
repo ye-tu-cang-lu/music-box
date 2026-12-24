@@ -2664,8 +2664,8 @@ body.xmas .xmas-lights{display:flex}
 
     // ===== Interface language =====
     const translations={
-      zh:{title:"七音阶音乐盒",tagline:"基于你云盘的 7 个原声采样（1do～7si）· 多曲目播放 · 无限自动作曲 · 简谱直弹",samplesWaiting:"音频采样待加载",collapsePlayer:"收起播放器",expandPlayer:"展开播放器",exportWav:"导出 WAV",menu:"功能菜单",libraryTab:"曲库播放（6 首经典）",libraryPicker:"选择曲目",endlessTab:"无限作曲（自动生成）",customTab:"简谱输入（自定义演奏）",audioTab:"音频转简谱",endlessTitle:"算法即兴作曲机",endlessDescription:"实时按调式与和弦进行生成永远不重复的新旋律，自动衔接续播",newMelody:"换一首新旋律",audioTitle:"音频转简谱",scoreTitle:"图片 / PDF 五线谱（实验性）",scoreDescription:"上传清晰的单旋律高音谱号五线谱后，可在本地尝试识别为简谱。图片和 PDF 只在浏览器中处理，不会上传；复杂多声部、手写谱和低清扫描仍建议先从制谱软件导出 MusicXML。",scoreFormats:"支持 PNG / JPG / SVG / PDF，单文件不超过 15 MB",scoreWaiting:"等待选择图片或 PDF…",scoreOcr:"识别五线谱",jianpuOcr:"识别简谱图片",convertUrl:"从链接转换",outputPlaceholder:"转换结果简谱会出现在这里",sendToEditor:"发送到简谱输入演奏",copyJianpu:"复制简谱",followOnX:"关注作者：",switchLangAria:"切换语言"},
-      en:{title:"Seven-Note Music Box",tagline:"Seven original samples (1do–7si) · song library · endless composition · play numbered notation",samplesWaiting:"Audio samples loading",collapsePlayer:"Collapse player",expandPlayer:"Expand player",exportWav:"Export WAV",menu:"Menu",libraryTab:"Song library (6 classics)",libraryPicker:"Choose a song",endlessTab:"Endless composition",customTab:"Numbered notation",audioTab:"Audio to notation",endlessTitle:"Algorithmic improviser",endlessDescription:"Generate endlessly varied melodies from scales and chords, with seamless continuation",newMelody:"New melody",audioTitle:"Audio to numbered notation",scoreTitle:"Staff image / PDF (experimental)",scoreDescription:"Upload a clear single-melody treble-clef staff to try local notation recognition. Images and PDFs stay in your browser; for complex, handwritten or low-resolution scores, export MusicXML when possible.",scoreFormats:"PNG / JPG / SVG / PDF, up to 15 MB per file",scoreWaiting:"Waiting for an image or PDF…",scoreOcr:"Recognize staff",jianpuOcr:"Recognize notation image",convertUrl:"Convert from URL",outputPlaceholder:"Converted notation will appear here",sendToEditor:"Send to notation editor",copyJianpu:"Copy notation",followOnX:"Follow the author on ",switchLangAria:"Switch language"}
+      zh:{title:"七音阶音乐盒",tagline:"基于你云盘的 7 个原声采样（1do～7si）· 多曲目播放 · 无限自动作曲 · 简谱直弹",samplesWaiting:"音频采样待加载",collapsePlayer:"收起播放器",expandPlayer:"展开播放器",exportWav:"导出 WAV",menu:"功能菜单",libraryTab:"曲库播放（6 首经典）",libraryPicker:"选择曲目",endlessTab:"无限作曲（自动生成）",customTab:"简谱输入（自定义演奏）",audioTab:"音频转简谱",endlessTitle:"算法即兴作曲机",endlessDescription:"实时按调式与和弦进行生成永远不重复的新旋律，自动衔接续播",newMelody:"换一首新旋律",audioTitle:"音频转简谱",scoreTitle:"图片 / PDF 五线谱（实验性）",scoreDescription:"上传清晰的单旋律高音谱号五线谱后，可在本地尝试识别为简谱。图片和 PDF 只在浏览器中处理，不会上传；复杂多声部、手写谱和低清扫描仍建议先从制谱软件导出 MusicXML。",scoreFormats:"支持 PNG / JPG / SVG / PDF，单文件不超过 15 MB",scoreWaiting:"等待选择图片或 PDF…",scoreOcr:"识别五线谱",jianpuOcr:"识别简谱图片",convertUrl:"从链接转换",outputPlaceholder:"转换结果简谱会出现在这里",sendToEditor:"发送到简谱输入演奏",copyJianpu:"复制简谱",shareSite:"分享网站",shareCopied:"链接已复制",shareFailed:"分享失败，请手动复制网址",followOnX:"关注作者：",switchLangAria:"切换语言"},
+      en:{title:"Seven-Note Music Box",tagline:"Seven original samples (1do–7si) · song library · endless composition · play numbered notation",samplesWaiting:"Audio samples loading",collapsePlayer:"Collapse player",expandPlayer:"Expand player",exportWav:"Export WAV",menu:"Menu",libraryTab:"Song library (6 classics)",libraryPicker:"Choose a song",endlessTab:"Endless composition",customTab:"Numbered notation",audioTab:"Audio to notation",endlessTitle:"Algorithmic improviser",endlessDescription:"Generate endlessly varied melodies from scales and chords, with seamless continuation",newMelody:"New melody",audioTitle:"Audio to numbered notation",scoreTitle:"Staff image / PDF (experimental)",scoreDescription:"Upload a clear single-melody treble-clef staff to try local notation recognition. Images and PDFs stay in your browser; for complex, handwritten or low-resolution scores, export MusicXML when possible.",scoreFormats:"PNG / JPG / SVG / PDF, up to 15 MB per file",scoreWaiting:"Waiting for an image or PDF…",scoreOcr:"Recognize staff",jianpuOcr:"Recognize notation image",convertUrl:"Convert from URL",outputPlaceholder:"Converted notation will appear here",sendToEditor:"Send to notation editor",copyJianpu:"Copy notation",shareSite:"Share website",shareCopied:"Link copied",shareFailed:"Sharing failed; copy the URL manually",followOnX:"Follow the author on ",switchLangAria:"Switch language"}
     };
     let currentLanguage="zh";
     try{ currentLanguage=localStorage.getItem("music-box-language")==="en"?"en":"zh"; }catch(e){}
@@ -2801,9 +2801,31 @@ body.xmas .xmas-lights{display:flex}
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       }
     </script>
-    <footer class="text-center text-xs text-[var(--muted-foreground)] pb-4">
+    <footer class="text-center text-xs text-[var(--muted-foreground)] pb-4 space-y-2">
+      <div>
+        <button id="shareSiteBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 cursor-pointer" data-i18n="shareSite">分享网站</button>
+        <span id="shareStatus" class="ml-2" aria-live="polite"></span>
+      </div>
       <span data-i18n="followOnX">关注作者：</span>
       <a href="https://x.com/Nokia_users" target="_blank" rel="noopener noreferrer" class="text-[var(--primary)] hover:opacity-80">𝕏 @Nokia_users</a>
     </footer>
+    <script>
+      const shareBtn = document.getElementById("shareSiteBtn");
+      const shareStatus = document.getElementById("shareStatus");
+      if (typeof applyLanguage === "function") applyLanguage(currentLanguage);
+      shareBtn.addEventListener("click", async () => {
+        const shareData = { title: "七音阶音乐盒", text: "在线玩七音阶音乐盒", url: "https://ye-tu-cang-lu.github.io/music-box/" };
+        try {
+          if (navigator.share) await navigator.share(shareData);
+          else {
+            await navigator.clipboard.writeText(shareData.url);
+            shareStatus.textContent = translations[currentLanguage].shareCopied;
+            setTimeout(() => { shareStatus.textContent = ""; }, 2400);
+          }
+        } catch (e) {
+          if (e.name !== "AbortError") shareStatus.textContent = translations[currentLanguage].shareFailed;
+        }
+      });
+    </script>
 </body>
 </html>
