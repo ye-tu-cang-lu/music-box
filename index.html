@@ -494,7 +494,7 @@ body.xmas .xmas-lights{display:flex}
       </div>
       <div class="flex flex-wrap gap-2 items-center">
         <input id="a2jFile" type="file" accept="audio/*,.mid,.midi,.xml,.musicxml" class="text-xs" />
-        <span class="text-xs text-[var(--muted-foreground)]">也支持 MIDI / MusicXML（五线谱软件导出）文件</span>
+        <span class="text-xs text-[var(--muted-foreground)]">支持 MIDI / MusicXML（五线谱软件导出）；MusicXML 会读取调号、拍号、速度、休止符和连音，复杂多声部会选最高音</span>
       </div>
       <div class="flex flex-wrap gap-2">
         <input id="a2jUrl" type="url" placeholder="粘贴音频直链（mp3/wav/m4a…）" class="flex-1 min-w-52 text-sm px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]" />
@@ -1888,8 +1888,11 @@ body.xmas .xmas-lights{display:flex}
     function notesToJianpu(notes){ // notes: [{midi,beats}] midi<0 = rest
       const scale=[0,2,4,5,7,9,11], pcCount={};
       notes.forEach(n=>{ if(n.midi>0){ const pc=((n.midi%12)+12)%12; pcCount[pc]=(pcCount[pc]||0)+n.beats; }});
-      let tonic=0,best=-1;
-      for(let t=0;t<12;t++){ let sc=0; for(const pc in pcCount){ const rel=((+pc-t)%12+12)%12; if(scale.includes(rel)) sc+=pcCount[pc]; } if(sc>best){best=sc;tonic=t;} }
+      let tonic=Number.isInteger(notes.tonicPc)?((notes.tonicPc%12)+12)%12:0;
+      if(!Number.isInteger(notes.tonicPc)){
+        let best=-1;
+        for(let t=0;t<12;t++){ let sc=0; for(const pc in pcCount){ const rel=((+pc-t)%12+12)%12; if(scale.includes(rel)) sc+=pcCount[pc]; } if(sc>best){best=sc;tonic=t;} }
+      }
       const ms=notes.filter(n=>n.midi>0).map(n=>n.midi).sort((a,b)=>a-b);
       const median=ms.length?ms[Math.floor(ms.length/2)]:60;
       const tonicMidi=tonic+12*Math.floor((median-tonic)/12);
@@ -1951,24 +1954,83 @@ body.xmas .xmas-lights{display:flex}
     }
     function parseMusicXml(text){
       const doc=new DOMParser().parseFromString(text,"text/xml");
-      const part=doc.querySelector("part"); if(!part) throw new Error("no part");
-      let divisions=1; const notes=[]; const stepMap={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
-      part.querySelectorAll("measure").forEach(meas=>{
-        meas.childNodes.forEach(el=>{
-          if(el.nodeName==="attributes"){ const d=el.querySelector("divisions"); if(d) divisions=parseInt(d.textContent)||1; }
-          if(el.nodeName!=="note") return;
-          if(el.querySelector("chord")) return;
-          const dur=parseInt((el.querySelector("duration")||{}).textContent)||divisions;
-          const beats=dur/divisions;
-          if(el.querySelector("rest")){ notes.push({midi:-1,beats}); return; }
-          const pitch=el.querySelector("pitch"); if(!pitch) return;
-          const step=pitch.querySelector("step").textContent;
-          const oct=parseInt(pitch.querySelector("octave").textContent);
-          const alter=parseFloat((pitch.querySelector("alter")||{}).textContent)||0;
-          notes.push({midi:(oct+1)*12+stepMap[step]+alter,beats});
-        });
-      });
-      return notes;
+      if(doc.querySelector("parsererror")) throw new Error("MusicXML XML 格式无效");
+      const part=doc.querySelector("part"); if(!part) throw new Error("MusicXML 中没有可读取的声部");
+      let divisions=1, cursor=0, fifths=null, mode="major", beatsPerBar=4, beatType=4, tempo=null;
+      const raw=[], stepMap={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+      let lastNoteStart=null;
+      const textOf=el=>el?el.textContent.trim():"";
+      for(const meas of part.querySelectorAll(":scope > measure")){
+        lastNoteStart=null;
+        for(const el of meas.children){
+          if(el.nodeName==="attributes"){
+            const d=el.querySelector("divisions"); if(d) divisions=Math.max(1,parseInt(textOf(d),10)||1);
+            const key=el.querySelector("key");
+            if(key){ fifths=parseInt(textOf(key.querySelector("fifths")),10); mode=textOf(key.querySelector("mode"))||"major"; }
+            const time=el.querySelector("time");
+            if(time){ beatsPerBar=parseInt(textOf(time.querySelector("beats")),10)||beatsPerBar; beatType=parseInt(textOf(time.querySelector("beat-type")),10)||beatType; }
+          }
+          if(el.nodeName==="direction"){
+            const sound=el.querySelector("sound[tempo]");
+            if(sound) tempo=Number(sound.getAttribute("tempo"))||tempo;
+          }
+          if(el.nodeName==="backup"||el.nodeName==="forward"){
+            const dur=Math.max(0,parseInt(textOf(el.querySelector("duration")),10)||0)/divisions;
+            cursor += el.nodeName==="backup" ? -dur : dur;
+            lastNoteStart=null;
+            continue;
+          }
+          if(el.nodeName!=="note") continue;
+          if(el.querySelector("grace")) continue;
+          const durTicks=parseInt(textOf(el.querySelector("duration")),10)||0;
+          const beats=Math.max(0.25,durTicks/divisions||1);
+          const isChord=!!el.querySelector("chord");
+          const start=isChord&&lastNoteStart!==null?lastNoteStart:cursor;
+          if(el.querySelector("rest")) raw.push({midi:-1,start,beats});
+          else{
+            const pitch=el.querySelector("pitch");
+            if(!pitch) continue;
+            const step=textOf(pitch.querySelector("step"));
+            const oct=parseInt(textOf(pitch.querySelector("octave")),10);
+            const alter=parseFloat(textOf(pitch.querySelector("alter")))||0;
+            if(stepMap[step]===undefined||!Number.isFinite(oct)) continue;
+            const ties=[...el.querySelectorAll("tie, notations > tied")].map(t=>t.getAttribute("type"));
+            raw.push({midi:Math.round((oct+1)*12+stepMap[step]+alter),start,beats,
+              tieStart:ties.includes("start"),tieStop:ties.includes("stop")});
+          }
+          lastNoteStart=start;
+          if(!isChord) cursor+=beats;
+        }
+      }
+      if(!raw.length) throw new Error("MusicXML 中没有可识别的音符");
+      const grouped=new Map();
+      for(const n of raw){ if(!grouped.has(n.start)) grouped.set(n.start,[]); grouped.get(n.start).push(n); }
+      const starts=[...grouped.keys()].sort((a,b)=>a-b), mono=[]; let lastEnd=0;
+      for(const start of starts){
+        const candidates=grouped.get(start), pitched=candidates.filter(n=>n.midi>0);
+        const chosen=pitched.length?pitched.reduce((a,b)=>b.midi>a.midi?b:a):candidates[0];
+        if(start>lastEnd+0.001) mono.push({midi:-1,beats:start-lastEnd});
+        if(start<lastEnd-0.001) continue;
+        mono.push({midi:chosen.midi,beats:chosen.beats,tieStart:chosen.tieStart,tieStop:chosen.tieStop});
+        lastEnd=start+chosen.beats;
+      }
+      const merged=[];
+      for(const n of mono){
+        const prev=merged[merged.length-1];
+        if(prev&&n.midi>0&&prev.midi===n.midi&&prev.tieStop&&n.tieStart){ prev.beats+=n.beats; prev.tieStop=n.tieStop; }
+        else merged.push({...n});
+      }
+      if(fifths!==null&&Number.isFinite(fifths)){
+        let tonic=((fifths*7)%12+12)%12;
+        if(mode.toLowerCase()==="minor") tonic=(tonic+3)%12;
+        merged.tonicPc=tonic;
+        const keyNames=["Fb","Cb","Gb","Db","Ab","Eb","Bb","F","C","G","D","A","E","B","F#","C#"];
+        const keyLabel=keyNames[Math.max(0,Math.min(keyNames.length-1,fifths+7))]||"未知调";
+        merged.keyName=mode.toLowerCase()==="minor"?keyLabel+" 小调":keyLabel+" 大调";
+      }
+      merged.meter=`${beatsPerBar}/${beatType}`;
+      if(Number.isFinite(tempo)&&tempo>=30&&tempo<=300) merged.bpm=Math.round(tempo);
+      return merged;
     }
 
     const a2jFile=document.getElementById("a2jFile"),a2jUrl=document.getElementById("a2jUrl"),
@@ -2137,7 +2199,15 @@ body.xmas .xmas-lights{display:flex}
           const notes=parseMusicXml(await f.text());
           if(!notes.length) throw new Error("empty");
           a2jOutput.value=notesToJianpu(notes);
-          a2jStatus.textContent="MusicXML 转换完成："+notes.filter(n=>n.midi>0).length+" 个音符。点下面按钮发送到简谱输入演奏。";
+          if(Number.isInteger(notes.bpm)){
+            bpmSlider.value=String(Math.max(60,Math.min(160,notes.bpm)));
+            bpmVal.textContent=bpmSlider.value;
+          }
+          a2jStatus.textContent="MusicXML 转换完成："+notes.filter(n=>n.midi>0).length+" 个音符"
+            +(notes.keyName?"，调号 "+notes.keyName:"")
+            +(notes.meter?"，拍号 "+notes.meter:"")
+            +(notes.bpm?"，速度 "+notes.bpm+" BPM":"")
+            +"。复杂多声部已取同一时刻的最高音，可在结果中编辑。";
         }else{
           a2jConvert(await f.arrayBuffer(),f.name);
         }
