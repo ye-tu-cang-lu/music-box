@@ -523,7 +523,7 @@ body.xmas .xmas-lights{display:flex}
           <input id="a2jScoreFile" type="file" accept="image/*,.pdf,application/pdf" class="text-xs" />
           <span data-i18n="scoreFormats" class="text-xs text-[var(--muted-foreground)]">支持 PNG / JPG / SVG / PDF，单文件不超过 15 MB</span>
         </div>
-        <p id="a2jScoreStatus" data-i18n="scoreWaiting" class="text-xs text-[var(--muted-foreground)]" aria-live="polite">等待选择图片或 PDF…</p>
+        <p id="a2jScoreStatus" class="text-xs text-[var(--muted-foreground)]" aria-live="polite"><span data-i18n="scoreWaiting">等待选择图片或 PDF…</span></p>
         <div id="a2jScorePreview" class="hidden rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 overflow-auto max-h-96"></div>
       </div>
       <div class="flex flex-wrap gap-2">
@@ -2515,26 +2515,31 @@ body.xmas .xmas-lights{display:flex}
     const playerCard=document.getElementById("playerCard"), collapsePlayerBtn=document.getElementById("collapsePlayerBtn");
     collapsePlayerBtn.addEventListener("click",()=>{
       const collapsed=playerCard.classList.toggle("is-collapsed");
-      collapsePlayerBtn.querySelector("[data-i18n]").textContent=collapsed?(currentLanguage==="en"?"Expand player":"展开播放器"):(currentLanguage==="en"?"Collapse player":"收起播放器");
+      updateCollapseBtnText();
       collapsePlayerBtn.setAttribute("aria-expanded",String(!collapsed));
     });
 
     // ===== Interface language =====
     const translations={
-      zh:{title:"七音阶音乐盒",tagline:"基于你云盘的 7 个原声采样（1do～7si）· 多曲目播放 · 无限自动作曲 · 简谱直弹",samplesWaiting:"音频采样待加载",collapsePlayer:"收起播放器",exportWav:"导出 WAV",menu:"功能菜单",libraryTab:"曲库播放（6 首经典）",endlessTab:"无限作曲（自动生成）",customTab:"简谱输入（自定义演奏）",audioTab:"音频转简谱",endlessTitle:"算法即兴作曲机",endlessDescription:"实时按调式与和弦进行生成永远不重复的新旋律，自动衔接续播",newMelody:"换一首新旋律",audioTitle:"音频转简谱",scoreTitle:"图片 / PDF 五线谱（实验性）",scoreDescription:"先上传清晰的单旋律五线谱进行预览。图片和 PDF 只在本地浏览器中处理，不会上传；复杂多声部、手写谱和低清扫描仍建议先从制谱软件导出 MusicXML。",scoreFormats:"支持 PNG / JPG / SVG / PDF，单文件不超过 15 MB",scoreWaiting:"等待选择图片或 PDF…",convertUrl:"从链接转换",outputPlaceholder:"转换结果简谱会出现在这里",sendToEditor:"发送到简谱输入演奏",copyJianpu:"复制简谱"},
-      en:{title:"Seven-Note Music Box",tagline:"Seven original samples (1do–7si) · song library · endless composition · play numbered notation",samplesWaiting:"Audio samples loading",collapsePlayer:"Collapse player",exportWav:"Export WAV",menu:"Menu",libraryTab:"Song library (6 classics)",endlessTab:"Endless composition",customTab:"Numbered notation",audioTab:"Audio to notation",endlessTitle:"Algorithmic improviser",endlessDescription:"Generate endlessly varied melodies from scales and chords, with seamless continuation",newMelody:"New melody",audioTitle:"Audio to numbered notation",scoreTitle:"Staff image / PDF (experimental)",scoreDescription:"Upload a clear single-melody staff for local preview. Images and PDFs stay in your browser; for complex, handwritten or low-resolution scores, export MusicXML when possible.",scoreFormats:"PNG / JPG / SVG / PDF, up to 15 MB per file",scoreWaiting:"Waiting for an image or PDF…",convertUrl:"Convert from URL",outputPlaceholder:"Converted notation will appear here",sendToEditor:"Send to notation editor",copyJianpu:"Copy notation"}
+      zh:{title:"七音阶音乐盒",tagline:"基于你云盘的 7 个原声采样（1do～7si）· 多曲目播放 · 无限自动作曲 · 简谱直弹",samplesWaiting:"音频采样待加载",collapsePlayer:"收起播放器",expandPlayer:"展开播放器",exportWav:"导出 WAV",menu:"功能菜单",libraryTab:"曲库播放（6 首经典）",endlessTab:"无限作曲（自动生成）",customTab:"简谱输入（自定义演奏）",audioTab:"音频转简谱",endlessTitle:"算法即兴作曲机",endlessDescription:"实时按调式与和弦进行生成永远不重复的新旋律，自动衔接续播",newMelody:"换一首新旋律",audioTitle:"音频转简谱",scoreTitle:"图片 / PDF 五线谱（实验性）",scoreDescription:"先上传清晰的单旋律五线谱进行预览。图片和 PDF 只在本地浏览器中处理，不会上传；复杂多声部、手写谱和低清扫描仍建议先从制谱软件导出 MusicXML。",scoreFormats:"支持 PNG / JPG / SVG / PDF，单文件不超过 15 MB",scoreWaiting:"等待选择图片或 PDF…",convertUrl:"从链接转换",outputPlaceholder:"转换结果简谱会出现在这里",sendToEditor:"发送到简谱输入演奏",copyJianpu:"复制简谱",switchLangAria:"切换语言"},
+      en:{title:"Seven-Note Music Box",tagline:"Seven original samples (1do–7si) · song library · endless composition · play numbered notation",samplesWaiting:"Audio samples loading",collapsePlayer:"Collapse player",expandPlayer:"Expand player",exportWav:"Export WAV",menu:"Menu",libraryTab:"Song library (6 classics)",endlessTab:"Endless composition",customTab:"Numbered notation",audioTab:"Audio to notation",endlessTitle:"Algorithmic improviser",endlessDescription:"Generate endlessly varied melodies from scales and chords, with seamless continuation",newMelody:"New melody",audioTitle:"Audio to numbered notation",scoreTitle:"Staff image / PDF (experimental)",scoreDescription:"Upload a clear single-melody staff for local preview. Images and PDFs stay in your browser; for complex, handwritten or low-resolution scores, export MusicXML when possible.",scoreFormats:"PNG / JPG / SVG / PDF, up to 15 MB per file",scoreWaiting:"Waiting for an image or PDF…",convertUrl:"Convert from URL",outputPlaceholder:"Converted notation will appear here",sendToEditor:"Send to notation editor",copyJianpu:"Copy notation",switchLangAria:"Switch language"}
     };
     let currentLanguage="zh";
     try{ currentLanguage=localStorage.getItem("music-box-language")==="en"?"en":"zh"; }catch(e){}
+    function updateCollapseBtnText(){
+      const label=collapsePlayerBtn.querySelector("[data-i18n]");
+      if(label){ const dict=translations[currentLanguage]; label.textContent=playerCard.classList.contains("is-collapsed")?dict.expandPlayer:dict.collapsePlayer; }
+    }
     function applyLanguage(lang){
       currentLanguage=lang==="en"?"en":"zh";
       const dict=translations[currentLanguage];
       document.documentElement.lang=currentLanguage==="en"?"en":"zh-CN";
-      document.querySelectorAll("[data-i18n]").forEach(el=>{ if(el.id!=="collapsePlayerBtn") el.textContent=dict[el.dataset.i18n]||el.textContent; });
-      const collapseLabel=collapsePlayerBtn.querySelector("[data-i18n]");
-      if(collapseLabel) collapseLabel.textContent=playerCard.classList.contains("is-collapsed")?(currentLanguage==="en"?"Expand player":"展开播放器"):dict.collapsePlayer;
+      document.querySelectorAll("[data-i18n]").forEach(el=>{ if(el.dataset.i18n!=="collapsePlayer") el.textContent=dict[el.dataset.i18n]||el.textContent; });
+      updateCollapseBtnText();
       document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{ el.placeholder=dict[el.dataset.i18nPlaceholder]||el.placeholder; });
-      document.getElementById("langToggle").textContent=currentLanguage==="en"?"中文":"English";
+      const langToggle=document.getElementById("langToggle");
+      langToggle.textContent=currentLanguage==="en"?"中文":"English";
+      langToggle.setAttribute("aria-label",dict.switchLangAria);
       try{ localStorage.setItem("music-box-language",currentLanguage); }catch(e){}
     }
     document.getElementById("langToggle").addEventListener("click",()=>applyLanguage(currentLanguage==="en"?"zh":"en"));
