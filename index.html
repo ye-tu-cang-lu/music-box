@@ -314,6 +314,13 @@ body.xmas .xmas-lights{display:flex}
       border-color: var(--primary) !important;
       color: var(--primary-foreground) !important;
     }
+    .collapse-card.is-collapsed > :not(:first-child) { display: none !important; }
+    .menu-toggle { display: inline-flex; align-items: center; gap: .4rem; }
+    #tabMenu.menu-closed { display: none; }
+    @media (min-width:640px) {
+      #tabMenu.menu-closed { display: flex; }
+      .menu-toggle { display: none; }
+    }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -335,7 +342,7 @@ body.xmas .xmas-lights{display:flex}
     </header>
 
     <!-- Now Playing & Visualizer Card -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+    <section id="playerCard" class="collapse-card bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
@@ -346,6 +353,11 @@ body.xmas .xmas-lights{display:flex}
           <p id="nowSub" class="text-xs text-[var(--muted-foreground)] truncate mt-0.5">点击下方播放按钮，或切换到「无限作曲」「简谱输入」自由创作</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
+          <button id="collapsePlayerBtn" type="button"
+                  class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer"
+                  aria-expanded="true">
+            收起播放器
+          </button>
           <button id="exportWavBtn" type="button"
                   class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer">
             导出 WAV
@@ -424,7 +436,11 @@ body.xmas .xmas-lights{display:flex}
     </section>
 
     <!-- Mode Tabs -->
-    <div class="flex flex-wrap items-center gap-2 pb-1">
+    <div class="flex items-center justify-between gap-2 pb-1">
+      <button id="menuToggleBtn" type="button" class="menu-toggle text-sm px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer" aria-expanded="true" aria-controls="tabMenu">
+        <span aria-hidden="true">☰</span><span>功能菜单</span>
+      </button>
+      <div id="tabMenu" class="flex flex-wrap items-center gap-2">
       <button data-tab="library" type="button"
               class="tab-btn tab-active text-xs sm:text-sm px-4 py-2 rounded-lg border border-[var(--border)] font-medium transition cursor-pointer">
         曲库播放（6 首经典）
@@ -441,6 +457,7 @@ body.xmas .xmas-lights{display:flex}
               class="tab-btn text-xs sm:text-sm px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium hover:opacity-85 transition cursor-pointer">
         音频转简谱
       </button>
+      </div>
     </div>
 
     <!-- Tab 1: Song Library -->
@@ -2480,7 +2497,25 @@ body.xmas .xmas-lights{display:flex}
       });
     }
     document.querySelectorAll(".tab-btn").forEach(b => {
-      b.addEventListener("click", () => switchTab(b.dataset.tab));
+      b.addEventListener("click", () => {
+        switchTab(b.dataset.tab);
+        const tabMenu=document.getElementById("tabMenu"), menuToggleBtn=document.getElementById("menuToggleBtn");
+        if(window.matchMedia("(max-width:639px)").matches){
+          tabMenu.classList.add("menu-closed");
+          menuToggleBtn.setAttribute("aria-expanded","false");
+        }
+      });
+    });
+    const menuToggleBtn=document.getElementById("menuToggleBtn"), tabMenu=document.getElementById("tabMenu");
+    menuToggleBtn.addEventListener("click",()=>{
+      const closed=tabMenu.classList.toggle("menu-closed");
+      menuToggleBtn.setAttribute("aria-expanded",String(!closed));
+    });
+    const playerCard=document.getElementById("playerCard"), collapsePlayerBtn=document.getElementById("collapsePlayerBtn");
+    collapsePlayerBtn.addEventListener("click",()=>{
+      const collapsed=playerCard.classList.toggle("is-collapsed");
+      collapsePlayerBtn.textContent=collapsed?"展开播放器":"收起播放器";
+      collapsePlayerBtn.setAttribute("aria-expanded",String(!collapsed));
     });
 
     // Controls events
