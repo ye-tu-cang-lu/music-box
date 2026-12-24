@@ -2,6 +2,8 @@
 
 **在线玩：https://ye-tu-cang-lu.github.io/music-box/**
 
+作者 X：<https://x.com/Nokia_users>
+
 基于 7 个原声采样（1do～7si）的音乐盒网页，打开就能玩，不用安装、不用注册。
 
 ## 功能
