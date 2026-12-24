@@ -1071,6 +1071,7 @@ body.xmas .xmas-lights{display:flex}
     let freqData = null;
     const sampleBuffers = {};
     let samplesReady = false;
+    let samplesLoadingPromise = null;
 
     function createImpulseResponse(ctx, seconds = 1.6, decay = 2.4) {
       const rate = ctx.sampleRate;
@@ -1118,18 +1119,23 @@ body.xmas .xmas-lights{display:flex}
       if (audioCtx.state === "suspended") await audioCtx.resume();
       if (audioCtx.state !== "running") throw new Error("音频上下文未能启动，请检查浏览器声音权限");
       if (!samplesReady) {
-        const tasks = [];
-        for (let deg = 1; deg <= 7; deg++) {
-          const buf = b64ToArrayBuffer(NOTE_MP3_B64[String(deg)]);
-          tasks.push(
-            audioCtx.decodeAudioData(buf.slice(0)).then(decoded => {
-              sampleBuffers[deg] = decoded;
-            })
-          );
+        if (!samplesLoadingPromise) {
+          samplesLoadingPromise = (async () => {
+            const tasks = [];
+            for (let deg = 1; deg <= 7; deg++) {
+              const buf = b64ToArrayBuffer(NOTE_MP3_B64[String(deg)]);
+              tasks.push(
+                audioCtx.decodeAudioData(buf.slice(0)).then(decoded => {
+                  sampleBuffers[deg] = decoded;
+                })
+              );
+            }
+            await Promise.all(tasks);
+            samplesReady = true;
+            statusBadge.textContent = "音频采样已加载（7/7）";
+          })().finally(() => { samplesLoadingPromise = null; });
         }
-        await Promise.all(tasks);
-        samplesReady = true;
-        statusBadge.textContent = "音频采样已加载（7/7）";
+        await samplesLoadingPromise;
       }
     }
 
@@ -1989,6 +1995,28 @@ body.xmas .xmas-lights{display:flex}
       }
       return sr/(minP+corrs.indexOf(maxCorr));
     }
+    function detectA2JMidisInWorker(samples,sr,frame,hop){
+      return new Promise((resolve,reject)=>{
+        const workerSource = `
+          const a2jPitch = ${a2jPitch.toString()};
+          self.onmessage = ({data}) => {
+            const {samples, sr, frame, hop} = data;
+            const midis = [];
+            for(let start=0; start+frame<samples.length; start+=hop){
+              const f=a2jPitch(samples.subarray(start,start+frame),sr);
+              midis.push(f>0 ? Math.round(69+12*Math.log2(f/440)) : -1);
+            }
+            self.postMessage(midis);
+          };
+        `;
+        const workerUrl=URL.createObjectURL(new Blob([workerSource],{type:"application/javascript"}));
+        const worker=new Worker(workerUrl);
+        const cleanup=()=>{ worker.terminate(); URL.revokeObjectURL(workerUrl); };
+        worker.onmessage=e=>{ cleanup(); resolve(e.data); };
+        worker.onerror=e=>{ cleanup(); reject(e.error||new Error("音高分析线程失败")); };
+        worker.postMessage({samples,sr,frame,hop},[samples.buffer]);
+      });
+    }
     const A2J_MAX_BYTES = 20 * 1024 * 1024;
     const A2J_MAX_SECONDS = 60;
     async function a2jConvert(arrayBuffer,label){
@@ -1998,6 +2026,7 @@ body.xmas .xmas-lights{display:flex}
       }
       a2jStatus.textContent="正在分析："+label+" …";
       const ctx=new (window.AudioContext||window.webkitAudioContext)();
+      try {
       let audio;
       try{ audio=await ctx.decodeAudioData(arrayBuffer); }
       catch(e){
@@ -2012,10 +2041,14 @@ body.xmas .xmas-lights{display:flex}
       }
       const sr=audio.sampleRate, ch=audio.getChannelData(0);
       const frame=Math.floor(sr*0.046), hop=Math.floor(sr*0.023);
-      const midis=[];
-      for(let start=0;start+frame<ch.length;start+=hop){
-        const f=a2jPitch(ch.subarray(start,start+frame),sr);
-        midis.push(f>0?Math.round(69+12*Math.log2(f/440)):-1);
+      let midis;
+      try {
+        // Clone before transferring so the decoded AudioBuffer remains intact.
+        midis=await detectA2JMidisInWorker(ch.slice(),sr,frame,hop);
+      } catch (err) {
+        a2jStatus.textContent="音高分析线程启动失败，请重试或换用较短音频。";
+        try{ await ctx.close(); }catch(_){ }
+        return;
       }
       if (!midis.length) {
         a2jStatus.textContent="音频太短，无法分析。";
@@ -2082,7 +2115,9 @@ body.xmas .xmas-lights{display:flex}
       // group 8 tokens per line with bar lines every 4 beats approx
       a2jOutput.value=tokens.join(" ");
       a2jStatus.textContent="转换完成："+merged.filter(s=>s.midi>0).length+" 个音符。结果可编辑，点下面按钮发送到简谱输入演奏。";
-      try{ await ctx.close(); }catch(_){ }
+      } finally {
+        try{ await ctx.close(); }catch(_){ }
+      }
     }
     a2jFile.addEventListener("change",async()=>{
       const f=a2jFile.files[0]; if(!f) return;
@@ -2160,8 +2195,8 @@ body.xmas .xmas-lights{display:flex}
           return await new Promise((resolve,reject)=>{
             const tx=db.transaction("voices",mode);
             const req=fn(tx.objectStore("voices"));
-            req.onsuccess=()=>resolve(req.result);
-            req.onerror=()=>reject(req.error);
+            req.onsuccess=()=>{ const result=req.result; db.close(); resolve(result); };
+            req.onerror=()=>{ db.close(); reject(req.error); };
           });
         }catch(e){ return undefined; }
       }
@@ -2211,8 +2246,9 @@ body.xmas .xmas-lights{display:flex}
         if(recorder && recorder.state==="recording"){
           recorder.stop(); return;
         }
+        let stream=null;
         try{
-          const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+          stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
           chunks=[]; recDeg=deg;
           recorder=new MediaRecorder(stream);
           recorder.ondataavailable=ev=>chunks.push(ev.data);
@@ -2226,7 +2262,10 @@ body.xmas .xmas-lights{display:flex}
           recorder.start();
           recBtn.textContent="停止录音";
           status.textContent="正在录 "+deg+" "+SOLFEGE[deg]+"，唱长一点，唱完点停止…";
-        }catch(err){ status.textContent="无法使用麦克风（需允许权限），可以改用上传音频文件。"; }
+        }catch(err){
+          if(stream) stream.getTracks().forEach(tr=>tr.stop());
+          status.textContent="无法使用麦克风（需允许权限），可以改用上传音频文件。";
+        }
       });
       wrap.addEventListener("change",async(e)=>{
         const up=e.target.closest("[data-up]"); if(!up||!up.files[0]) return;
@@ -2277,11 +2316,11 @@ body.xmas .xmas-lights{display:flex}
     (function(){
       const btn=document.getElementById("xmasToggle");
       const canvas=document.getElementById("snowCanvas");
-      let snowTimer=null, flakes=[];
+      let snowTimer=null, flakes=[], snowResize=null;
       function startSnow(){
         const ctx=canvas.getContext("2d");
-        function resize(){ canvas.width=innerWidth; canvas.height=innerHeight; }
-        resize(); addEventListener("resize",resize);
+        snowResize=()=>{ canvas.width=innerWidth; canvas.height=innerHeight; };
+        snowResize(); addEventListener("resize",snowResize);
         flakes=Array.from({length:110},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:1+Math.random()*2.6,s:.4+Math.random()*1.1,drift:Math.random()*1.2-.6}));
         (function tick(){
           if(!document.body.classList.contains("xmas")) return;
@@ -2299,7 +2338,11 @@ body.xmas .xmas-lights{display:flex}
         document.body.classList.toggle("xmas",on);
         btn.textContent=on?"🎄 圣诞主题（开）":"🎄 圣诞主题";
         if(on) startSnow();
-        else { cancelAnimationFrame(snowTimer); canvas.getContext("2d").clearRect(0,0,canvas.width,canvas.height); }
+        else {
+          cancelAnimationFrame(snowTimer);
+          if(snowResize){ removeEventListener("resize",snowResize); snowResize=null; }
+          canvas.getContext("2d").clearRect(0,0,canvas.width,canvas.height);
+        }
         // Only a manual toggle is remembered; auto-on in season must not
         // stick forever after the season ends.
         if(save){ try{ localStorage.setItem("music-box-xmas-manual",on?"1":"0"); }catch(e){} }
