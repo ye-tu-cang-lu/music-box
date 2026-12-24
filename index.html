@@ -330,13 +330,14 @@ body.xmas .xmas-lights{display:flex}
     <!-- Top Header -->
     <header class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">七音阶音乐盒</h1>
+        <h1 data-i18n="title" class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">七音阶音乐盒</h1>
       <button id="xmasToggle" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] cursor-pointer hover:opacity-85">🎄 圣诞主题</button>
-        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">基于你云盘的 7 个原声采样（1do～7si）· 多曲目播放 · 无限自动作曲 · 简谱直弹</p>
+        <p data-i18n="tagline" class="text-xs sm:text-sm text-[var(--muted-foreground)]">基于你云盘的 7 个原声采样（1do～7si）· 多曲目播放 · 无限自动作曲 · 简谱直弹</p>
       </div>
       <div class="flex items-center gap-2">
+        <button id="langToggle" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer" aria-label="切换语言">English</button>
         <span id="statusBadge" aria-live="polite" class="text-xs px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
-          音频采样待加载
+          <span data-i18n="samplesWaiting">音频采样待加载</span>
         </span>
       </div>
     </header>
@@ -356,11 +357,11 @@ body.xmas .xmas-lights{display:flex}
           <button id="collapsePlayerBtn" type="button"
                   class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer"
                   aria-expanded="true">
-            收起播放器
+            <span data-i18n="collapsePlayer">收起播放器</span>
           </button>
           <button id="exportWavBtn" type="button"
                   class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer">
-            导出 WAV
+            <span data-i18n="exportWav">导出 WAV</span>
           </button>
         </div>
       </div>
@@ -438,24 +439,24 @@ body.xmas .xmas-lights{display:flex}
     <!-- Mode Tabs -->
     <div class="flex items-center justify-between gap-2 pb-1">
       <button id="menuToggleBtn" type="button" class="menu-toggle text-sm px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer" aria-expanded="true" aria-controls="tabMenu">
-        <span aria-hidden="true">☰</span><span>功能菜单</span>
+        <span aria-hidden="true">☰</span><span data-i18n="menu">功能菜单</span>
       </button>
       <div id="tabMenu" class="flex flex-wrap items-center gap-2">
       <button data-tab="library" type="button"
               class="tab-btn tab-active text-xs sm:text-sm px-4 py-2 rounded-lg border border-[var(--border)] font-medium transition cursor-pointer">
-        曲库播放（6 首经典）
+        <span data-i18n="libraryTab">曲库播放（6 首经典）</span>
       </button>
       <button data-tab="endless" type="button"
               class="tab-btn text-xs sm:text-sm px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium hover:opacity-85 transition cursor-pointer">
-        无限作曲（自动生成）
+        <span data-i18n="endlessTab">无限作曲（自动生成）</span>
       </button>
       <button data-tab="custom" type="button"
               class="tab-btn text-xs sm:text-sm px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium hover:opacity-85 transition cursor-pointer">
-        简谱输入（自定义演奏）
+        <span data-i18n="customTab">简谱输入（自定义演奏）</span>
       </button>
       <button data-tab="audio2jianpu" type="button"
               class="tab-btn text-xs sm:text-sm px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium hover:opacity-85 transition cursor-pointer">
-        音频转简谱
+        <span data-i18n="audioTab">音频转简谱</span>
       </button>
       </div>
     </div>
@@ -469,14 +470,14 @@ body.xmas .xmas-lights{display:flex}
     <section id="tab-endless" class="tab-panel hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-sm font-semibold text-[var(--foreground)]">算法即兴作曲机</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">实时按调式与和弦进行生成永远不重复的新旋律，自动衔接续播</p>
+          <h2 data-i18n="endlessTitle" class="text-sm font-semibold text-[var(--foreground)]">算法即兴作曲机</h2>
+          <p data-i18n="endlessDescription" class="text-xs text-[var(--muted-foreground)]">实时按调式与和弦进行生成永远不重复的新旋律，自动衔接续播</p>
         </div>
         <div class="flex items-center gap-2">
           <span id="seedLabel" class="text-xs font-mono text-[var(--muted-foreground)]">Seed #—</span>
           <button id="genNewBtn" type="button"
                   class="text-xs px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 transition cursor-pointer">
-            换一首新旋律
+            <span data-i18n="newMelody">换一首新旋律</span>
           </button>
         </div>
       </div>
@@ -506,7 +507,7 @@ body.xmas .xmas-lights{display:flex}
     <!-- Tab 4: Audio to Jianpu -->
     <section id="tab-audio2jianpu" class="tab-panel hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
       <div>
-        <h2 class="text-sm font-semibold text-[var(--foreground)]">音频转简谱</h2>
+          <h2 data-i18n="audioTitle" class="text-sm font-semibold text-[var(--foreground)]">音频转简谱</h2>
         <p class="text-xs text-[var(--muted-foreground)]">上传音频文件或粘贴音频直链，自动分析主旋律并转成简谱。单旋律（哼唱、独奏、儿歌）效果最好；带伴奏的完整歌曲转出来需要手动修。链接若被对方网站禁止跨站读取，请改用上传文件。</p>
       </div>
       <div class="flex flex-wrap gap-2 items-center">
@@ -515,25 +516,25 @@ body.xmas .xmas-lights{display:flex}
       </div>
       <div class="border-t border-[var(--border)] pt-3 space-y-2">
         <div>
-          <h3 class="text-sm font-medium text-[var(--foreground)]">图片 / PDF 五线谱（实验性）</h3>
-          <p class="text-xs text-[var(--muted-foreground)]">先上传清晰的单旋律五线谱进行预览。图片和 PDF 只在本地浏览器中处理，不会上传；复杂多声部、手写谱和低清扫描仍建议先从制谱软件导出 MusicXML。</p>
+        <h3 data-i18n="scoreTitle" class="text-sm font-medium text-[var(--foreground)]">图片 / PDF 五线谱（实验性）</h3>
+          <p data-i18n="scoreDescription" class="text-xs text-[var(--muted-foreground)]">先上传清晰的单旋律五线谱进行预览。图片和 PDF 只在本地浏览器中处理，不会上传；复杂多声部、手写谱和低清扫描仍建议先从制谱软件导出 MusicXML。</p>
         </div>
         <div class="flex flex-wrap gap-2 items-center">
           <input id="a2jScoreFile" type="file" accept="image/*,.pdf,application/pdf" class="text-xs" />
-          <span class="text-xs text-[var(--muted-foreground)]">支持 PNG / JPG / SVG / PDF，单文件不超过 15 MB</span>
+          <span data-i18n="scoreFormats" class="text-xs text-[var(--muted-foreground)]">支持 PNG / JPG / SVG / PDF，单文件不超过 15 MB</span>
         </div>
-        <p id="a2jScoreStatus" class="text-xs text-[var(--muted-foreground)]" aria-live="polite">等待选择图片或 PDF…</p>
+        <p id="a2jScoreStatus" data-i18n="scoreWaiting" class="text-xs text-[var(--muted-foreground)]" aria-live="polite">等待选择图片或 PDF…</p>
         <div id="a2jScorePreview" class="hidden rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 overflow-auto max-h-96"></div>
       </div>
       <div class="flex flex-wrap gap-2">
         <input id="a2jUrl" type="url" placeholder="粘贴音频直链（mp3/wav/m4a…）" class="flex-1 min-w-52 text-sm px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]" />
-        <button id="a2jUrlBtn" type="button" class="text-sm px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 cursor-pointer">从链接转换</button>
+        <button id="a2jUrlBtn" data-i18n="convertUrl" type="button" class="text-sm px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 cursor-pointer">从链接转换</button>
       </div>
       <p id="a2jStatus" class="text-xs text-[var(--muted-foreground)]" aria-live="polite">等待选择音频…</p>
-      <textarea id="a2jOutput" rows="4" spellcheck="false" placeholder="转换结果简谱会出现在这里" class="w-full text-sm font-mono px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]"></textarea>
+      <textarea id="a2jOutput" rows="4" spellcheck="false" data-i18n-placeholder="outputPlaceholder" placeholder="转换结果简谱会出现在这里" class="w-full text-sm font-mono px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]"></textarea>
       <div class="flex flex-wrap gap-2">
-        <button id="a2jSendBtn" type="button" class="text-sm px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 cursor-pointer">发送到简谱输入演奏</button>
-        <button id="a2jCopyBtn" type="button" class="text-sm px-4 py-2 rounded-lg border border-[var(--border)] font-medium hover:opacity-85 cursor-pointer">复制简谱</button>
+        <button id="a2jSendBtn" data-i18n="sendToEditor" type="button" class="text-sm px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 cursor-pointer">发送到简谱输入演奏</button>
+        <button id="a2jCopyBtn" data-i18n="copyJianpu" type="button" class="text-sm px-4 py-2 rounded-lg border border-[var(--border)] font-medium hover:opacity-85 cursor-pointer">复制简谱</button>
       </div>
     </section>
 
@@ -2514,9 +2515,30 @@ body.xmas .xmas-lights{display:flex}
     const playerCard=document.getElementById("playerCard"), collapsePlayerBtn=document.getElementById("collapsePlayerBtn");
     collapsePlayerBtn.addEventListener("click",()=>{
       const collapsed=playerCard.classList.toggle("is-collapsed");
-      collapsePlayerBtn.textContent=collapsed?"展开播放器":"收起播放器";
+      collapsePlayerBtn.querySelector("[data-i18n]").textContent=collapsed?(currentLanguage==="en"?"Expand player":"展开播放器"):(currentLanguage==="en"?"Collapse player":"收起播放器");
       collapsePlayerBtn.setAttribute("aria-expanded",String(!collapsed));
     });
+
+    // ===== Interface language =====
+    const translations={
+      zh:{title:"七音阶音乐盒",tagline:"基于你云盘的 7 个原声采样（1do～7si）· 多曲目播放 · 无限自动作曲 · 简谱直弹",samplesWaiting:"音频采样待加载",collapsePlayer:"收起播放器",exportWav:"导出 WAV",menu:"功能菜单",libraryTab:"曲库播放（6 首经典）",endlessTab:"无限作曲（自动生成）",customTab:"简谱输入（自定义演奏）",audioTab:"音频转简谱",endlessTitle:"算法即兴作曲机",endlessDescription:"实时按调式与和弦进行生成永远不重复的新旋律，自动衔接续播",newMelody:"换一首新旋律",audioTitle:"音频转简谱",scoreTitle:"图片 / PDF 五线谱（实验性）",scoreDescription:"先上传清晰的单旋律五线谱进行预览。图片和 PDF 只在本地浏览器中处理，不会上传；复杂多声部、手写谱和低清扫描仍建议先从制谱软件导出 MusicXML。",scoreFormats:"支持 PNG / JPG / SVG / PDF，单文件不超过 15 MB",scoreWaiting:"等待选择图片或 PDF…",convertUrl:"从链接转换",outputPlaceholder:"转换结果简谱会出现在这里",sendToEditor:"发送到简谱输入演奏",copyJianpu:"复制简谱"},
+      en:{title:"Seven-Note Music Box",tagline:"Seven original samples (1do–7si) · song library · endless composition · play numbered notation",samplesWaiting:"Audio samples loading",collapsePlayer:"Collapse player",exportWav:"Export WAV",menu:"Menu",libraryTab:"Song library (6 classics)",endlessTab:"Endless composition",customTab:"Numbered notation",audioTab:"Audio to notation",endlessTitle:"Algorithmic improviser",endlessDescription:"Generate endlessly varied melodies from scales and chords, with seamless continuation",newMelody:"New melody",audioTitle:"Audio to numbered notation",scoreTitle:"Staff image / PDF (experimental)",scoreDescription:"Upload a clear single-melody staff for local preview. Images and PDFs stay in your browser; for complex, handwritten or low-resolution scores, export MusicXML when possible.",scoreFormats:"PNG / JPG / SVG / PDF, up to 15 MB per file",scoreWaiting:"Waiting for an image or PDF…",convertUrl:"Convert from URL",outputPlaceholder:"Converted notation will appear here",sendToEditor:"Send to notation editor",copyJianpu:"Copy notation"}
+    };
+    let currentLanguage="zh";
+    try{ currentLanguage=localStorage.getItem("music-box-language")==="en"?"en":"zh"; }catch(e){}
+    function applyLanguage(lang){
+      currentLanguage=lang==="en"?"en":"zh";
+      const dict=translations[currentLanguage];
+      document.documentElement.lang=currentLanguage==="en"?"en":"zh-CN";
+      document.querySelectorAll("[data-i18n]").forEach(el=>{ if(el.id!=="collapsePlayerBtn") el.textContent=dict[el.dataset.i18n]||el.textContent; });
+      const collapseLabel=collapsePlayerBtn.querySelector("[data-i18n]");
+      if(collapseLabel) collapseLabel.textContent=playerCard.classList.contains("is-collapsed")?(currentLanguage==="en"?"Expand player":"展开播放器"):dict.collapsePlayer;
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{ el.placeholder=dict[el.dataset.i18nPlaceholder]||el.placeholder; });
+      document.getElementById("langToggle").textContent=currentLanguage==="en"?"中文":"English";
+      try{ localStorage.setItem("music-box-language",currentLanguage); }catch(e){}
+    }
+    document.getElementById("langToggle").addEventListener("click",()=>applyLanguage(currentLanguage==="en"?"zh":"en"));
+    applyLanguage(currentLanguage);
 
     // Controls events
     playPauseBtn.addEventListener("click", () => isPlaying ? pausePlayback() : startPlayback());
