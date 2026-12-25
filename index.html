@@ -4606,8 +4606,16 @@ body[data-theme="light"] .cal-cat-pill.is-active {
     const STORAGE_THEME = 'musicbox.theme';
     const STORAGE_AUTO = 'musicbox.autoHoliday';
 
-    const today = new Date();
-    const todayKey = fmtDate(today);
+    // Sample the user's local wall clock, never a deployment/server clock.
+    // Keep this mutable so a tab that remains open across midnight follows the
+    // device's local date without requiring a reload.
+    function sampleLocalClock() {
+      const now = new Date();
+      return { now, key: fmtDate(now) };
+    }
+    let clock = sampleLocalClock();
+    let today = clock.now;
+    let todayKey = clock.key;
     let viewYear = today.getFullYear();
     let viewMonth = today.getMonth();
     let selectedDateKey = todayKey;
@@ -4650,6 +4658,28 @@ body[data-theme="light"] .cal-cat-pill.is-active {
       const evs = getEventsForDate(todayKey);
       if (evs.length > 0 && THEME_MAP[evs[0].theme]) return evs[0].theme;
       return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+
+    function refreshLocalClock() {
+      const next = sampleLocalClock();
+      if (next.key === todayKey) return;
+      const wasViewingToday = selectedDateKey === todayKey;
+      clock = next;
+      today = next.now;
+      todayKey = next.key;
+      if (wasViewingToday) selectedDateKey = todayKey;
+      if (!modal.classList.contains('hidden')) {
+        if (wasViewingToday) {
+          viewYear = today.getFullYear();
+          viewMonth = today.getMonth();
+          renderCalendar();
+          renderSelectedInfo(todayKey);
+          renderResults();
+        } else {
+          renderCalendar();
+        }
+      }
+      if (getAutoEnabled()) applyTheme(detectTodayTheme(), false);
     }
 
     function applyTheme(themeId, persist = true, labelOverride = '') {
@@ -4912,6 +4942,9 @@ body[data-theme="light"] .cal-cat-pill.is-active {
     } else {
       applyTheme(detectTodayTheme(), false);
     }
+    // Sample often enough to catch the local midnight boundary, even when the
+    // page stays open for days. The date itself always comes from new Date().
+    window.setInterval(refreshLocalClock, 30 * 1000);
   })();
 
   </script>
