@@ -1684,8 +1684,6 @@ nav.segmented[role=tablist]::-webkit-scrollbar{display:none}nav.segmented[role=t
 .segmented{border-radius:14px;background:rgba(120,120,128,.10);padding:3px;gap:3px}.seg-btn.tab-active{border-radius:11px}
 .btn{min-height:36px;padding:0 14px;border-radius:999px;font-weight:600}.btn-primary{box-shadow:0 4px 14px rgba(0,122,255,.16)}
 .sub-box,.import-tile,.slider-item,.switch-group{border-radius:15px}.app-footer{padding:12px 4px 0;gap:12px}
-#tab-library .empty-state{padding:22px 14px!important;border:1px solid var(--border);border-radius:16px;background:var(--surface-subtle)}
-#tab-library .empty-state strong{display:block;margin-bottom:5px}
 a.home-link{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 12px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--foreground);font-size:12px;text-decoration:none;white-space:nowrap}
 a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
 @media(max-width:520px){.app-shell{padding-top:0;gap:10px}.brand-title{font-size:30px}.brand-subtitle{font-size:10px}.header-actions{gap:5px}.icon-pill{height:32px;padding:0 10px}.status-pill{display:none}.card{padding:14px}.keyboard-card{padding:12px}.keyboard-row{gap:4px}.keyboard-row button{height:56px}.now-title{font-size:18px}}
@@ -1883,10 +1881,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
 
     <!-- Primary Mode Segmented Control -->
     <nav class="segmented" role="tablist" aria-label="功能切换">
-      <button data-tab="library" type="button" role="tab" aria-selected="true" class="tab-btn seg-btn tab-active">
-        <span data-i18n="libraryTab">曲库</span>
-      </button>
-      <button data-tab="endless" type="button" role="tab" aria-selected="false" class="tab-btn seg-btn">
+      <button data-tab="endless" type="button" role="tab" aria-selected="true" class="tab-btn seg-btn tab-active">
         <span data-i18n="endlessTab">作曲·简谱</span>
       </button>
       <span class="tab-group-separator" aria-hidden="true"></span>
@@ -1900,13 +1895,8 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
 
     <!-- Active Mode Card -->
     <section class="card" style="padding-top:18px;padding-bottom:18px;">
-      <!-- Tab 1: Unified Song Library -->
-      <div id="tab-library" class="tab-panel" role="tabpanel">
-        <div id="songGrid" class="song-grid"></div>
-      </div>
-
       <!-- Tab 2: Endless Procedural Generator -->
-      <div id="tab-endless" class="tab-panel hidden" role="tabpanel">
+      <div id="tab-endless" class="tab-panel" role="tabpanel">
         <div class="section-top">
           <div>
             <h2 data-i18n="endlessTitle" class="section-title">算法即兴作曲</h2>
@@ -2693,7 +2683,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
     }
 
     // State
-    let currentTab = "library";
+    let currentTab = "endless";
     let currentTrack = null;
     let currentEvents = [];
     let isPlaying = false;
@@ -3131,6 +3121,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
     let libQuery = "";
 
     function renderSongLibrary() {
+      if (!songGrid) return;
       const q = libQuery.trim().toLowerCase();
       const filtered = UNIFIED_LIBRARY.filter(song => {
         if (libFilter !== "all" && song.category !== libFilter) return false;
