@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>七音阶音乐盒 — 简谱弹奏 · 即兴作曲 · 音频识谱</title>
-  <meta name="description" content="基于 7 个原声采样的音乐盒网页：简谱输入直弹、算法即兴作曲、音频/MIDI 转简谱、乐谱识别与自定义音色录制。">
+  <title>七音阶音乐盒 — 简谱弹奏 · 音频识谱</title>
+  <meta name="description" content="基于 7 个原声采样的音乐盒网页：简谱输入直弹、音频/MIDI 转简谱、乐谱识别与自定义音色录制。">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23007aff'/%3E%3Cstop offset='1' stop-color='%235856d6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M26 43V19l20-4v24' fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='21' cy='43' r='5.5' fill='%23fff'/%3E%3Ccircle cx='41' cy='39' r='5.5' fill='%23fff'/%3E%3C/svg%3E">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="七音阶音乐盒 — 简谱弹奏 · 即兴作曲">
-  <meta property="og:description" content="粘贴简谱直接弹、算法即兴作曲、音频转简谱、乐谱识别与自定义音色录制。">
+  <meta property="og:title" content="七音阶音乐盒 — 简谱弹奏">
+  <meta property="og:description" content="粘贴简谱直接弹、音频转简谱、乐谱识别与自定义音色录制。">
   <meta property="og:url" content="https://ye-tu-cang-lu.github.io/music-box/">
   <meta property="og:image" content="https://ye-tu-cang-lu.github.io/music-box/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="七音阶音乐盒 — 简谱弹奏 · 即兴作曲">
-  <meta name="twitter:description" content="粘贴简谱直接弹、算法即兴作曲、音频转简谱、乐谱识别与自定义音色录制。">
+  <meta name="twitter:title" content="七音阶音乐盒 — 简谱弹奏">
+  <meta name="twitter:description" content="粘贴简谱直接弹、音频转简谱、乐谱识别与自定义音色录制。">
   <meta name="twitter:image" content="https://ye-tu-cang-lu.github.io/music-box/og-image.png">
   <script src="vendor/pdf.min.js"></script>
   <style>
@@ -1882,7 +1882,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
     <!-- Primary Mode Segmented Control -->
     <nav class="segmented" role="tablist" aria-label="功能切换">
       <button data-tab="endless" type="button" role="tab" aria-selected="true" class="tab-btn seg-btn tab-active">
-        <span data-i18n="endlessTab">作曲·简谱</span>
+        <span data-i18n="endlessTab">简谱</span>
       </button>
       <span class="tab-group-separator" aria-hidden="true"></span>
       <button data-tab="audio2jianpu" type="button" role="tab" aria-selected="false" class="tab-btn seg-btn">
@@ -1897,32 +1897,9 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
     <section class="card" style="padding-top:18px;padding-bottom:18px;">
       <!-- Tab 2: Endless Procedural Generator -->
       <div id="tab-endless" class="tab-panel" role="tabpanel">
-        <div class="section-top">
-          <div>
-            <h2 data-i18n="endlessTitle" class="section-title">算法即兴作曲</h2>
-            <p data-i18n="endlessDescription" class="section-hint">按调式与和弦进行实时生成不重复旋律</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <span id="seedLabel" class="hint-chip">Seed #—</span>
-            <button id="genNewBtn" type="button" class="btn btn-primary btn-sm">
-              <span data-i18n="newMelody">换一首</span>
-            </button>
-          </div>
-        </div>
 
-
-        <div class="panel-footer-row">
-          <label class="switch-row" style="border:none;padding:0;min-height:30px;gap:10px;">
-            <span class="ios-switch"><input id="autoContinueToggle" type="checkbox" checked /><span class="ios-switch-track"></span></span>
-            <span class="text-xs" data-i18n="autoContinue">播完自动续播新旋律</span>
-          </label>
-          <button id="saveToEditorBtn" type="button" class="btn btn-sm" data-i18n="sendToEdit">发送到简谱编辑</button>
-        </div>
-
-        <div id="genPreview" class="code-preview" data-i18n="genPreviewEmpty">点击「换一首」开始即兴演奏</div>
-
-        <!-- Merged: Custom Jianpu Editor (same page as 作曲) -->
-        <div id="tab-custom" style="border-top:1px solid rgba(128,128,128,.25);margin-top:12px;padding-top:12px">
+        <!-- Custom Jianpu Editor -->
+        <div id="tab-custom">
         <div class="section-top">
           <div>
             <h2 data-i18n="customTitle" class="section-title">简谱输入</h2>
@@ -1945,7 +1922,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
         </div>
 
         <textarea id="jianpuInput" rows="4" spellcheck="false" class="field-textarea field-mono"
-                  placeholder="例如：3 3/ 5/ 6/ 1'/ 1'/ 6/ | 5 5/ 6/ 5 -"></textarea>
+                  placeholder="例如：3 3/ 5/ 6/ 1'/ 1'/ 6/ | 5 5/ 6/ 5 -">1 2 3 1 | 1 2 3 1 | 3 4 5 - | 3 4 5 -</textarea>
 
         <div class="panel-footer-row" style="padding-top:4px;border-top:none;">
           <span id="parseSummary" class="section-hint font-mono">等待输入…</span>
@@ -2734,11 +2711,6 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
     const playSettingsDrawer = document.getElementById("playSettingsDrawer");
     const voiceQuickToggle = document.getElementById("voiceQuickToggle");
     const voiceToggleEl = document.getElementById("voiceToggle");
-    const genNewBtn = document.getElementById("genNewBtn");
-    const seedLabel = document.getElementById("seedLabel");
-    const genPreview = document.getElementById("genPreview");
-    const autoContinueToggle = document.getElementById("autoContinueToggle");
-    const saveToEditorBtn = document.getElementById("saveToEditorBtn");
     const jianpuInput = document.getElementById("jianpuInput");
     const externalScoreFile = document.getElementById("externalScoreFile");
     const externalScoreTitle = document.getElementById("externalScoreTitle");
@@ -2865,10 +2837,6 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
         el.classList.toggle("is-current", el.dataset.id === track.id);
       });
 
-      if (track.isGenerated) {
-        seedLabel.textContent = `Seed #${track.seed}`;
-        genPreview.textContent = track.score;
-      }
       if (autoPlay) startPlayback();
     }
 
@@ -2966,10 +2934,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
 
         const endTid = setTimeout(() => {
           if (!isPlaying || runId !== playbackRunId) return;
-          if (currentTrack.isGenerated && autoContinueToggle.checked) {
-            lastSeed = Math.floor(Math.random() * 90000) + 1000;
-            loadTrack(generateProceduralSong(currentStyleId, lastSeed), true);
-          } else if (loopToggle.checked) {
+          if (loopToggle.checked) {
             if (currentTab === "library" && typeof UNIFIED_LIBRARY !== "undefined") {
               const curLibIdx = UNIFIED_LIBRARY.findIndex(s => s.id === currentTrack.id);
               const nextIdx = (curLibIdx + 1) % UNIFIED_LIBRARY.length;
@@ -3182,18 +3147,6 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
     }
     // Initial rendering is deferred until translations are initialized in applyLanguage().
 
-    genNewBtn.addEventListener("click", () => {
-      lastSeed = Math.floor(Math.random() * 90000) + 1000;
-      loadTrack(generateProceduralSong(currentStyleId, lastSeed), true);
-    });
-
-    saveToEditorBtn.addEventListener("click", () => {
-      if (currentTrack && currentTrack.score) {
-        jianpuInput.value = currentTrack.score;
-        updateParseSummary();
-        switchTab("endless");
-      }
-    });
 
     // Custom Jianpu input
     function getInvalidJianpuTokens(value) {
@@ -3339,7 +3292,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
       externalScoreStatus.textContent = "统一词谱 JSON 已导出，可在拼音唱词实验室导入。";
     });
 
-    jianpuInput.value = "";
+    jianpuInput.value = "1 2 3 1 | 1 2 3 1 | 3 4 5 - | 3 4 5 -";
     jianpuInput.addEventListener("input", () => {
       // Manual edits start a new custom track instead of retaining an old import title.
       externalImportedTitle = "";
@@ -4156,7 +4109,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
     const translations = {
       zh: {
         title: "七音阶音乐盒",
-        tagline: "原声采样 · 曲库 · 作曲 · 简谱直弹",
+        tagline: "原声采样 · 简谱直弹",
         samplesWaiting: "已就绪",
         exportWav: "导出 WAV",
         soundSettings: "声音",
@@ -4178,7 +4131,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
         octMid: "中音",
         octHigh: "高音",
         libraryTab: "曲库",
-        endlessTab: "作曲·简谱",
+        endlessTab: "简谱",
         customTab: "简谱",
         audioTab: "识谱",
         voiceTab: "配音",
@@ -4248,7 +4201,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
         octMid: "Mid",
         octHigh: "High",
         libraryTab: "Library",
-        endlessTab: "Compose · Notation",
+        endlessTab: "Notation",
         customTab: "Notation",
         audioTab: "Scan",
         voiceTab: "Voice",
@@ -4297,9 +4250,9 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
     };
 
     translations["zh-TW"] = {...translations.zh,
-      title:"七音階音樂盒",tagline:"原聲取樣 · 曲庫 · 作曲 · 簡譜直彈",exportWav:"匯出 WAV",soundSettings:"聲音",tempoLabel:"速度 BPM",reverbLabel:"空間混響",
+      title:"七音階音樂盒",tagline:"原聲取樣 · 簡譜直彈",exportWav:"匯出 WAV",soundSettings:"聲音",tempoLabel:"速度 BPM",reverbLabel:"空間混響",
       groupLead:"主音與人聲",groupBacking:"和聲與節奏",sampleLayer:"原聲取樣",voiceLayer:"人聲哼唱 / 自訂配音",suonaLayer:"嗩吶旋律",loopLayer:"循環 / 曲庫連播",harmonyLayer:"和聲伴奏",guitarLayer:"吉他伴奏",beatLayer:"輕節拍（木魚 / 沙鈴）",drumLayer:"鼓聲",
-      keyboardTitle:"原聲取樣鍵盤",keyboardHint:"點擊或按 1–7 / A–J",octLow:"低音",octMid:"中音",octHigh:"高音",libraryTab:"曲庫",endlessTab:"作曲·簡譜",customTab:"簡譜",audioTab:"識譜",voiceTab:"配音",
+      keyboardTitle:"原聲取樣鍵盤",keyboardHint:"點擊或按 1–7 / A–J",octLow:"低音",octMid:"中音",octHigh:"高音",libraryTab:"曲庫",endlessTab:"簡譜",customTab:"簡譜",audioTab:"識譜",voiceTab:"配音",
       filterAll:"全部",filterClassic:"經典",filterScore:"簡譜庫",searchPlaceholder:"搜尋曲名…",endlessTitle:"演算法即興作曲",endlessDescription:"依照調式與和弦即時生成不重複旋律",newMelody:"換一首",autoContinue:"播放完自動續播新旋律",sendToEdit:"傳送至簡譜編輯",genPreviewEmpty:"點擊「換一首」開始即興演奏",
       customTitle:"簡譜輸入",customDescription:"貼上數字簡譜即可演奏，也可匯出 WAV",clearBtn:"清空",playCustom:"播放這段簡譜",importExtSummary:"匯入本機 TXT / JSON 或外部簡譜",
       audioTitle:"音訊 / 樂譜轉簡譜",audioSubtitle:"全部在瀏覽器本機完成，檔案不會上傳",audioTileTitle:"音訊 / MIDI / MusicXML",audioTileDesc:"單旋律音訊、MIDI 或五線譜軟體匯出的 MusicXML 效果最佳",
@@ -4310,9 +4263,9 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
       openPublicGuestbook:"公開留言",closePublicGuestbook:"收起留言",followOnX:"作者：",switchLangAria:"選擇介面語言",statusStopped:"已停止",statusPaused:"已暫停",libraryEmpty:"曲庫目前沒有歌曲，可建立新曲或匯入簡譜",notesBeats:"個音符 · 共"
     };
     translations.ja = {
-      title:"7音階ミュージックボックス",tagline:"サンプル音源 · 曲ライブラリ · 作曲 · 数字譜演奏",samplesWaiting:"準備完了",exportWav:"WAVを書き出す",soundSettings:"サウンド",tempoLabel:"テンポ BPM",reverbLabel:"リバーブ",
+      title:"7音階ミュージックボックス",tagline:"サンプル音源 · 数字譜演奏",samplesWaiting:"準備完了",exportWav:"WAVを書き出す",soundSettings:"サウンド",tempoLabel:"テンポ BPM",reverbLabel:"リバーブ",
       groupLead:"メロディーとボイス",groupBacking:"ハーモニーとリズム",sampleLayer:"オリジナル音源",voiceLayer:"ハミング / カスタム音声",suonaLayer:"スオナの旋律",loopLayer:"ループ / 自動次曲",harmonyLayer:"ハーモニー伴奏",guitarLayer:"ギター伴奏",beatLayer:"軽いビート（木魚 / シェイカー）",drumLayer:"ドラム",
-      keyboardTitle:"サンプルキーボード",keyboardHint:"クリックまたは 1–7 / A–J",octLow:"低音",octMid:"中音",octHigh:"高音",libraryTab:"曲ライブラリ",endlessTab:"作曲・数字譜",customTab:"数字譜",audioTab:"楽譜認識",voiceTab:"音声",
+      keyboardTitle:"サンプルキーボード",keyboardHint:"クリックまたは 1–7 / A–J",octLow:"低音",octMid:"中音",octHigh:"高音",libraryTab:"曲ライブラリ",endlessTab:"数字譜",customTab:"数字譜",audioTab:"楽譜認識",voiceTab:"音声",
       filterAll:"すべて",filterClassic:"クラシック",filterScore:"数字譜",searchPlaceholder:"曲名を検索…",endlessTitle:"アルゴリズム即興作曲",endlessDescription:"音階とコード進行から変化に富む旋律を生成",newMelody:"新しい曲",autoContinue:"再生後に新しい旋律を自動再生",sendToEdit:"数字譜エディターへ送る",genPreviewEmpty:"「新しい曲」を押して即興演奏を開始",
       customTitle:"数字譜入力",customDescription:"数字譜を貼り付けて演奏、WAVとして書き出せます",clearBtn:"クリア",playCustom:"この数字譜を再生",importExtSummary:"TXT / JSON または外部の数字譜を読み込む",
       audioTitle:"音声 / 楽譜から数字譜へ",audioSubtitle:"処理はブラウザー内で完結し、ファイルはアップロードされません",audioTileTitle:"音声 / MIDI / MusicXML",audioTileDesc:"単旋律音声、MIDI、楽譜ソフトから書き出したMusicXMLに最適",
@@ -4325,7 +4278,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
     translations.ko = {
       title:"7음계 뮤직박스",tagline:"샘플 음원 · 곡 라이브러리 · 작곡 · 숫자 악보 연주",samplesWaiting:"준비 완료",exportWav:"WAV 내보내기",soundSettings:"사운드",tempoLabel:"템포 BPM",reverbLabel:"리버브",
       groupLead:"멜로디와 보컬",groupBacking:"화음과 리듬",sampleLayer:"원본 샘플",voiceLayer:"허밍 / 사용자 음성",suonaLayer:"수오나 멜로디",loopLayer:"반복 / 자동 다음 곡",harmonyLayer:"화음 반주",guitarLayer:"기타 반주",beatLayer:"가벼운 박자（목어 / 셰이커）",drumLayer:"드럼",
-      keyboardTitle:"샘플 키보드",keyboardHint:"클릭하거나 1–7 / A–J 누르기",octLow:"저음",octMid:"중음",octHigh:"고음",libraryTab:"곡 라이브러리",endlessTab:"작곡 · 숫자 악보",customTab:"숫자 악보",audioTab:"악보 인식",voiceTab:"음성",
+      keyboardTitle:"샘플 키보드",keyboardHint:"클릭하거나 1–7 / A–J 누르기",octLow:"저음",octMid:"중음",octHigh:"고음",libraryTab:"곡 라이브러리",endlessTab:"숫자 악보",customTab:"숫자 악보",audioTab:"악보 인식",voiceTab:"음성",
       filterAll:"전체",filterClassic:"클래식",filterScore:"숫자 악보",searchPlaceholder:"곡 제목 검색…",endlessTitle:"알고리즘 즉흥 작곡",endlessDescription:"음계와 코드 진행을 바탕으로 다양한 멜로디 생성",newMelody:"새 곡",autoContinue:"재생이 끝나면 새 멜로디 자동 재생",sendToEdit:"숫자 악보 편집기로 보내기",genPreviewEmpty:"‘새 곡’을 눌러 즉흥 연주를 시작하세요",
       customTitle:"숫자 악보 입력",customDescription:"숫자 악보를 붙여넣어 연주하거나 WAV로 내보내세요",clearBtn:"지우기",playCustom:"이 악보 재생",importExtSummary:"로컬 TXT / JSON 또는 외부 악보 가져오기",
       audioTitle:"오디오 / 악보를 숫자 악보로 변환",audioSubtitle:"브라우저에서 로컬 처리되며 파일은 업로드되지 않습니다",audioTileTitle:"오디오 / MIDI / MusicXML",audioTileDesc:"단선율 오디오, MIDI 또는 악보 프로그램에서 내보낸 MusicXML 권장",
@@ -4360,9 +4313,8 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
     playPauseBtn.addEventListener("click", () => {
       if (isPlaying) { pausePlayback(); return; }
       if (!currentEvents || !currentEvents.length) {
-        // No demo track at startup: generate one so Play is never a dead button.
-        lastSeed = Math.floor(Math.random() * 90000) + 1000;
-        loadTrack(generateProceduralSong(currentStyleId, lastSeed), true);
+        // No track loaded yet: play the jianpu editor content (default sample score).
+        playCustomBtn.click();
         return;
       }
       startPlayback();
@@ -4520,7 +4472,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
 
     // No demo track is loaded at startup.
     if (nowTitle) nowTitle.textContent = "尚未载入曲目";
-    if (nowMeta) nowMeta.textContent = "导入自己的简谱，或开始即兴作曲";
+    if (nowMeta) nowMeta.textContent = "在「简谱」输入或导入曲谱，点播放即可";
     drawLoop();
   </script>
   <script>
