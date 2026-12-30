@@ -1671,7 +1671,33 @@ body[data-theme="light"] .cal-cat-pill.is-active {
 
 
   </style>
-<style id="m3-unified">button,.btn{border-radius:9999px!important;min-height:40px;padding:10px 18px;font-weight:600;letter-spacing:.02em;transition:filter .15s,transform .1s,box-shadow .15s}button:hover,.btn:hover{filter:brightness(1.08)}button:active,.btn:active{transform:scale(.97)}button:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid rgba(0,122,255,.55);outline-offset:2px}button:disabled{opacity:.5;filter:none;transform:none}.secondary{background:rgba(120,120,160,.20)!important}#keyboardRow button{padding:6px 0;min-height:56px;border-radius:16px!important}</style></head>
+<style id="m3-unified">button,.btn{border-radius:9999px!important;min-height:40px;padding:10px 18px;font-weight:600;letter-spacing:.02em;transition:filter .15s,transform .1s,box-shadow .15s}button:hover,.btn:hover{filter:brightness(1.08)}button:active,.btn:active{transform:scale(.97)}button:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid rgba(0,122,255,.55);outline-offset:2px}button:disabled{opacity:.5;filter:none;transform:none}.secondary{background:rgba(120,120,160,.20)!important}#keyboardRow button{padding:6px 0;min-height:56px;border-radius:16px!important}</style><style id="shiguang-home-theme">
+:root{--background:#f5f5f7;--card:rgba(255,255,255,.84);--surface-subtle:rgba(120,120,128,.08);--surface-hover:rgba(120,120,128,.14);--foreground:#1d1d1f;--muted-foreground:#6e6e73;--tertiary:#8e8e93;--border:rgba(0,0,0,.07);--border-strong:rgba(0,0,0,.12);--primary:#007aff;--primary-hover:#0066d6;--primary-soft:rgba(0,122,255,.10);--radius-card:20px;--shadow-card:0 12px 36px rgba(0,0,0,.055);--glass-bg:rgba(255,255,255,.82)}
+@media(prefers-color-scheme:dark){:root{--background:#09090b;--card:rgba(28,28,30,.88);--surface-subtle:rgba(120,120,128,.16);--surface-hover:rgba(120,120,128,.23);--foreground:#f5f5f7;--muted-foreground:#98989d;--tertiary:#636366;--border:rgba(255,255,255,.10);--border-strong:rgba(255,255,255,.16);--primary:#0a84ff;--primary-hover:#409cff;--primary-soft:rgba(10,132,255,.18);--shadow-card:0 12px 36px rgba(0,0,0,.22);--glass-bg:rgba(28,28,30,.88)}}
+html{background:var(--background)}body{padding:max(22px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom))}
+.app-shell{width:min(100%,560px);max-width:560px;padding:0 0 28px;gap:12px}
+.app-header{align-items:flex-start;min-height:0;padding:0 2px 5px}
+.brand{align-items:flex-start;gap:0;flex-direction:column}.brand-icon{display:none}
+.brand-title{font-size:clamp(30px,7vw,40px);letter-spacing:-.055em;line-height:1.08;font-weight:750}
+.brand-subtitle{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;order:-1;margin-bottom:8px;color:var(--muted-foreground)}
+.header-actions{gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.icon-pill,.status-pill{height:34px;border-radius:999px;background:var(--card);border:1px solid var(--border);box-shadow:none}
+.icon-pill{padding:0 12px;font-size:12px}.status-pill{font-size:11px}
+.card{border-radius:20px;background:var(--card);box-shadow:var(--shadow-card);border-color:var(--border);padding:16px}
+.player-card{gap:12px}.now-title{font-size:20px}.viz-wrap{height:54px;border-radius:15px}
+.keyboard-card{padding:13px 15px 15px;gap:10px}.keyboard-row{gap:6px}.keyboard-row button{height:60px;border-radius:14px}
+nav.segmented[role=tablist]{display:flex;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;gap:3px}
+nav.segmented[role=tablist]::-webkit-scrollbar{display:none}nav.segmented[role=tablist] .seg-btn{flex:1 0 auto;padding:0 13px;min-height:38px}
+.segmented{border-radius:14px;background:rgba(120,120,128,.10);padding:3px;gap:3px}.seg-btn.tab-active{border-radius:11px}
+.btn{min-height:36px;padding:0 14px;border-radius:999px;font-weight:600}.btn-primary{box-shadow:0 4px 14px rgba(0,122,255,.16)}
+.sub-box,.import-tile,.slider-item,.switch-group{border-radius:15px}.app-footer{padding:12px 4px 0;gap:12px}
+#tab-library .empty-state{padding:22px 14px!important;border:1px solid var(--border);border-radius:16px;background:var(--surface-subtle)}
+#tab-library .empty-state strong{display:block;margin-bottom:5px}
+a.home-link{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 12px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--foreground);font-size:12px;text-decoration:none;white-space:nowrap}
+a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
+@media(max-width:520px){.app-shell{padding-top:0;gap:10px}.brand-title{font-size:30px}.brand-subtitle{font-size:10px}.header-actions{gap:5px}.icon-pill{height:32px;padding:0 10px}.status-pill{display:none}.card{padding:14px}.keyboard-card{padding:12px}.keyboard-row{gap:4px}.keyboard-row button{height:56px}.now-title{font-size:18px}}
+</style>
+</head>
 <body>
 <main class="app-shell">
     <!-- Top Header -->
@@ -1686,12 +1712,13 @@ body[data-theme="light"] .cal-cat-pill.is-active {
 </div>
 <div class="brand-text">
 <h1 class="brand-title" data-i18n="title">七音阶音乐盒</h1>
-<p class="brand-subtitle" data-i18n="tagline">原声采样 · 曲库 · 作曲 · 简谱直弹</p>
+<p class="brand-subtitle" data-i18n="tagline">SHIGUANG · MUSIC STUDIO</p>
 </div>
 </div>
 <div class="header-actions">
 <span aria-live="polite" class="status-pill" id="statusBadge">已停止</span>
 <button aria-controls="holidayCalendarModal" aria-expanded="false" aria-haspopup="dialog" aria-label="打开节日日历与主题" class="icon-pill" id="calendarToggle" title="节日日历与主题" type="button"><span aria-hidden="true" class="cal-trigger-icon" id="calTriggerIcon"><svg fill="none" height="14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="14"><path d="M12 2L6 10h3l-4 7h14l-4-7h3L12 2z"></path><path d="M12 17v5"></path></svg></span><span id="calTriggerLabel">节日</span><span aria-hidden="true" class="cal-trigger-dot" id="calTodayDot"></span></button>
+<a class="home-link" href="https://ye-tu-cang-lu.github.io/shiguang/" aria-label="返回拾光主页">拾光主页</a>
 <button aria-label="Switch to English" class="icon-pill" id="langToggle" type="button">EN</button>
 </div>
 </header>
