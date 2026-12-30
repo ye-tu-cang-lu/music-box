@@ -4366,7 +4366,16 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
     document.getElementById("languageSelect").addEventListener("change", e => applyLanguage(e.target.value));
     applyLanguage(currentLanguage);
     // Controls events
-    playPauseBtn.addEventListener("click", () => isPlaying ? pausePlayback() : startPlayback());
+    playPauseBtn.addEventListener("click", () => {
+      if (isPlaying) { pausePlayback(); return; }
+      if (!currentEvents || !currentEvents.length) {
+        // No demo track at startup: generate one so Play is never a dead button.
+        lastSeed = Math.floor(Math.random() * 90000) + 1000;
+        loadTrack(generateProceduralSong(currentStyleId, lastSeed), true);
+        return;
+      }
+      startPlayback();
+    });
     stopBtn.addEventListener("click", stopPlayback);
     bpmSlider.addEventListener("input", () => {
       bpmVal.textContent = bpmSlider.value;
