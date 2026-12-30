@@ -2247,25 +2247,46 @@ body[data-theme="light"] .cal-cat-pill.is-active {
         let s = (e.acc === 1 ? "#" : e.acc === -1 ? "b" : "") + e.deg;
         if (e.oct > 0) s += "'".repeat(e.oct);
         if (e.oct < 0) s += ",".repeat(-e.oct);
-        if (e.beats === 0.5) s += "/";
-        else if (e.beats === 0.25) s += "//";
-        else if (e.beats === 1.5) s += ".";
-        else if (e.beats >= 2) {
-          const whole = Math.floor(e.beats);
-          if (Math.abs(e.beats - whole) < 0.01) s += " " + Array(whole - 1).fill("-").join(" ");
-          else s += ".";
+
+        const beats = Math.max(0.0625, Number(e.beats) || 1);
+        let dashes = 0;
+        if (Math.abs(beats - 1.5) < 0.01) {
+          s += ".";
+        } else {
+          const whole = Math.floor(beats + 0.000001);
+          const fraction = beats - whole;
+          if (Math.abs(fraction) < 0.01) {
+            dashes = Math.max(0, whole - 1);
+          } else {
+            let found = false;
+            for (let slashCount = 0; slashCount <= 8 && !found; slashCount++) {
+              for (const dotted of [false, true]) {
+                const unit = (dotted ? 1.5 : 1) / Math.pow(2, slashCount);
+                if (Math.abs(unit - fraction) < 0.01) {
+                  s += "/".repeat(slashCount) + (dotted ? "." : "");
+                  dashes = whole;
+                  found = true;
+                  break;
+                }
+              }
+            }
+            if (!found) {
+              // The notation has no exact representation for arbitrary decimal beat values.
+              s += ".";
+            }
+          }
         }
+        if (dashes > 0) s += " " + Array(dashes).fill("-").join(" ");
         out.push(s);
-        sum += e.beats;
-        if (sum >= perBar - 0.01) {
+        sum += beats;
+        while (sum >= perBar - 0.01) {
           out.push("|");
-          sum = 0;
+          sum -= perBar;
         }
       }
       if (out[out.length - 1] === "|") out.pop();
       return out.join(" ");
     }
-
     // Seeded PRNG
     function mulberry32(a) {
       return function() {
