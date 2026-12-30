@@ -1980,6 +1980,7 @@ body[data-theme="light"] .cal-cat-pill.is-active {
             <div class="import-tile-title" data-i18n="audioTileTitle">音频 / MIDI / MusicXML</div>
             <p class="import-tile-desc" data-i18n="audioTileDesc">单旋律音频、MIDI 或五线谱软件导出的 MusicXML 效果最佳</p>
             <input id="a2jFile" type="file" accept="audio/*,.mid,.midi,.xml,.musicxml" />
+            <button id="a2jConvertBtn" type="button" class="btn btn-sm" style="margin-top:8px">转换已选音频</button>
           </div>
 
           <div class="import-tile">
@@ -1994,14 +1995,14 @@ body[data-theme="light"] .cal-cat-pill.is-active {
           <button id="a2jUrlBtn" data-i18n="convertUrl" type="button" class="btn btn-primary btn-sm">从链接转换</button>
         </div>
 
-        <p id="a2jScoreStatus" class="text-xs text-[var(--muted-foreground)]" aria-live="polite"><span data-i18n="scoreWaiting">等待选择图片或 PDF…</span></p>
+        <p id="a2jScoreStatus" class="hidden text-xs text-[var(--muted-foreground)]" aria-live="polite">图片/PDF识谱：<span data-i18n="scoreWaiting">等待选择图片或 PDF…</span></p>
         <div id="a2jScorePreview" class="hidden rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 overflow-auto max-h-96"></div>
         <div class="flex flex-wrap gap-2">
           <button id="scoreOcrBtn" type="button" class="hidden btn btn-primary btn-sm" data-i18n="scoreOcr">识别五线谱</button>
           <button id="jianpuOcrBtn" type="button" class="hidden btn btn-sm" data-i18n="jianpuOcr">识别简谱图片</button>
         </div>
 
-        <p id="a2jStatus" class="text-xs text-[var(--muted-foreground)]" aria-live="polite">等待选择音频…</p>
+        <p id="a2jStatus" class="text-xs text-[var(--muted-foreground)]" aria-live="polite">音频/MIDI/MusicXML：等待选择文件…</p>
         <textarea id="a2jOutput" rows="4" spellcheck="false" data-i18n-placeholder="outputPlaceholder" placeholder="转换结果简谱会出现在这里" class="field-textarea field-mono"></textarea>
 
         <div class="flex flex-wrap gap-2">
@@ -3677,11 +3678,12 @@ body[data-theme="light"] .cal-cat-pill.is-active {
       a2jUrlBtn=document.getElementById("a2jUrlBtn"),a2jStatus=document.getElementById("a2jStatus"),
       a2jOutput=document.getElementById("a2jOutput");
     let a2jScoreObjectUrl="", scoreOcrCanvas=null, scoreOcrFile=null;
+    function showScoreStatus(text){ a2jScoreStatus.classList.remove("hidden"); a2jScoreStatus.textContent="图片/PDF识谱："+text; }
     function clearScorePreview(){
       if(a2jScoreObjectUrl){ URL.revokeObjectURL(a2jScoreObjectUrl); a2jScoreObjectUrl=""; }
       a2jScorePreview.replaceChildren();
       a2jScorePreview.classList.add("hidden");
-      scoreOcrCanvas=null; scoreOcrFile=null; scoreOcrBtn.classList.add("hidden"); jianpuOcrBtn.classList.add("hidden");
+      scoreOcrCanvas=null; scoreOcrFile=null; scoreOcrBtn.classList.add("hidden"); jianpuOcrBtn.classList.add("hidden"); a2jScoreStatus.classList.add("hidden");
     }
     function drawScoreImage(source){
       const maxWidth=1800, scale=Math.min(1,maxWidth/(source.width||maxWidth));
@@ -3752,8 +3754,8 @@ body[data-theme="light"] .cal-cat-pill.is-active {
         scoreOcrCanvas=await renderScoreForRecognition(scoreOcrFile);
         const result=recognizeStaffToJianpu(scoreOcrCanvas); a2jOutput.value=result.tokens.join(" ");
         a2jStatus.textContent="图片识谱完成：检测到 "+result.tokens.length+" 个音符（C 大调、等时值初始估计），结果可编辑。";
-        a2jScoreStatus.textContent="识谱完成：已写入下方简谱结果，可编辑后发送到简谱输入演奏。";
-      }catch(e){ a2jScoreStatus.textContent=e.message||"识谱失败，请换一张更清晰的单声部谱面。"; }
+        showScoreStatus("识谱完成：已写入下方简谱结果，可编辑后发送到简谱输入演奏。");
+      }catch(e){ showScoreStatus(e.message||"识谱失败，请换一张更清晰的单声部谱面。"); }
       finally{ scoreOcrBtn.disabled=false; }
     }
     function normalizeJianpuOcrText(text){
@@ -3779,20 +3781,20 @@ body[data-theme="light"] .cal-cat-pill.is-active {
         const result=await worker.recognize(ocrCanvas); await worker.terminate();
         const notation=normalizeJianpuOcrText(result.data.text||"");
         if((notation.match(/[0-7]/g)||[]).length<2) throw new Error("没有识别到足够的简谱数字，请裁剪掉手机界面和多余空白后重试");
-        a2jOutput.value=notation; a2jStatus.textContent="简谱图片识别完成：结果可编辑，点下面按钮发送到简谱输入演奏。"; a2jScoreStatus.textContent="简谱图片识别完成：已提取数字和常用符号。请检查连音、点音和小节线后再播放。";
-      }catch(e){ a2jScoreStatus.textContent=e.message||"简谱图片识别失败，请使用清晰、正向、裁剪后的图片。"; }
+        a2jOutput.value=notation; a2jStatus.textContent="简谱图片识别完成：结果可编辑，点下面按钮发送到简谱输入演奏。"; showScoreStatus("简谱图片识别完成：已提取数字和常用符号。请检查连音、点音和小节线后再播放。");
+      }catch(e){ showScoreStatus(e.message||"简谱图片识别失败，请使用清晰、正向、裁剪后的图片。"); }
       finally{ jianpuOcrBtn.disabled=false; }
     }
-    function scoreOcrStatus(text){ a2jScoreStatus.textContent=text; }
+    function scoreOcrStatus(text){ showScoreStatus(text); }
     a2jScoreFile.addEventListener("change",async()=>{
       const f=a2jScoreFile.files[0];
       clearScorePreview();
       if(!f) return;
       const max=15*1024*1024;
-      if(f.size>max){ a2jScoreStatus.textContent="文件超过 15 MB，请先压缩图片或拆分 PDF。"; a2jScoreFile.value=""; return; }
+      if(f.size>max){ showScoreStatus("文件超过 15 MB，请先压缩图片或拆分 PDF。"); a2jScoreFile.value=""; return; }
       const isPdf=f.type==="application/pdf"||f.name.toLowerCase().endsWith(".pdf");
       const isImage=f.type.startsWith("image/")||/\.(png|jpe?g|gif|webp|svg)$/i.test(f.name);
-      if(!isPdf&&!isImage){ a2jScoreStatus.textContent="暂不支持这种文件格式，请选择图片或 PDF。"; return; }
+      if(!isPdf&&!isImage){ showScoreStatus("暂不支持这种文件格式，请选择图片或 PDF。"); return; }
       a2jScoreObjectUrl=URL.createObjectURL(f);
       const node=isPdf?document.createElement("object"):document.createElement("img");
       node.className=isPdf?"w-full min-h-80":"max-w-full h-auto mx-auto";
@@ -3804,7 +3806,7 @@ body[data-theme="light"] .cal-cat-pill.is-active {
       a2jScorePreview.classList.remove("hidden");
       scoreOcrFile=f; scoreOcrBtn.classList.remove("hidden");
       jianpuOcrBtn.classList.remove("hidden");
-      a2jScoreStatus.textContent=(isPdf?"PDF 预览已加载：":"图片预览已加载：")+f.name+"。点击“识别为简谱”开始本地分析。";
+      showScoreStatus((isPdf?"PDF 预览已加载：":"图片预览已加载：")+f.name+"。点击“识别为简谱”开始本地分析。");
     });
     scoreOcrBtn.addEventListener("click",runScoreOcr);
     jianpuOcrBtn.addEventListener("click",runJianpuOcr);
@@ -3858,22 +3860,27 @@ body[data-theme="light"] .cal-cat-pill.is-active {
         a2jStatus.textContent="音频超过 20 MB，请先压缩或截取较短片段。";
         return;
       }
-      a2jStatus.textContent="正在分析："+label+" …";
-      const ctx=new (window.AudioContext||window.webkitAudioContext)();
+      a2jStatus.textContent="正在读取并解码音频...";
+      let ctx;
+      try{ await ensureAudio(); ctx=audioCtx; }
+      catch(e){ a2jStatus.textContent="音频上下文未能启动，请点页面任意处后重试，或检查浏览器声音权限。"; return; }
       try {
       let audio;
       try{ audio=await ctx.decodeAudioData(arrayBuffer); }
       catch(e){
         a2jStatus.textContent="无法解码这个音频，请换 mp3/wav/m4a 文件重试。";
-        try{ await ctx.close(); }catch(_){ }
         return;
       }
-      if (!Number.isFinite(audio.duration) || audio.duration <= 0 || audio.duration > A2J_MAX_SECONDS) {
-        a2jStatus.textContent="音频需为 1–60 秒的有效单旋律片段。";
-        try{ await ctx.close(); }catch(_){ }
+      if (!Number.isFinite(audio.duration) || audio.duration <= 0) {
+        a2jStatus.textContent="音频时长无效，请换一段有效的单旋律音频重试。";
         return;
       }
-      const sr=audio.sampleRate, ch=audio.getChannelData(0);
+      const truncated=audio.duration>A2J_MAX_SECONDS;
+      const truncateNote=truncated?("音频共 "+Math.round(audio.duration)+" 秒，超过 60 秒，已自动截取前 60 秒分析。"):"";
+      if(truncated) a2jStatus.textContent=truncateNote+"正在分析："+label+" …";
+      else a2jStatus.textContent="正在分析："+label+" …";
+      const sr=audio.sampleRate, chFull=audio.getChannelData(0);
+      const ch=truncated?chFull.slice(0,Math.floor(sr*A2J_MAX_SECONDS)):chFull;
       const frame=Math.floor(sr*0.046), hop=Math.floor(sr*0.023);
       let midis;
       try {
@@ -3881,12 +3888,10 @@ body[data-theme="light"] .cal-cat-pill.is-active {
         midis=await detectA2JMidisInWorker(ch.slice(),sr,frame,hop);
       } catch (err) {
         a2jStatus.textContent="音高分析线程启动失败，请重试或换用较短音频。";
-        try{ await ctx.close(); }catch(_){ }
         return;
       }
       if (!midis.length) {
         a2jStatus.textContent="音频太短，无法分析。";
-        try{ await ctx.close(); }catch(_){ }
         return;
       }
       // median filter (window 5)
@@ -3911,8 +3916,7 @@ body[data-theme="light"] .cal-cat-pill.is-active {
       while(merged.length&&merged[0].midi<0) merged.shift();
       while(merged.length&&merged[merged.length-1].midi<0) merged.pop();
       if(!merged.length){
-        a2jStatus.textContent="没有检测到旋律，请换一段更清晰的单旋律音频。";
-        try{ await ctx.close(); }catch(_){ }
+        a2jStatus.textContent=(truncateNote?truncateNote+" ":"")+"没有检测到旋律，请换一段更清晰的单旋律音频。";
         return;
       }
       // estimate tonic: most common pitch class among long notes -> treat as 1 (C major mapping fallback)
@@ -3948,26 +3952,30 @@ body[data-theme="light"] .cal-cat-pill.is-active {
       }
       // group 8 tokens per line with bar lines every 4 beats approx
       a2jOutput.value=tokens.join(" ");
-      a2jStatus.textContent="转换完成："+merged.filter(s=>s.midi>0).length+" 个音符。结果可编辑，点下面按钮发送到简谱输入演奏。";
-      } finally {
-        try{ await ctx.close(); }catch(_){ }
+      a2jStatus.textContent=(truncateNote?truncateNote+" ":"")+"转换完成："+merged.filter(s=>s.midi>0).length+" 个音符。结果可编辑，点下面按钮发送到简谱输入演奏。";
+      } catch(e){
+        a2jStatus.textContent="音频转换失败："+(e&&e.message?e.message:"未知错误")+"。请换 mp3/wav/m4a 文件重试。";
       }
     }
-    a2jFile.addEventListener("change",async()=>{
-      const f=a2jFile.files[0]; if(!f) return;
+    async function a2jHandleSelectedFile(){
+      const f=a2jFile.files[0];
+      if(!f){ a2jStatus.textContent="请先选择音频 / MIDI / MusicXML 文件，再点「转换已选音频」。"; return; }
+      const name=f.name.toLowerCase();
+      const isMidi=name.endsWith(".mid")||name.endsWith(".midi");
+      const isXml=name.endsWith(".xml")||name.endsWith(".musicxml");
+      a2jStatus.textContent=isMidi?"正在读取并解析 MIDI...":isXml?"正在读取并解析 MusicXML...":"正在读取并解码音频...";
       if (f.size > A2J_MAX_BYTES) {
-        a2jStatus.textContent="音频超过 20 MB，请先压缩或截取较短片段。";
+        a2jStatus.textContent="文件超过 20 MB，请先压缩或截取较短片段。";
         a2jFile.value="";
         return;
       }
-      const name=f.name.toLowerCase();
       try{
-        if(name.endsWith(".mid")||name.endsWith(".midi")){
+        if(isMidi){
           const notes=parseMidi(await f.arrayBuffer());
           if(!notes.length) throw new Error("empty");
           a2jOutput.value=notesToJianpu(notes);
           a2jStatus.textContent="MIDI 转换完成："+notes.filter(n=>n.midi>0).length+" 个音符。点下面按钮发送到简谱输入演奏。";
-        }else if(name.endsWith(".xml")||name.endsWith(".musicxml")){
+        }else if(isXml){
           const notes=parseMusicXml(await f.text());
           if(!notes.length) throw new Error("empty");
           a2jOutput.value=notesToJianpu(notes);
@@ -3981,20 +3989,30 @@ body[data-theme="light"] .cal-cat-pill.is-active {
             +(notes.bpm?"，速度 "+notes.bpm+" BPM":"")
             +"。复杂多声部已取同一时刻的最高音，可在结果中编辑。";
         }else{
-          a2jConvert(await f.arrayBuffer(),f.name);
+          await a2jConvert(await f.arrayBuffer(),f.name);
         }
-      }catch(e){ a2jStatus.textContent="文件解析失败，请确认是标准 MIDI 或 MusicXML 文件。"; }
-    });
+      }catch(e){
+        a2jStatus.textContent=isMidi?"MIDI 解析失败，请确认是标准 MIDI 文件后重试。"
+          :isXml?"MusicXML 解析失败，请确认是标准 MusicXML 文件后重试。"
+          :"音频读取失败，请换 mp3/wav/m4a 文件重试。";
+      }
+    }
+    a2jFile.addEventListener("change",async()=>{ await a2jHandleSelectedFile(); });
+    document.getElementById("a2jConvertBtn").addEventListener("click",async()=>{ await a2jHandleSelectedFile(); });
     a2jUrlBtn.addEventListener("click",async()=>{
       const url=a2jUrl.value.trim(); if(!url){a2jStatus.textContent="请先粘贴音频链接。";return;}
       a2jStatus.textContent="正在下载音频…";
       try{
         const r=await fetch(url); if(!r.ok) throw new Error(r.status);
-        a2jConvert(await r.arrayBuffer(),url);
+        await a2jConvert(await r.arrayBuffer(),url);
       }catch(e){ a2jStatus.textContent="链接读取失败（对方网站可能禁止跨站读取），请下载后改用上传文件。"; }
     });
     document.getElementById("a2jSendBtn").addEventListener("click",()=>{
-      if(!a2jOutput.value.trim()){a2jStatus.textContent="还没有转换结果。";return;}
+      if(!a2jOutput.value.trim()){
+        const cur=a2jStatus.textContent.trim();
+        if(!cur||cur.includes("等待选择")||cur.includes("还没有转换结果")) a2jStatus.textContent="还没有转换结果，请先选择文件转换。";
+        return;
+      }
       jianpuInput.value=a2jOutput.value;
       switchTab("custom");
       if(typeof updateParseSummary==="function") updateParseSummary();
