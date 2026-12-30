@@ -1,4 +1,4 @@
-const CACHE_NAME = "music-box-local-v16";
+const CACHE_NAME = "music-box-local-v17";
 const LOCAL_ASSETS = [
   "./",
   "./index.html",
