@@ -64,9 +64,38 @@ function fromPinyinTokens(tokens,meta){
  meta=meta||{};
  return create({title:meta.title,bpm:meta.bpm,meter:meta.meter,key:meta.key,lyrics:meta.lyrics,source:{app:"pinyin-singing-lab",format:"pinyin-tokens"},notes:(Array.isArray(tokens)?tokens:[]).map(function(t){return{type:t.type==="hold"?"hold":t.type==="rest"?"rest":"note",degree:t.degree==null?null:t.degree,midi:t.midi,slurToMidi:t.slurToMidi,durationBeats:num(t.durationBeats,1),sourceToken:t.raw,accidental:0,octave:0};})});
 }
+function durationSuffix(beats){
+ var whole=Math.floor(beats+1e-8),frac=beats-whole;
+ if(Math.abs(frac)<1e-8)return "-".repeat(Math.max(0,whole-1));
+ if(Math.abs(frac-.5)<1e-8)return (whole===1?"·":"·"+"-".repeat(Math.max(0,whole-1)));
+ if(Math.abs(frac-.75)<1e-8)return "/·"+"-".repeat(whole);
+ for(var i=1;i<=8;i++)if(Math.abs(frac-1/Math.pow(2,i))<1e-8)return "/".repeat(i)+"-".repeat(whole);
+ return "";
+}
+function pitchLabel(pitch){
+ if(!pitch)return "1";
+ return (pitch.accidental===1?"#":pitch.accidental===-1?"b":"")+pitch.degree+(pitch.octave>0?"'".repeat(pitch.octave):pitch.octave<0?",".repeat(-pitch.octave):"");
+}
 function toPinyinTokens(score){
  var v=validate(score);if(!v.valid)throw new Error(v.errors.join(" "));
- return score.notes.map(function(n){return{raw:n.sourceToken||"",type:n.type,midi:n.midi==null?null:n.midi,degree:n.degree,slurToMidi:n.slurToMidi,durationBeats:n.durationBeats};});
+ var out=[];
+ score.notes.forEach(function(n){
+  if(n.type==="hold"){
+   var count=Math.max(1,Math.min(64,Math.round(n.durationBeats)));
+   for(var h=0;h<count;h++)out.push({raw:"-",type:"hold",midi:null,degree:null,slurToMidi:null,durationBeats:1,lyricIndex:n.lyricIndex});
+   return;
+  }
+  if(n.type==="rest"){
+   out.push({raw:"0"+durationSuffix(n.durationBeats),type:"rest",midi:null,degree:null,slurToMidi:null,durationBeats:n.durationBeats,lyricIndex:n.lyricIndex});
+   return;
+  }
+  var pitch=n.degree==null&&n.midi!=null?pitchFromMidi(n.midi):{degree:n.degree||1,accidental:n.accidental||0,octave:n.octave||0};
+  var raw=pitchLabel(pitch);
+  if(n.slurToMidi!=null)raw+="("+pitchLabel(pitchFromMidi(n.slurToMidi))+")";
+  raw+=durationSuffix(n.durationBeats);
+  out.push({raw:raw,type:"note",midi:n.midi==null?null:n.midi,degree:n.degree,slurToMidi:n.slurToMidi==null?null:n.slurToMidi,durationBeats:n.durationBeats,lyricIndex:n.lyricIndex});
+ });
+ return out;
 }
 function serialize(score){var x=create(score),v=validate(x);if(!v.valid)throw new Error(v.errors.join(" "));return JSON.stringify(x,null,2);}
 function parse(text){var x=JSON.parse(String(text)),v=validate(x);if(!v.valid)throw new Error(v.errors.join(" "));return create(x);}
