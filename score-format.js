@@ -89,7 +89,7 @@ function toPinyinTokens(score){
    out.push({raw:"0"+durationSuffix(n.durationBeats),type:"rest",midi:null,degree:null,slurToMidi:null,durationBeats:n.durationBeats,lyricIndex:n.lyricIndex});
    return;
   }
-  var pitch=n.degree==null&&n.midi!=null?pitchFromMidi(n.midi):{degree:n.degree||1,accidental:n.accidental||0,octave:n.octave||0};
+  var pitch=n.midi!=null?pitchFromMidi(n.midi):{degree:n.degree||1,accidental:n.accidental||0,octave:n.octave||0};
   var raw=pitchLabel(pitch);
   if(n.slurToMidi!=null)raw+="("+pitchLabel(pitchFromMidi(n.slurToMidi))+")";
   raw+=durationSuffix(n.durationBeats);
