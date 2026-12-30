@@ -1895,10 +1895,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
         <span data-i18n="libraryTab">曲库</span>
       </button>
       <button data-tab="endless" type="button" role="tab" aria-selected="false" class="tab-btn seg-btn">
-        <span data-i18n="endlessTab">作曲</span>
-      </button>
-      <button data-tab="custom" type="button" role="tab" aria-selected="false" class="tab-btn seg-btn">
-        <span data-i18n="customTab">简谱</span>
+        <span data-i18n="endlessTab">作曲·简谱</span>
       </button>
       <span class="tab-group-separator" aria-hidden="true"></span>
       <button data-tab="audio2jianpu" type="button" role="tab" aria-selected="false" class="tab-btn seg-btn">
@@ -1941,10 +1938,9 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
         </div>
 
         <div id="genPreview" class="code-preview" data-i18n="genPreviewEmpty">点击「换一首」开始即兴演奏</div>
-      </div>
 
-      <!-- Tab 3: Custom Jianpu Editor -->
-      <div id="tab-custom" class="tab-panel hidden" role="tabpanel">
+        <!-- Merged: Custom Jianpu Editor (same page as 作曲) -->
+        <div id="tab-custom" style="border-top:1px solid rgba(128,128,128,.25);margin-top:20px;padding-top:20px">
         <div class="section-top">
           <div>
             <h2 data-i18n="customTitle" class="section-title">简谱输入</h2>
@@ -1992,6 +1988,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
             </div>
           </div>
         </details>
+        </div>
       </div>
 
       <!-- Tab 4: Audio / MIDI / MusicXML / Image OCR to Jianpu -->
@@ -3274,7 +3271,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
       if (currentTrack && currentTrack.score) {
         jianpuInput.value = currentTrack.score;
         updateParseSummary();
-        switchTab("custom");
+        switchTab("endless");
       }
     });
 
@@ -3391,7 +3388,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
       externalImportedTitle = title;
       if (title) nowTitle.textContent = title;
       externalScoreFile.value = "";
-      switchTab("custom");
+      switchTab("endless");
     });
 
     const exportScoreJsonBtn = document.getElementById("exportScoreJsonBtn");
@@ -4000,7 +3997,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
         return;
       }
       jianpuInput.value=a2jOutput.value;
-      switchTab("custom");
+      switchTab("endless");
       if(typeof updateParseSummary==="function") updateParseSummary();
     });
     document.getElementById("a2jCopyBtn").addEventListener("click",async()=>{
@@ -4261,7 +4258,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
         octMid: "中音",
         octHigh: "高音",
         libraryTab: "曲库",
-        endlessTab: "作曲",
+        endlessTab: "作曲·简谱",
         customTab: "简谱",
         audioTab: "识谱",
         voiceTab: "配音",
@@ -4331,7 +4328,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
         octMid: "Mid",
         octHigh: "High",
         libraryTab: "Library",
-        endlessTab: "Compose",
+        endlessTab: "Compose · Notation",
         customTab: "Notation",
         audioTab: "Scan",
         voiceTab: "Voice",
