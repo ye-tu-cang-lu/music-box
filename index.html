@@ -2161,6 +2161,31 @@ body[data-theme="light"] .cal-cat-pill.is-active {
           continue;
         }
         if (/^[1-9]\/[248]$/.test(tok)) continue;  // time signature like 4/4, 3/4, 6/8
+        // Preserve shared-score melisma notation, e.g. 4(5) or #4'(5).
+        const slur = tok.match(/^([#b]?)([1-7])([',_]*?)\\(([#b]?)([1-7])([',_]*)\\)(\\.*)(\\/*)(-*)(\\.*)$/);
+        if (slur) {
+          const semitones = [0, 2, 4, 5, 7, 9, 11];
+          const octaveOf = value => [...value].reduce((sum, ch) => sum + (ch === "'" ? 1 : -1), 0);
+          const accOf = value => value === "#" ? 1 : value === "b" ? -1 : 0;
+          const degree = Number(slur[2]);
+          const targetDegree = Number(slur[5]);
+          const octave = octaveOf(slur[3]);
+          const targetOctave = octaveOf(slur[6]);
+          const accidental = accOf(slur[1]);
+          const targetAccidental = accOf(slur[4]);
+          const slashCount = slur[8].length;
+          const dotCount = slur[7].length + slur[10].length;
+          let beats = 1;
+          if (slashCount) beats /= Math.pow(2, slashCount);
+          if (dotCount) beats *= dotCount === 1 ? 1.5 : 1.75;
+          if (slur[9].length) beats += slur[9].length;
+          events.push({
+            deg: degree, oct: octave, acc: accidental, beats, raw: tok,
+            midi: 60 + semitones[degree - 1] + accidental + octave * 12,
+            slurToMidi: 60 + semitones[targetDegree - 1] + targetAccidental + targetOctave * 12
+          });
+          continue;
+        }
         // Notes pasted without spaces, e.g. 1155 or 5/6/5/4/ or 1'2'3'
         if (!/^([#b]?)([0-7])([',_]*)(\.*)(\/*)(-*)(\.*)$/.test(tok)
             && /^(?:[#b]?[0-7][',_]*\.*\/*-*)+$/.test(tok)) {
@@ -2247,6 +2272,22 @@ body[data-theme="light"] .cal-cat-pill.is-active {
         let s = (e.acc === 1 ? "#" : e.acc === -1 ? "b" : "") + e.deg;
         if (e.oct > 0) s += "'".repeat(e.oct);
         if (e.oct < 0) s += ",".repeat(-e.oct);
+        if (e.slurToMidi != null) {
+          const semitones = [0, 2, 4, 5, 7, 9, 11];
+          const midi = Math.round(e.slurToMidi);
+          const pc = ((midi - 60) % 12 + 12) % 12;
+          const octave = Math.floor((midi - 60) / 12);
+          let best = { degree: 1, accidental: 0, diff: 99 };
+          semitones.forEach((value, index) => {
+            let diff = pc - value;
+            if (diff > 6) diff -= 12;
+            if (diff < -6) diff += 12;
+            if (Math.abs(diff) < Math.abs(best.diff)) best = { degree: index + 1, accidental: diff, diff };
+          });
+          const target = (best.accidental > 0 ? "#" : best.accidental < 0 ? "b" : "") +
+            best.degree + (octave > 0 ? "'".repeat(octave) : octave < 0 ? ",".repeat(-octave) : "");
+          s += "(" + target + ")";
+        }
 
         const beats = Math.max(0.0625, Number(e.beats) || 1);
         let dashes = 0;
