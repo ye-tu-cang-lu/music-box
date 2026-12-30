@@ -4928,7 +4928,6 @@ b.textContent="🎤 唱歌词";
 b.setAttribute("aria-label","朗读导入的歌词");
 b.addEventListener("click",function(){
   try{speechSynthesis.cancel();}catch(e){}
-  if(window.__singSM)window.__singSM.start();
   var chars=l.replace(/[^\\u4e00-\\u9fa5]/g,"").split("");
   window.__singTimers=[];
   chars.forEach(function(ch,i){
