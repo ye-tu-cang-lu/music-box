@@ -331,17 +331,10 @@ input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.1); }
 
 .library-empty { grid-column: 1 / -1; text-align: center; padding: 24px 12px; font-size: 13px; color: var(--muted-foreground); }
 
-.style-grid { display: grid; grid-template-columns: repeat(2, minmax(0px, 1fr)); gap: 10px; }
 
-@media (max-width: 520px) {
-  .style-grid { grid-template-columns: 1fr; }
-}
 
-.style-card { padding: 13px 15px; border-radius: 14px; background: var(--surface-subtle); border: 1.5px solid transparent; text-align: left; display: flex; flex-direction: column; gap: 4px; transition: 0.15s; }
 
-.style-card:hover { background: var(--surface-hover); }
 
-.style-card.is-selected { background: var(--primary-soft); border-color: var(--primary); }
 
 .field-input, .field-textarea { width: 100%; padding: 11px 13px; border-radius: 12px; background: var(--surface-subtle); border: 1px solid var(--border); color: var(--foreground); font-size: 13px; line-height: 1.55; transition: border-color 0.15s, background-color 0.15s; }
 
@@ -1560,7 +1553,7 @@ body {
   border-radius: 16px;
   box-shadow: var(--m3-elev-1);
 }
-.song-card, .style-card, .import-tile, .theme-card {
+.song-card, .import-tile, .theme-card {
   border-radius: 16px;
 }
 
@@ -1910,7 +1903,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
     <section class="card" style="padding-top:18px;padding-bottom:18px;">
       <!-- Tab 1: Unified Song Library -->
       <div id="tab-library" class="tab-panel" role="tabpanel">
-        <div id="songGrid" class="song-grid" hidden></div>
+        <div id="songGrid" class="song-grid"></div>
       </div>
 
       <!-- Tab 2: Endless Procedural Generator -->
@@ -1940,7 +1933,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
         <div id="genPreview" class="code-preview" data-i18n="genPreviewEmpty">点击「换一首」开始即兴演奏</div>
 
         <!-- Merged: Custom Jianpu Editor (same page as 作曲) -->
-        <div id="tab-custom" style="border-top:1px solid rgba(128,128,128,.25);margin-top:20px;padding-top:20px">
+        <div id="tab-custom" style="border-top:1px solid rgba(128,128,128,.25);margin-top:12px;padding-top:12px">
         <div class="section-top">
           <div>
             <h2 data-i18n="customTitle" class="section-title">简谱输入</h2>
@@ -3212,7 +3205,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
       if (!filtered.length) {
         const empty = document.createElement("div");
         empty.className = "library-empty";
-        empty.textContent = currentLanguage === "en" ? "No matching songs" : "未找到匹配的曲目";
+        empty.textContent = currentLanguage === "en" ? "Library is empty — generate a tune in Compose · Notation, or import a score in Transcribe." : "曲库暂无曲目 — 到「作曲·简谱」生成一首，或在「识谱」导入曲谱。";
         songGrid.appendChild(empty);
         return;
       }
@@ -4341,7 +4334,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
         newMelody: "New",
         autoContinue: "Auto-generate next melody",
         sendToEdit: "Edit in Notation",
-        genPreviewEmpty: "Pick a style or click New to start improvising",
+        genPreviewEmpty: "Click New tune to start improvising",
         customTitle: "Numbered Notation",
         customDescription: "Paste jianpu notation to play live or export WAV",
         clearBtn: "Clear",
