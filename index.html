@@ -1982,8 +1982,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
         <p id="a2jScoreStatus" class="hidden text-xs text-[var(--muted-foreground)]" aria-live="polite">图片/PDF识谱：<span data-i18n="scoreWaiting">等待选择图片或 PDF…</span></p>
         <div id="a2jScorePreview" class="hidden rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 overflow-auto max-h-96"></div>
         <div class="flex flex-wrap gap-2">
-          <button id="scoreOcrBtn" type="button" class="hidden btn btn-primary btn-sm" data-i18n="scoreOcr">识别五线谱</button>
-          <button id="jianpuOcrBtn" type="button" class="hidden btn btn-sm" data-i18n="jianpuOcr">识别简谱图片</button>
+          <button id="scoreOcrBtn" type="button" class="hidden btn btn-primary btn-sm" data-i18n="scoreOcr">识别为简谱（自动判断五线谱/简谱）</button>
         </div>
 
         <p id="a2jStatus" class="text-xs text-[var(--muted-foreground)]" aria-live="polite">音频/MIDI/MusicXML：等待选择文件…</p>
@@ -3531,7 +3530,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
     const a2jFile=document.getElementById("a2jFile"),a2jScoreFile=document.getElementById("a2jScoreFile"),
       a2jScoreStatus=document.getElementById("a2jScoreStatus"),a2jScorePreview=document.getElementById("a2jScorePreview"),
       scoreOcrBtn=document.getElementById("scoreOcrBtn"),
-      jianpuOcrBtn=document.getElementById("jianpuOcrBtn"),
+      jianpuOcrBtn=document.getElementById("scoreOcrBtn"),
       a2jUrl=document.getElementById("a2jUrl"),
       a2jUrlBtn=document.getElementById("a2jUrlBtn"),a2jStatus=document.getElementById("a2jStatus"),
       a2jOutput=document.getElementById("a2jOutput");
@@ -3613,7 +3612,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
         const result=recognizeStaffToJianpu(scoreOcrCanvas); a2jOutput.value=result.tokens.join(" ");
         a2jStatus.textContent="图片识谱完成：检测到 "+result.tokens.length+" 个音符（C 大调、等时值初始估计），结果可编辑。";
         showScoreStatus("识谱完成：已写入下方简谱结果，可编辑后发送到简谱输入演奏。");
-      }catch(e){ showScoreStatus(e.message||"识谱失败，请换一张更清晰的单声部谱面。"); }
+      }catch(e){ scoreOcrStatus("未检测到五线谱，改按简谱图片识别…"); await runJianpuOcr(); }
       finally{ scoreOcrBtn.disabled=false; }
     }
     function normalizeJianpuOcrText(text){
@@ -3667,7 +3666,6 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
       showScoreStatus((isPdf?"PDF 预览已加载：":"图片预览已加载：")+f.name+"。点击“识别为简谱”开始本地分析。");
     });
     scoreOcrBtn.addEventListener("click",runScoreOcr);
-    jianpuOcrBtn.addEventListener("click",runJianpuOcr);
     function a2jPitch(buf,sr){
       let rms=0; for(let i=0;i<buf.length;i++) rms+=buf[i]*buf[i];
       rms=Math.sqrt(rms/buf.length); if(rms<0.01) return -1;
@@ -4159,7 +4157,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
         scoreTitle: "图片 / PDF 曲谱识别（实验）",
         scoreFormats: "支持 PNG / JPG / SVG / PDF，不超过 15 MB",
         scoreWaiting: "等待选择图片或 PDF…",
-        scoreOcr: "识别五线谱",
+        scoreOcr: "识别为简谱（自动判断五线谱/简谱）",
         jianpuOcr: "识别简谱图片",
         urlPlaceholder: "或粘贴音频直链（mp3 / wav / m4a…）",
         convertUrl: "从链接转换",
@@ -4229,7 +4227,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
         scoreTitle: "Image / PDF Recognition (Beta)",
         scoreFormats: "PNG / JPG / SVG / PDF, up to 15 MB",
         scoreWaiting: "Waiting for an image or PDF…",
-        scoreOcr: "Recognize staff",
+        scoreOcr: "Recognize notation (auto staff/numbered)",
         jianpuOcr: "Recognize notation",
         urlPlaceholder: "Or paste a direct audio URL (mp3 / wav / m4a…)",
         convertUrl: "Convert URL",
@@ -4258,7 +4256,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
       filterAll:"全部",filterClassic:"經典",filterScore:"簡譜庫",searchPlaceholder:"搜尋曲名…",endlessTitle:"演算法即興作曲",endlessDescription:"依照調式與和弦即時生成不重複旋律",newMelody:"換一首",autoContinue:"播放完自動續播新旋律",sendToEdit:"傳送至簡譜編輯",genPreviewEmpty:"點擊「換一首」開始即興演奏",
       customTitle:"簡譜輸入",customDescription:"貼上數字簡譜即可演奏，也可匯出 WAV",clearBtn:"清空",playCustom:"播放這段簡譜",importExtSummary:"匯入本機 TXT / JSON 或外部簡譜",
       audioTitle:"音訊 / 樂譜轉簡譜",audioSubtitle:"全部在瀏覽器本機完成，檔案不會上傳",audioTileTitle:"音訊 / MIDI / MusicXML",audioTileDesc:"單旋律音訊、MIDI 或五線譜軟體匯出的 MusicXML 效果最佳",
-      scoreTitle:"圖片 / PDF 樂譜辨識（實驗）",scoreFormats:"支援 PNG / JPG / SVG / PDF，不超過 15 MB",scoreWaiting:"等待選擇圖片或 PDF…",scoreOcr:"辨識五線譜",jianpuOcr:"辨識簡譜圖片",
+      scoreTitle:"圖片 / PDF 樂譜辨識（實驗）",scoreFormats:"支援 PNG / JPG / SVG / PDF，不超過 15 MB",scoreWaiting:"等待選擇圖片或 PDF…",scoreOcr:"識別為簡譜（自動判斷五線譜/簡譜）",jianpuOcr:"辨識簡譜圖片",
       urlPlaceholder:"或貼上音訊直連（mp3 / wav / m4a…）",convertUrl:"從連結轉換",outputPlaceholder:"轉換結果簡譜會顯示在這裡",sendToEditor:"傳送至簡譜輸入演奏",copyJianpu:"複製簡譜",
       voiceTitle:"為每個音階配音",voiceDescription:"錄下 1–7 的聲音，開啟「人聲哼唱」後生效（僅儲存在本機瀏覽器）",voiceQuickEnable:"啟用人聲",
       shareSite: "分享拾光", author: "作者 X", telegram: "Telegram 頻道",shareCopied:"連結已複製",shareFailed:"分享失敗，請手動複製網址",publicGuestbookTitle:"公開留言（GitHub）",publicGuestbookDescription:"公開留言會發布到 GitHub Issues，需登入 GitHub。",
@@ -4271,7 +4269,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
       filterAll:"すべて",filterClassic:"クラシック",filterScore:"数字譜",searchPlaceholder:"曲名を検索…",endlessTitle:"アルゴリズム即興作曲",endlessDescription:"音階とコード進行から変化に富む旋律を生成",newMelody:"新しい曲",autoContinue:"再生後に新しい旋律を自動再生",sendToEdit:"数字譜エディターへ送る",genPreviewEmpty:"「新しい曲」を押して即興演奏を開始",
       customTitle:"数字譜入力",customDescription:"数字譜を貼り付けて演奏、WAVとして書き出せます",clearBtn:"クリア",playCustom:"この数字譜を再生",importExtSummary:"TXT / JSON または外部の数字譜を読み込む",
       audioTitle:"音声 / 楽譜から数字譜へ",audioSubtitle:"処理はブラウザー内で完結し、ファイルはアップロードされません",audioTileTitle:"音声 / MIDI / MusicXML",audioTileDesc:"単旋律音声、MIDI、楽譜ソフトから書き出したMusicXMLに最適",
-      scoreTitle:"画像 / PDF 楽譜認識（実験）",scoreFormats:"PNG / JPG / SVG / PDF、15 MB以下",scoreWaiting:"画像またはPDFを選択してください…",scoreOcr:"五線譜を認識",jianpuOcr:"数字譜画像を認識",
+      scoreTitle:"画像 / PDF 楽譜認識（実験）",scoreFormats:"PNG / JPG / SVG / PDF、15 MB以下",scoreWaiting:"画像またはPDFを選択してください…",scoreOcr:"数字譜に変換（自動判定）",jianpuOcr:"数字譜画像を認識",
       urlPlaceholder:"または音声の直接URLを貼り付け（mp3 / wav / m4a…）",convertUrl:"URLから変換",outputPlaceholder:"変換された数字譜がここに表示されます",sendToEditor:"数字譜エディターに送る",copyJianpu:"数字譜をコピー",
       voiceTitle:"音階ごとのカスタム音声",voiceDescription:"1～7の音声を録音し、「ボイスハミング」を有効にすると使用できます（このブラウザー内のみ保存）",voiceQuickEnable:"音声を有効にする",
       shareSite: "拾光を共有", author: "作者 X", telegram: "Telegram チャンネル",shareCopied:"リンクをコピーしました",shareFailed:"共有に失敗しました。URLを手動でコピーしてください",publicGuestbookTitle:"公開ゲストブック（GitHub）",publicGuestbookDescription:"投稿はGitHub Issuesに公開されます。GitHubへのログインが必要です。",
@@ -4284,7 +4282,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
       filterAll:"전체",filterClassic:"클래식",filterScore:"숫자 악보",searchPlaceholder:"곡 제목 검색…",endlessTitle:"알고리즘 즉흥 작곡",endlessDescription:"음계와 코드 진행을 바탕으로 다양한 멜로디 생성",newMelody:"새 곡",autoContinue:"재생이 끝나면 새 멜로디 자동 재생",sendToEdit:"숫자 악보 편집기로 보내기",genPreviewEmpty:"‘새 곡’을 눌러 즉흥 연주를 시작하세요",
       customTitle:"숫자 악보 입력",customDescription:"숫자 악보를 붙여넣어 연주하거나 WAV로 내보내세요",clearBtn:"지우기",playCustom:"이 악보 재생",importExtSummary:"로컬 TXT / JSON 또는 외부 악보 가져오기",
       audioTitle:"오디오 / 악보를 숫자 악보로 변환",audioSubtitle:"브라우저에서 로컬 처리되며 파일은 업로드되지 않습니다",audioTileTitle:"오디오 / MIDI / MusicXML",audioTileDesc:"단선율 오디오, MIDI 또는 악보 프로그램에서 내보낸 MusicXML 권장",
-      scoreTitle:"이미지 / PDF 악보 인식（실험）",scoreFormats:"PNG / JPG / SVG / PDF, 최대 15 MB",scoreWaiting:"이미지 또는 PDF를 선택하세요…",scoreOcr:"오선보 인식",jianpuOcr:"숫자 악보 이미지 인식",
+      scoreTitle:"이미지 / PDF 악보 인식（실험）",scoreFormats:"PNG / JPG / SVG / PDF, 최대 15 MB",scoreWaiting:"이미지 또는 PDF를 선택하세요…",scoreOcr:"숫자 악보로 인식 (자동 판별)",jianpuOcr:"숫자 악보 이미지 인식",
       urlPlaceholder:"또는 오디오 직접 URL 붙여넣기（mp3 / wav / m4a…）",convertUrl:"URL에서 변환",outputPlaceholder:"변환된 숫자 악보가 여기에 표시됩니다",sendToEditor:"숫자 악보 편집기로 보내기",copyJianpu:"악보 복사",
       voiceTitle:"음계별 사용자 음성",voiceDescription:"1–7 음성을 녹음하고 ‘보컬 허밍’을 켜면 사용됩니다（이 브라우저에만 저장）",voiceQuickEnable:"음성 사용",
       shareSite: "拾光 공유", author: "작성자 X", telegram: "Telegram 채널",shareCopied:"링크가 복사되었습니다",shareFailed:"공유에 실패했습니다. URL을 직접 복사하세요",publicGuestbookTitle:"공개 방명록（GitHub）",publicGuestbookDescription:"메시지는 GitHub Issues에 공개됩니다. GitHub 로그인이 필요합니다.",
