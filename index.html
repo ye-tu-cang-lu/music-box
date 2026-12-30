@@ -1696,7 +1696,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
 .shiguang-footer a:hover,.shiguang-footer button:hover{color:var(--primary)}
 .shiguang-footer #shareStatus{font-size:11px}
 .tab-group-separator{flex:0 0 1px;height:20px;margin:0 3px;background:var(--border-strong);align-self:center}
-@media(max-width:520px){.shiguang-footer{gap:12px 14px;margin-top:20px}.tab-group-separator{margin:0 1px}}
+@media(max-width:520px){.tab-group-separator{margin:0 1px}}
 </style>
 </head>
 <body>
@@ -2047,15 +2047,10 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
 
     <!-- Footer: aligned with Shiguang homepage -->
     <footer class="app-footer shiguang-footer">
-      <button class="footer-link-btn" data-i18n="shareSite" id="shareSiteBtn" type="button">分享拾光</button>
+      <button id="shareSiteBtn" type="button" data-i18n="shareSite">分享拾光</button>
       <span aria-live="polite" id="shareStatus"></span>
-      <a href="https://ye-tu-cang-lu.github.io/shiguang/">拾光主页</a>
-      <a href="https://ye-tu-cang-lu.github.io/image-to-braille/">图片字符艺术</a>
-      <a href="https://ye-tu-cang-lu.github.io/python-compiler/">Python 编译器</a>
-      <a href="https://ye-tu-cang-lu.github.io/pinyin-singing-lab/">拼音唱词实验室</a>
-      <button class="footer-link-btn" data-i18n="openPublicGuestbook" id="openGithubGuestbookBtn" type="button">公开留言</button>
-      <a href="https://x.com/Nokia_users" target="_blank" rel="noopener noreferrer">作者 X</a>
-      <a href="https://t.me/YeTuCangLuHub" target="_blank" rel="noopener noreferrer">Telegram 频道</a>
+      <a href="https://x.com/Nokia_users" target="_blank" rel="noopener noreferrer" data-i18n="author">作者 X</a>
+      <a href="https://t.me/YeTuCangLuHub" target="_blank" rel="noopener noreferrer" data-i18n="telegram">Telegram 频道</a>
     </footer>
 
     <!-- Collapsible Public Guestbook -->
@@ -4228,7 +4223,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
         voiceTitle: "为每个音阶配音",
         voiceDescription: "录下 1–7 你的声音，开启「人声哼唱」后生效（仅存本地浏览器）",
         voiceQuickEnable: "启用人声",
-        shareSite: "分享网站",
+        shareSite: "分享拾光", author: "作者 X", telegram: "Telegram 频道",
         shareCopied: "链接已复制",
         shareFailed: "分享失败，请手动复制网址",
         publicGuestbookTitle: "公开留言（GitHub）",
@@ -4298,7 +4293,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
         voiceTitle: "Custom Voice Per Note",
         voiceDescription: "Record 1–7 in your own voice (stored locally in browser)",
         voiceQuickEnable: "Enable voice",
-        shareSite: "Share",
+        shareSite: "Share Shiguang", author: "Author on X", telegram: "Telegram Channel",
         shareCopied: "Link copied",
         shareFailed: "Sharing failed; copy URL manually",
         publicGuestbookTitle: "Public Guestbook (GitHub)",
@@ -4320,7 +4315,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
       scoreTitle:"圖片 / PDF 樂譜辨識（實驗）",scoreFormats:"支援 PNG / JPG / SVG / PDF，不超過 15 MB",scoreWaiting:"等待選擇圖片或 PDF…",scoreOcr:"辨識五線譜",jianpuOcr:"辨識簡譜圖片",
       urlPlaceholder:"或貼上音訊直連（mp3 / wav / m4a…）",convertUrl:"從連結轉換",outputPlaceholder:"轉換結果簡譜會顯示在這裡",sendToEditor:"傳送至簡譜輸入演奏",copyJianpu:"複製簡譜",
       voiceTitle:"為每個音階配音",voiceDescription:"錄下 1–7 的聲音，開啟「人聲哼唱」後生效（僅儲存在本機瀏覽器）",voiceQuickEnable:"啟用人聲",
-      shareSite:"分享網站",shareCopied:"連結已複製",shareFailed:"分享失敗，請手動複製網址",publicGuestbookTitle:"公開留言（GitHub）",publicGuestbookDescription:"公開留言會發布到 GitHub Issues，需登入 GitHub。",
+      shareSite: "分享拾光", author: "作者 X", telegram: "Telegram 頻道",shareCopied:"連結已複製",shareFailed:"分享失敗，請手動複製網址",publicGuestbookTitle:"公開留言（GitHub）",publicGuestbookDescription:"公開留言會發布到 GitHub Issues，需登入 GitHub。",
       openPublicGuestbook:"公開留言",closePublicGuestbook:"收起留言",followOnX:"作者：",switchLangAria:"選擇介面語言",statusStopped:"已停止",statusPaused:"已暫停",libraryEmpty:"曲庫目前沒有歌曲，可建立新曲或匯入簡譜",notesBeats:"個音符 · 共"
     };
     translations.ja = {
@@ -4333,7 +4328,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
       scoreTitle:"画像 / PDF 楽譜認識（実験）",scoreFormats:"PNG / JPG / SVG / PDF、15 MB以下",scoreWaiting:"画像またはPDFを選択してください…",scoreOcr:"五線譜を認識",jianpuOcr:"数字譜画像を認識",
       urlPlaceholder:"または音声の直接URLを貼り付け（mp3 / wav / m4a…）",convertUrl:"URLから変換",outputPlaceholder:"変換された数字譜がここに表示されます",sendToEditor:"数字譜エディターに送る",copyJianpu:"数字譜をコピー",
       voiceTitle:"音階ごとのカスタム音声",voiceDescription:"1～7の音声を録音し、「ボイスハミング」を有効にすると使用できます（このブラウザー内のみ保存）",voiceQuickEnable:"音声を有効にする",
-      shareSite:"サイトを共有",shareCopied:"リンクをコピーしました",shareFailed:"共有に失敗しました。URLを手動でコピーしてください",publicGuestbookTitle:"公開ゲストブック（GitHub）",publicGuestbookDescription:"投稿はGitHub Issuesに公開されます。GitHubへのログインが必要です。",
+      shareSite: "拾光を共有", author: "作者 X", telegram: "Telegram チャンネル",shareCopied:"リンクをコピーしました",shareFailed:"共有に失敗しました。URLを手動でコピーしてください",publicGuestbookTitle:"公開ゲストブック（GitHub）",publicGuestbookDescription:"投稿はGitHub Issuesに公開されます。GitHubへのログインが必要です。",
       openPublicGuestbook:"ゲストブックを開く",closePublicGuestbook:"閉じる",followOnX:"作者：",switchLangAria:"表示言語を選択",statusStopped:"停止中",statusPaused:"一時停止",libraryEmpty:"曲がありません。新しい曲を作成するか数字譜を読み込んでください",notesBeats:"音 · "
     };
     translations.ko = {
@@ -4346,7 +4341,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
       scoreTitle:"이미지 / PDF 악보 인식（실험）",scoreFormats:"PNG / JPG / SVG / PDF, 최대 15 MB",scoreWaiting:"이미지 또는 PDF를 선택하세요…",scoreOcr:"오선보 인식",jianpuOcr:"숫자 악보 이미지 인식",
       urlPlaceholder:"또는 오디오 직접 URL 붙여넣기（mp3 / wav / m4a…）",convertUrl:"URL에서 변환",outputPlaceholder:"변환된 숫자 악보가 여기에 표시됩니다",sendToEditor:"숫자 악보 편집기로 보내기",copyJianpu:"악보 복사",
       voiceTitle:"음계별 사용자 음성",voiceDescription:"1–7 음성을 녹음하고 ‘보컬 허밍’을 켜면 사용됩니다（이 브라우저에만 저장）",voiceQuickEnable:"음성 사용",
-      shareSite:"웹사이트 공유",shareCopied:"링크가 복사되었습니다",shareFailed:"공유에 실패했습니다. URL을 직접 복사하세요",publicGuestbookTitle:"공개 방명록（GitHub）",publicGuestbookDescription:"메시지는 GitHub Issues에 공개됩니다. GitHub 로그인이 필요합니다.",
+      shareSite: "拾光 공유", author: "작성자 X", telegram: "Telegram 채널",shareCopied:"링크가 복사되었습니다",shareFailed:"공유에 실패했습니다. URL을 직접 복사하세요",publicGuestbookTitle:"공개 방명록（GitHub）",publicGuestbookDescription:"메시지는 GitHub Issues에 공개됩니다. GitHub 로그인이 필요합니다.",
       openPublicGuestbook:"방명록 열기",closePublicGuestbook:"방명록 닫기",followOnX:"작성자: ",switchLangAria:"인터페이스 언어 선택",statusStopped:"정지",statusPaused:"일시정지",libraryEmpty:"곡이 없습니다. 새 곡을 만들거나 숫자 악보를 가져오세요",notesBeats:"개 음표 · "
     };
     Object.assign(translations.zh,{filterAll:"全部",filterClassic:"经典",filterScore:"简谱库",statusStopped:"已停止",statusPaused:"已暂停",libraryEmpty:"曲库暂无歌曲，可创建新曲或导入简谱",notesBeats:"个音符 · 共"});
@@ -4500,7 +4495,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
     const publicGuestbookBtn = document.getElementById("openGithubGuestbookBtn");
     const publicGuestbookCard = document.getElementById("publicGuestbookCard");
     const publicGuestbook = document.getElementById("githubGuestbook");
-    publicGuestbookBtn.addEventListener("click", () => {
+    if (publicGuestbookBtn) publicGuestbookBtn.addEventListener("click", () => {
       const dict = translations[currentLanguage];
       if (!publicGuestbook.dataset.loaded) {
         publicGuestbookCard.classList.remove("hidden");
