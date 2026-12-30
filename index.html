@@ -4351,6 +4351,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
     };
     Object.assign(translations.zh,{filterAll:"全部",filterClassic:"经典",filterScore:"简谱库",statusStopped:"已停止",statusPaused:"已暂停",libraryEmpty:"曲库暂无歌曲，可创建新曲或导入简谱",notesBeats:"个音符 · 共"});
     Object.assign(translations.en,{filterAll:"All",filterClassic:"Classics",filterScore:"Scores",statusStopped:"Stopped",statusPaused:"Paused",libraryEmpty:"No songs yet. Create a tune or import notation.",notesBeats:"notes · "});
+    Object.assign(translations["zh-TW"],{samplesWaiting:"已就緒",statusStopped:"已停止",statusPaused:"已暫停",libraryEmpty:"曲庫目前沒有歌曲，可建立新曲或匯入簡譜",notesBeats:"個音符 · 共"});
     try { const saved = localStorage.getItem("shiguang-language") || localStorage.getItem("music-box-language"); if (saved && translations[saved]) currentLanguage = saved; } catch (e) {}
 
     function applyLanguage(lang) {
