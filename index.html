@@ -1697,6 +1697,14 @@ a.home-link{display:inline-flex;align-items:center;justify-content:center;min-he
 a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
 @media(max-width:520px){.app-shell{padding-top:0;gap:10px}.brand-title{font-size:30px}.brand-subtitle{font-size:10px}.header-actions{gap:5px}.icon-pill{height:32px;padding:0 10px}.status-pill{display:none}.card{padding:14px}.keyboard-card{padding:12px}.keyboard-row{gap:4px}.keyboard-row button{height:56px}.now-title{font-size:18px}}
 </style>
+<style id="shiguang-footer-and-navigation">
+.shiguang-footer{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:15px;margin:25px 0 0;padding:0 4px;color:var(--muted-foreground);font-size:12px;line-height:1.6}
+.shiguang-footer a,.shiguang-footer button{color:inherit;text-decoration:none;background:none;border:0;padding:0;min-height:0;font:inherit;box-shadow:none;border-radius:0}
+.shiguang-footer a:hover,.shiguang-footer button:hover{color:var(--primary)}
+.shiguang-footer #shareStatus{font-size:11px}
+.tab-group-separator{flex:0 0 1px;height:20px;margin:0 3px;background:var(--border-strong);align-self:center}
+@media(max-width:520px){.shiguang-footer{gap:12px 14px;margin-top:20px}.tab-group-separator{margin:0 1px}}
+</style>
 </head>
 <body>
 <main class="app-shell">
@@ -1892,6 +1900,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
       <button data-tab="custom" type="button" role="tab" aria-selected="false" class="tab-btn seg-btn">
         <span data-i18n="customTab">简谱</span>
       </button>
+      <span class="tab-group-separator" aria-hidden="true"></span>
       <button data-tab="audio2jianpu" type="button" role="tab" aria-selected="false" class="tab-btn seg-btn">
         <span data-i18n="audioTab">识谱</span>
       </button>
@@ -2052,17 +2061,18 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
       </div>
     </section>
 
-    <!-- Footer -->
-    <footer class="app-footer">
-<button class="footer-link-btn" data-i18n="shareSite" id="shareSiteBtn" type="button">分享网站</button>
-<span aria-live="polite" class="text-xs" id="shareStatus"></span>
-<span>·</span>
-<button class="footer-link-btn" data-i18n="openPublicGuestbook" id="openGithubGuestbookBtn" type="button">公开留言</button>
-<span>·</span>
-<span class="footer-x-wrap"><span data-i18n="followOnX">作者：</span><a class="footer-x-link" href="https://x.com/Nokia_users" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" fill="currentColor" viewbox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg><span>@Nokia_users</span></a></span>
-<span>·</span>
-<a class="footer-x-link" href="https://t.me/YeTuCangLuHub" rel="noopener noreferrer" target="_blank">Telegram 頻道</a>
-</footer>
+    <!-- Footer: aligned with Shiguang homepage -->
+    <footer class="app-footer shiguang-footer">
+      <button class="footer-link-btn" data-i18n="shareSite" id="shareSiteBtn" type="button">分享拾光</button>
+      <span aria-live="polite" id="shareStatus"></span>
+      <a href="https://ye-tu-cang-lu.github.io/shiguang/">拾光主页</a>
+      <a href="https://ye-tu-cang-lu.github.io/image-to-braille/">图片字符艺术</a>
+      <a href="https://ye-tu-cang-lu.github.io/python-compiler/">Python 编译器</a>
+      <a href="https://ye-tu-cang-lu.github.io/pinyin-singing-lab/">拼音唱词实验室</a>
+      <button class="footer-link-btn" data-i18n="openPublicGuestbook" id="openGithubGuestbookBtn" type="button">公开留言</button>
+      <a href="https://x.com/Nokia_users" target="_blank" rel="noopener noreferrer">作者 X</a>
+      <a href="https://t.me/YeTuCangLuHub" target="_blank" rel="noopener noreferrer">Telegram 频道</a>
+    </footer>
 
     <!-- Collapsible Public Guestbook -->
     <section id="publicGuestbookCard" class="card guestbook-card hidden">
@@ -5007,7 +5017,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
   </script>
-<div id="unified-footer" style="text-align:center;margin:16px 8px;font-size:14px;line-height:2"><a href="https://ye-tu-cang-lu.github.io/shiguang/">🏠 拾光主页</a> · <a href="https://ye-tu-cang-lu.github.io/image-to-braille/">⠿ 图片转盲文</a> · <a href="https://ye-tu-cang-lu.github.io/python-compiler/">🐍 编译器</a> · <a href="https://ye-tu-cang-lu.github.io/pinyin-singing-lab/">🎤 拼音实验室</a> · 作者 <a href="https://x.com/Nokia_users">@Nokia_users</a> · <a href="https://t.me/YeTuCangLuHub">Telegram 频道</a> · <a href="https://github.com/ye-tu-cang-lu/music-box/issues">意见反馈</a></div><script>(function(){var s=new URLSearchParams(location.search).get("score");if(s){setTimeout(function(){var ta=document.getElementById("jianpuInput");if(ta){ta.value=s;ta.dispatchEvent(new Event("input",{bubbles:true}));var pc=document.getElementById("playCustomBtn");if(pc)pc.click();window.scrollTo(0,0);}},800);}})();</script><script>(function(){var l=new URLSearchParams(location.search).get("lyrics");if(l){var d=document.createElement("div");d.style.cssText="margin:12px;padding:16px;border-radius:16px;background:rgba(28,28,34,.9);color:#fff;font-size:18px;line-height:1.8;white-space:pre-wrap;text-align:center";d.id="lyricsBox";d.textContent="🎤 "+l;document.body.insertBefore(d,document.body.firstChild);}})();</script><script>(function(){
+<script>(function(){var s=new URLSearchParams(location.search).get("score");if(s){setTimeout(function(){var ta=document.getElementById("jianpuInput");if(ta){ta.value=s;ta.dispatchEvent(new Event("input",{bubbles:true}));var pc=document.getElementById("playCustomBtn");if(pc)pc.click();window.scrollTo(0,0);}},800);}})();</script><script>(function(){var l=new URLSearchParams(location.search).get("lyrics");if(l){var d=document.createElement("div");d.style.cssText="margin:12px;padding:16px;border-radius:16px;background:rgba(28,28,34,.9);color:#fff;font-size:18px;line-height:1.8;white-space:pre-wrap;text-align:center";d.id="lyricsBox";d.textContent="🎤 "+l;document.body.insertBefore(d,document.body.firstChild);}})();</script><script>(function(){
 var l=new URLSearchParams(location.search).get("lyrics");
 if(!l)return;
 var b=document.createElement("button");
