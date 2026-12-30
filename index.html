@@ -4120,7 +4120,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
         sampleLayer: "原声采样",
         voiceLayer: "人声哼唱 / 自定义配音",
         suonaLayer: "唢呐旋律",
-        loopLayer: "循环 / 曲库连播",
+        loopLayer: "循环播放",
         harmonyLayer: "和声伴奏",
         guitarLayer: "吉他伴奏",
         beatLayer: "轻节拍（木鱼 / 沙锤）",
@@ -4179,7 +4179,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
       },
       en: {
         title: "Music Box",
-        tagline: "Samples · Library · Compose · Notation",
+        tagline: "Samples · Notation",
         samplesWaiting: "Ready",
         exportWav: "Export WAV",
         soundSettings: "Sound",
@@ -4251,7 +4251,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
 
     translations["zh-TW"] = {...translations.zh,
       title:"七音階音樂盒",tagline:"原聲取樣 · 簡譜直彈",exportWav:"匯出 WAV",soundSettings:"聲音",tempoLabel:"速度 BPM",reverbLabel:"空間混響",
-      groupLead:"主音與人聲",groupBacking:"和聲與節奏",sampleLayer:"原聲取樣",voiceLayer:"人聲哼唱 / 自訂配音",suonaLayer:"嗩吶旋律",loopLayer:"循環 / 曲庫連播",harmonyLayer:"和聲伴奏",guitarLayer:"吉他伴奏",beatLayer:"輕節拍（木魚 / 沙鈴）",drumLayer:"鼓聲",
+      groupLead:"主音與人聲",groupBacking:"和聲與節奏",sampleLayer:"原聲取樣",voiceLayer:"人聲哼唱 / 自訂配音",suonaLayer:"嗩吶旋律",loopLayer:"循環播放",harmonyLayer:"和聲伴奏",guitarLayer:"吉他伴奏",beatLayer:"輕節拍（木魚 / 沙鈴）",drumLayer:"鼓聲",
       keyboardTitle:"原聲取樣鍵盤",keyboardHint:"點擊或按 1–7 / A–J",octLow:"低音",octMid:"中音",octHigh:"高音",libraryTab:"曲庫",endlessTab:"簡譜",customTab:"簡譜",audioTab:"識譜",voiceTab:"配音",
       filterAll:"全部",filterClassic:"經典",filterScore:"簡譜庫",searchPlaceholder:"搜尋曲名…",endlessTitle:"演算法即興作曲",endlessDescription:"依照調式與和弦即時生成不重複旋律",newMelody:"換一首",autoContinue:"播放完自動續播新旋律",sendToEdit:"傳送至簡譜編輯",genPreviewEmpty:"點擊「換一首」開始即興演奏",
       customTitle:"簡譜輸入",customDescription:"貼上數字簡譜即可演奏，也可匯出 WAV",clearBtn:"清空",playCustom:"播放這段簡譜",importExtSummary:"匯入本機 TXT / JSON 或外部簡譜",
@@ -4276,7 +4276,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
       openPublicGuestbook:"ゲストブックを開く",closePublicGuestbook:"閉じる",followOnX:"作者：",switchLangAria:"表示言語を選択",statusStopped:"停止中",statusPaused:"一時停止",libraryEmpty:"曲がありません。新しい曲を作成するか数字譜を読み込んでください",notesBeats:"音 · "
     };
     translations.ko = {
-      title:"7음계 뮤직박스",tagline:"샘플 음원 · 곡 라이브러리 · 작곡 · 숫자 악보 연주",samplesWaiting:"준비 완료",exportWav:"WAV 내보내기",soundSettings:"사운드",tempoLabel:"템포 BPM",reverbLabel:"리버브",
+      title:"7음계 뮤직박스",tagline:"샘플 음원 · 숫자 악보 연주",samplesWaiting:"준비 완료",exportWav:"WAV 내보내기",soundSettings:"사운드",tempoLabel:"템포 BPM",reverbLabel:"리버브",
       groupLead:"멜로디와 보컬",groupBacking:"화음과 리듬",sampleLayer:"원본 샘플",voiceLayer:"허밍 / 사용자 음성",suonaLayer:"수오나 멜로디",loopLayer:"반복 / 자동 다음 곡",harmonyLayer:"화음 반주",guitarLayer:"기타 반주",beatLayer:"가벼운 박자（목어 / 셰이커）",drumLayer:"드럼",
       keyboardTitle:"샘플 키보드",keyboardHint:"클릭하거나 1–7 / A–J 누르기",octLow:"저음",octMid:"중음",octHigh:"고음",libraryTab:"곡 라이브러리",endlessTab:"숫자 악보",customTab:"숫자 악보",audioTab:"악보 인식",voiceTab:"음성",
       filterAll:"전체",filterClassic:"클래식",filterScore:"숫자 악보",searchPlaceholder:"곡 제목 검색…",endlessTitle:"알고리즘 즉흥 작곡",endlessDescription:"음계와 코드 진행을 바탕으로 다양한 멜로디 생성",newMelody:"새 곡",autoContinue:"재생이 끝나면 새 멜로디 자동 재생",sendToEdit:"숫자 악보 편집기로 보내기",genPreviewEmpty:"‘새 곡’을 눌러 즉흥 연주를 시작하세요",
@@ -4527,5 +4527,214 @@ document.addEventListener("click",function(e){
    window.__singSM.stop();
  }
 },true);
-})();</script></body>
+})();</script><script>
+/* i18n completion layer: translates every visible string not covered by data-i18n,
+   including dynamic status text, placeholders, aria-labels and titles, in 5 languages. */
+(function(){
+"use strict";
+var LANGS=["zh","zh-TW","en","ja","ko"];
+/* [zh, zh-TW, en, ja, ko] */
+var D=[
+["拾光主页","拾光主頁","Shiguang Home","拾光ホーム","拾光 홈"],
+["返回拾光主页","返回拾光主頁","Back to Shiguang home","拾光ホームへ戻る","拾光 홈으로 돌아가기"],
+["尚未载入曲目","尚未載入曲目","No track loaded","曲が読み込まれていません","아직 곡이 없습니다"],
+["江苏民歌 · 五声抒情","江蘇民歌 · 五聲抒情","Jiangsu folk · pentatonic","江蘇民謡 · 五音階","장쑤 민요 · 5음계"],
+["在「简谱」输入或导入曲谱，点播放即可","在「簡譜」輸入或匯入曲譜，點播放即可","Enter or import notation in Notation, then press play","「数字譜」で入力または読み込み、再生を押してください","‘숫자 악보’에서 입력하거나 가져온 뒤 재생을 누르세요"],
+["准备就绪","準備就緒","Ready","準備完了","준비 완료"],
+["已就绪","已就緒","Ready","準備完了","준비 완료"],
+["已停止","已停止","Stopped","停止中","정지"],
+["已暂停","已暫停","Paused","一時停止","일시정지"],
+["播放器","播放器","Player","プレーヤー","플레이어"],
+["导出当前曲目为 WAV","匯出目前曲目為 WAV","Export current track as WAV","現在の曲をWAVで書き出す","현재 곡을 WAV로 내보내기"],
+["实时简谱","即時簡譜","Live notation","リアルタイム数字譜","실시간 숫자 악보"],
+["播放进度","播放進度","Playback progress","再生位置","재생 위치"],
+["停止","停止","Stop","停止","정지"],
+["上一首","上一首","Previous","前へ","이전 곡"],
+["播放","播放","Play","再生","재생"],
+["继续播放","繼續播放","Resume","再開","계속 재생"],
+["暂停","暫停","Pause","一時停止","일시정지"],
+["下一首","下一首","Next","次へ","다음 곡"],
+["声音与伴奏设置","聲音與伴奏設定","Sound & accompaniment settings","サウンドと伴奏の設定","사운드 및 반주 설정"],
+["原声采样键盘","原聲取樣鍵盤","Sample keyboard","サンプルキーボード","샘플 키보드"],
+["八度切换","八度切換","Octave switch","オクターブ切替","옥타브 전환"],
+["功能切换","功能切換","Mode switch","モード切替","모드 전환"],
+["简谱记号提示","簡譜記號提示","Notation symbols","数字譜の記号","숫자 악보 기호"],
+["1-7 音符","1-7 音符","1-7 notes","1-7 音符","1-7 음표"],
+["0 休止","0 休止","0 rest","0 休符","0 쉼표"],
+["' 高八度","' 高八度","' octave up","' 1オクターブ上","' 한 옥타브 위"],
+[", 低八度",", 低八度",", octave down",", 1オクターブ下",", 한 옥타브 아래"],
+["- 延音","- 延音","- sustain","- 延音","- 지속음"],
+["/ 半拍","/ 半拍","/ half beat","/ 半拍","/ 반 박자"],
+[". 附点",". 附點",". dotted",". 付点",". 점음표"],
+["#/b 升降","#/b 升降","#/b sharp/flat","#/b 嬰音/変音","#/b 올림/내림"],
+["等待输入…","等待輸入…","Waiting for input…","入力待ち…","입력 대기 중…"],
+["等待输入简谱…","等待輸入簡譜…","Waiting for notation…","数字譜の入力待ち…","숫자 악보 입력 대기 중…"],
+["导出统一词谱 JSON","匯出統一詞譜 JSON","Export unified score JSON","統一楽譜JSONを書き出す","통합 악보 JSON 내보내기"],
+["检查并载入编辑器","檢查並載入編輯器","Check & load into editor","確認してエディターに読み込む","확인 후 편집기에 불러오기"],
+["载入前会检查格式，不会自动覆盖当前简谱。","載入前會檢查格式，不會自動覆蓋目前簡譜。","Format is checked first; your current notation won't be overwritten.","読み込み前に形式を確認します。現在の数字譜は上書きされません。","불러오기 전에 형식을 확인하며 현재 악보를 덮어쓰지 않습니다."],
+["曲目名称（可选）","曲目名稱（可選）","Track title (optional)","曲名（任意）","곡 제목（선택）"],
+["转换已选音频","轉換已選音訊","Convert selected audio","選択した音声を変換","선택한 오디오 변환"],
+["图片/PDF识谱：","圖片/PDF識譜：","Image/PDF recognition: ","画像/PDF認識：","이미지/PDF 인식: "],
+["音频/MIDI/MusicXML：等待选择文件…","音訊/MIDI/MusicXML：等待選擇檔案…","Audio/MIDI/MusicXML: waiting for a file…","音声/MIDI/MusicXML：ファイル選択待ち…","오디오/MIDI/MusicXML: 파일 선택 대기 중…"],
+["录音","錄音","Record","録音","녹음"],
+["停止录音","停止錄音","Stop recording","録音停止","녹음 중지"],
+["上传","上傳","Upload","アップロード","업로드"],
+["试听","試聽","Preview","試聴","미리 듣기"],
+["清除","清除","Clear","クリア","지우기"],
+["未配音（合成人声）","未配音（合成人聲）","No voice (synthetic)","未設定（合成音声）","음성 없음（합성 음성）"],
+["已配音 ✓","已配音 ✓","Voice set ✓","設定済み ✓","설정됨 ✓"],
+["自定义简谱","自訂簡譜","Custom notation","カスタム数字譜","사용자 숫자 악보"],
+["手动输入演奏","手動輸入演奏","Manual input","手入力演奏","직접 입력 연주"],
+["外部导入简谱","外部匯入簡譜","Imported notation","外部から読み込んだ数字譜","외부에서 가져온 악보"],
+["未命名曲目","未命名曲目","Untitled track","無題の曲","제목 없는 곡"],
+["暂无音符","暫無音符","No notes","音符がありません","음표 없음"],
+["渲染中…","渲染中…","Rendering…","レンダリング中…","렌더링 중…"],
+["导出 WAV","匯出 WAV","Export WAV","WAVを書き出す","WAV 내보내기"],
+["正在准备音频…","正在準備音訊…","Preparing audio…","音声を準備中…","오디오 준비 중…"],
+["音频采样已加载（7/7）","音訊取樣已載入（7/7）","Samples loaded (7/7)","サンプル読み込み完了（7/7）","샘플 로드 완료（7/7）"],
+["音频启动失败，请重新点击播放","音訊啟動失敗，請重新點擊播放","Audio failed to start; press play again","音声の開始に失敗しました。もう一度再生を押してください","오디오 시작 실패. 재생을 다시 눌러주세요"],
+["WAV 导出失败，请检查浏览器音频支持","WAV 匯出失敗，請檢查瀏覽器音訊支援","WAV export failed; check browser audio support","WAVの書き出しに失敗しました。ブラウザーの音声対応を確認してください","WAV 내보내기 실패. 브라우저 오디오 지원을 확인하세요"],
+["没有识别到音符，请检查简谱","沒有辨識到音符，請檢查簡譜","No notes recognized; check the notation","音符を認識できませんでした。数字譜を確認してください","음표를 인식하지 못했습니다. 악보를 확인하세요"],
+["文件超过 1 MB，请使用较小的 TXT / JSON 文件。","檔案超過 1 MB，請使用較小的 TXT / JSON 檔案。","File exceeds 1 MB; use a smaller TXT / JSON file.","ファイルが1 MBを超えています。小さいTXT / JSONを使ってください。","파일이 1 MB를 초과합니다. 더 작은 TXT / JSON을 사용하세요."],
+["仅支持 .txt 或 .json 文件。","僅支援 .txt 或 .json 檔案。","Only .txt or .json files are supported.",".txt または .json ファイルのみ対応しています。",".txt 또는 .json 파일만 지원합니다."],
+["文件已读取，请检查内容后点击「检查并载入编辑器」。","檔案已讀取，請檢查內容後點擊「檢查並載入編輯器」。","File read. Review it, then click “Check & load into editor”.","ファイルを読み込みました。内容を確認して「確認してエディターに読み込む」を押してください。","파일을 읽었습니다. 내용을 확인한 뒤 ‘확인 후 편집기에 불러오기’를 누르세요."],
+["请先粘贴简谱或选择 TXT / JSON 文件。","請先貼上簡譜或選擇 TXT / JSON 檔案。","Paste notation or choose a TXT / JSON file first.","数字譜を貼り付けるか、TXT / JSONファイルを選択してください。","숫자 악보를 붙여넣거나 TXT / JSON 파일을 선택하세요."],
+["BPM 必须是 60–160 之间的整数。","BPM 必須是 60–160 之間的整數。","BPM must be an integer between 60 and 160.","BPMは60～160の整数で入力してください。","BPM은 60–160 사이의 정수여야 합니다."],
+["没有识别到数字简谱音符，请检查粘贴内容。","沒有辨識到數字簡譜音符，請檢查貼上內容。","No notation notes recognized; check the pasted text.","数字譜の音符を認識できませんでした。貼り付け内容を確認してください。","숫자 악보 음표를 인식하지 못했습니다. 붙여넣은 내용을 확인하세요."],
+["请先输入有效简谱，再导出统一词谱。","請先輸入有效簡譜，再匯出統一詞譜。","Enter valid notation before exporting.","有効な数字譜を入力してから書き出してください。","유효한 악보를 입력한 뒤 내보내세요."],
+["统一词谱模块未加载，请刷新页面后重试。","統一詞譜模組未載入，請重新整理頁面後重試。","Score module not loaded; refresh and retry.","楽譜モジュールが読み込まれていません。再読み込みしてください。","악보 모듈이 로드되지 않았습니다. 새로고침 후 다시 시도하세요."],
+["统一词谱 JSON 已导出，可在拼音唱词实验室导入。","統一詞譜 JSON 已匯出，可在拼音唱詞實驗室匯入。","Unified score JSON exported; import it in the Pinyin Singing Lab.","統一楽譜JSONを書き出しました。拼音唱詞ラボで読み込めます。","통합 악보 JSON을 내보냈습니다. 병음 노래 실험실에서 가져올 수 있습니다."],
+["检查通过：","檢查通過：","Check passed: ","確認OK：","확인 완료: "],
+["。已载入编辑器；点击「播放这段简谱」试听。","。已載入編輯器；點擊「播放這段簡譜」試聽。",". Loaded into the editor; press “Play notation” to listen.","。エディターに読み込みました。「この数字譜を再生」で試聴できます。",". 편집기에 불러왔습니다. ‘이 악보 재생’을 눌러 들어보세요."],
+["正在本地分析谱线和音符…","正在本機分析譜線和音符…","Analyzing staff lines and notes locally…","譜線と音符をローカルで解析中…","오선과 음표를 로컬에서 분석 중…"],
+["正在加载简谱识别组件…","正在載入簡譜辨識元件…","Loading notation recognition…","数字譜認識コンポーネントを読み込み中…","숫자 악보 인식 구성 요소 로딩 중…"],
+["正在识别数字、点和节奏符号…","正在辨識數字、點和節奏符號…","Recognizing digits, dots and rhythm marks…","数字・点・リズム記号を認識中…","숫자, 점, 리듬 기호 인식 중…"],
+["识谱完成：已写入下方简谱结果，可编辑后发送到简谱输入演奏。","識譜完成：已寫入下方簡譜結果，可編輯後傳送至簡譜輸入演奏。","Recognition done: result written below; edit it, then send to the editor.","認識完了：結果を下に書き込みました。編集してエディターへ送れます。","인식 완료: 결과가 아래에 입력되었습니다. 편집 후 편집기로 보내세요."],
+["简谱图片识别完成：结果可编辑，点下面按钮发送到简谱输入演奏。","簡譜圖片辨識完成：結果可編輯，點下面按鈕傳送至簡譜輸入演奏。","Notation image recognized: edit the result, then send it to the editor.","数字譜画像の認識完了：結果を編集してエディターへ送れます。","숫자 악보 이미지 인식 완료: 결과를 편집한 뒤 편집기로 보내세요."],
+["简谱图片识别完成：已提取数字和常用符号。请检查连音、点音和小节线后再播放。","簡譜圖片辨識完成：已提取數字和常用符號。請檢查連音、點音和小節線後再播放。","Notation image recognized: digits and common symbols extracted. Check ties, dots and barlines before playing.","数字譜画像の認識完了：数字と記号を抽出しました。タイ・点・小節線を確認してから再生してください。","숫자 악보 이미지 인식 완료: 숫자와 기호를 추출했습니다. 이음줄, 점, 마디줄을 확인한 뒤 재생하세요."],
+["文件超过 15 MB，请先压缩图片或拆分 PDF。","檔案超過 15 MB，請先壓縮圖片或拆分 PDF。","File exceeds 15 MB; compress the image or split the PDF.","ファイルが15 MBを超えています。画像を圧縮するかPDFを分割してください。","파일이 15 MB를 초과합니다. 이미지를 압축하거나 PDF를 나누세요."],
+["暂不支持这种文件格式，请选择图片或 PDF。","暫不支援這種檔案格式，請選擇圖片或 PDF。","This file type isn't supported; choose an image or PDF.","このファイル形式には対応していません。画像またはPDFを選択してください。","지원하지 않는 파일 형식입니다. 이미지나 PDF를 선택하세요."],
+["音频超过 20 MB，请先压缩或截取较短片段。","音訊超過 20 MB，請先壓縮或截取較短片段。","Audio exceeds 20 MB; compress it or use a shorter clip.","音声が20 MBを超えています。圧縮するか短いクリップを使ってください。","오디오가 20 MB를 초과합니다. 압축하거나 짧은 구간을 사용하세요."],
+["文件超过 20 MB，请先压缩或截取较短片段。","檔案超過 20 MB，請先壓縮或截取較短片段。","File exceeds 20 MB; compress it or use a shorter clip.","ファイルが20 MBを超えています。圧縮するか短いクリップを使ってください。","파일이 20 MB를 초과합니다. 압축하거나 짧은 구간을 사용하세요."],
+["正在读取并解码音频...","正在讀取並解碼音訊...","Reading and decoding audio...","音声を読み込んでデコード中...","오디오를 읽고 디코딩 중..."],
+["正在读取并解析 MIDI...","正在讀取並解析 MIDI...","Reading and parsing MIDI...","MIDIを読み込んで解析中...","MIDI를 읽고 분석 중..."],
+["正在读取并解析 MusicXML...","正在讀取並解析 MusicXML...","Reading and parsing MusicXML...","MusicXMLを読み込んで解析中...","MusicXML을 읽고 분석 중..."],
+["音频上下文未能启动，请点页面任意处后重试，或检查浏览器声音权限。","音訊上下文未能啟動，請點頁面任意處後重試，或檢查瀏覽器聲音權限。","Audio context couldn't start; tap the page and retry, or check sound permissions.","音声コンテキストを開始できませんでした。ページをタップして再試行するか、音声権限を確認してください。","오디오 컨텍스트를 시작할 수 없습니다. 페이지를 눌러 다시 시도하거나 소리 권한을 확인하세요."],
+["无法解码这个音频，请换 mp3/wav/m4a 文件重试。","無法解碼這個音訊，請換 mp3/wav/m4a 檔案重試。","Couldn't decode this audio; try an mp3/wav/m4a file.","この音声をデコードできませんでした。mp3/wav/m4aファイルで再試行してください。","이 오디오를 디코딩할 수 없습니다. mp3/wav/m4a 파일로 다시 시도하세요."],
+["音频时长无效，请换一段有效的单旋律音频重试。","音訊時長無效，請換一段有效的單旋律音訊重試。","Invalid audio duration; try a valid single-melody clip.","音声の長さが無効です。有効な単旋律クリップで再試行してください。","오디오 길이가 유효하지 않습니다. 유효한 단선율 클립으로 다시 시도하세요."],
+["音高分析线程启动失败，请重试或换用较短音频。","音高分析執行緒啟動失敗，請重試或換用較短音訊。","Pitch analysis failed to start; retry or use shorter audio.","音高解析を開始できませんでした。再試行するか短い音声を使ってください。","음높이 분석을 시작하지 못했습니다. 다시 시도하거나 짧은 오디오를 사용하세요."],
+["音频太短，无法分析。","音訊太短，無法分析。","Audio is too short to analyze.","音声が短すぎて解析できません。","오디오가 너무 짧아 분석할 수 없습니다."],
+["请先选择音频 / MIDI / MusicXML 文件，再点「转换已选音频」。","請先選擇音訊 / MIDI / MusicXML 檔案，再點「轉換已選音訊」。","Choose an audio / MIDI / MusicXML file first, then convert.","音声 / MIDI / MusicXMLファイルを選択してから変換してください。","오디오 / MIDI / MusicXML 파일을 먼저 선택한 뒤 변환하세요."],
+["MIDI 解析失败，请确认是标准 MIDI 文件后重试。","MIDI 解析失敗，請確認是標準 MIDI 檔案後重試。","MIDI parsing failed; check it's a standard MIDI file.","MIDIの解析に失敗しました。標準MIDIファイルか確認してください。","MIDI 분석 실패. 표준 MIDI 파일인지 확인하세요."],
+["MusicXML 解析失败，请确认是标准 MusicXML 文件后重试。","MusicXML 解析失敗，請確認是標準 MusicXML 檔案後重試。","MusicXML parsing failed; check it's a standard MusicXML file.","MusicXMLの解析に失敗しました。標準MusicXMLファイルか確認してください。","MusicXML 분석 실패. 표준 MusicXML 파일인지 확인하세요."],
+["音频读取失败，请换 mp3/wav/m4a 文件重试。","音訊讀取失敗，請換 mp3/wav/m4a 檔案重試。","Audio read failed; try an mp3/wav/m4a file.","音声の読み込みに失敗しました。mp3/wav/m4aで再試行してください。","오디오 읽기 실패. mp3/wav/m4a 파일로 다시 시도하세요."],
+["请先粘贴音频链接。","請先貼上音訊連結。","Paste an audio link first.","音声リンクを貼り付けてください。","오디오 링크를 먼저 붙여넣으세요."],
+["正在下载音频…","正在下載音訊…","Downloading audio…","音声をダウンロード中…","오디오 다운로드 중…"],
+["链接读取失败（对方网站可能禁止跨站读取），请下载后改用上传文件。","連結讀取失敗（對方網站可能禁止跨站讀取），請下載後改用上傳檔案。","Link read failed (the site may block cross-site access); download it and upload instead.","リンクの読み込みに失敗しました（相手サイトが制限している可能性）。ダウンロードしてアップロードしてください。","링크 읽기 실패（상대 사이트가 차단했을 수 있음）. 다운로드 후 업로드하세요."],
+["还没有转换结果，请先选择文件转换。","還沒有轉換結果，請先選擇檔案轉換。","No conversion result yet; choose a file first.","変換結果がまだありません。ファイルを選択してください。","변환 결과가 없습니다. 파일을 먼저 선택하세요."],
+["简谱已复制。","簡譜已複製。","Notation copied.","数字譜をコピーしました。","악보를 복사했습니다."],
+["录音解码失败，请重试或改用上传。","錄音解碼失敗，請重試或改用上傳。","Recording decode failed; retry or upload instead.","録音のデコードに失敗しました。再試行するかアップロードしてください。","녹음 디코딩 실패. 다시 시도하거나 업로드하세요."],
+["无法使用麦克风（需允许权限），可以改用上传音频文件。","無法使用麥克風（需允許權限），可以改用上傳音訊檔案。","Microphone unavailable (permission needed); upload an audio file instead.","マイクを使用できません（許可が必要）。音声ファイルをアップロードしてください。","마이크를 사용할 수 없습니다（권한 필요）. 오디오 파일을 업로드하세요."],
+["音频解码失败，请换 mp3/wav/m4a 文件。","音訊解碼失敗，請換 mp3/wav/m4a 檔案。","Audio decode failed; try an mp3/wav/m4a file.","音声のデコードに失敗しました。mp3/wav/m4aを使ってください。","오디오 디코딩 실패. mp3/wav/m4a 파일을 사용하세요."],
+["🎤 唱歌词","🎤 唱歌詞","🎤 Sing lyrics","🎤 歌詞を歌う","🎤 가사 부르기"],
+["朗读导入的歌词","朗讀匯入的歌詞","Sing imported lyrics","読み込んだ歌詞を歌う","가져온 가사 부르기"],
+["🔁 重播","🔁 重播","🔁 Replay","🔁 リプレイ","🔁 다시 재생"],
+["七音阶音乐盒 — 简谱弹奏 · 即兴作曲 · 音频识谱","七音階音樂盒 — 簡譜彈奏 · 音訊識譜","Music Box — Notation · Transcription","7音階ミュージックボックス — 数字譜演奏 · 音声認識","7음계 뮤직박스 — 숫자 악보 연주 · 오디오 인식"],
+["例如：","例如：","e.g. ","例：","예: "],
+["曲目名称（可选）","曲目名稱（可選）","Track title (optional)","曲名（任意）","곡 제목（선택）"]
+];
+var MAP={}; D.forEach(function(r){MAP[r[0]]=r;});
+/* dynamic patterns: [regex, [zh,zhTW,en,ja,ko] templates with $1..] */
+var P=[
+[/^已解析 (\d+) 个音符 · ([\d.]+) 拍 · 约 (.+)$/,["已解析 $1 个音符 · $2 拍 · 约 $3","已解析 $1 個音符 · $2 拍 · 約 $3","Parsed $1 notes · $2 beats · ~$3","$1音を解析 · $2拍 · 約$3","$1개 음표 분석 · $2박자 · 약 $3"]],
+[/^(\d+) 音 · ([\d.]+) 拍 · 约 (.+)$/,["$1 音 · $2 拍 · 约 $3","$1 音 · $2 拍 · 約 $3","$1 notes · $2 beats · ~$3","$1音 · $2拍 · 約$3","$1개 음표 · $2박자 · 약 $3"]],
+[/^已跳过 (\d+) 个不认识的符号，照常播放$/,["已跳过 $1 个不认识的符号，照常播放","已跳過 $1 個不認識的符號，照常播放","Skipped $1 unknown symbols; playing anyway","不明な記号$1個をスキップして再生します","알 수 없는 기호 $1개를 건너뛰고 재생합니다"]],
+[/^⚠ 已跳过不认识的符号（不影响播放）：(.+)$/,["⚠ 已跳过不认识的符号（不影响播放）：$1","⚠ 已跳過不認識的符號（不影響播放）：$1","⚠ Skipped unknown symbols (playback unaffected): $1","⚠ 不明な記号をスキップしました（再生に影響なし）：$1","⚠ 알 수 없는 기호를 건너뛰었습니다（재생 영향 없음）: $1"]],
+[/^文件读取失败：(.+)$/,["文件读取失败：$1","檔案讀取失敗：$1","File read failed: $1","ファイルの読み込みに失敗：$1","파일 읽기 실패: $1"]],
+[/^图片识谱完成：检测到 (\d+) 个音符（C 大调、等时值初始估计），结果可编辑。$/,["图片识谱完成：检测到 $1 个音符（C 大调、等时值初始估计），结果可编辑。","圖片識譜完成：偵測到 $1 個音符（C 大調、等時值初始估計），結果可編輯。","Image recognition done: $1 notes detected (C major, equal-duration estimate); result is editable.","画像認識完了：$1音を検出（ハ長調・等時値の初期推定）。結果は編集できます。","이미지 인식 완료: $1개 음표 감지（다장조, 동일 길이 추정）. 결과를 편집할 수 있습니다."]],
+[/^识谱失败，请换一张更清晰的单声部谱面。$/,["识谱失败，请换一张更清晰的单声部谱面。","識譜失敗，請換一張更清晰的單聲部譜面。","Recognition failed; try a clearer single-voice score.","認識に失敗しました。より鮮明な単旋律の楽譜で再試行してください。","인식 실패. 더 선명한 단선율 악보로 다시 시도하세요."]],
+[/^简谱图片识别失败，请使用清晰、正向、裁剪后的图片。$/,["简谱图片识别失败，请使用清晰、正向、裁剪后的图片。","簡譜圖片辨識失敗，請使用清晰、正向、裁剪後的圖片。","Notation image recognition failed; use a clear, upright, cropped image.","数字譜画像の認識に失敗しました。鮮明で正向きに切り取った画像を使ってください。","숫자 악보 이미지 인식 실패. 선명하고 바르게 자른 이미지를 사용하세요."]],
+[/^(PDF|图片)预览已加载：(.+)。点击“识别为简谱”开始本地分析。$/,["$1预览已加载：$2。点击“识别为简谱”开始本地分析。","$1預覽已載入：$2。點擊「辨識為簡譜」開始本機分析。","Preview loaded: $2. Start local analysis to recognize.","プレビューを読み込みました：$2。ローカル解析を開始してください。","미리보기를 불러왔습니다: $2. 로컬 분석을 시작하세요."]],
+[/^音频共 (\d+) 秒，超过 60 秒，已自动截取前 60 秒分析。$/,["音频共 $1 秒，超过 60 秒，已自动截取前 60 秒分析。","音訊共 $1 秒，超過 60 秒，已自動截取前 60 秒分析。","Audio is $1s; over 60s, so the first 60s will be analyzed.","音声は$1秒です。60秒を超えるため最初の60秒を解析します。","오디오는 $1초입니다. 60초를 초과해 처음 60초를 분석합니다."]],
+[/^正在分析：(.+) …$/,["正在分析：$1 …","正在分析：$1 …","Analyzing: $1 …","解析中：$1 …","분석 중: $1 …"]],
+[/^没.检测到旋律，请换一段更清晰的单旋律音频。$/,["没有检测到旋律，请换一段更清晰的单旋律音频。","沒有偵測到旋律，請換一段更清晰的單旋律音訊。","No melody detected; try a clearer single-melody clip.","旋律を検出できませんでした。より鮮明な単旋律クリップで再試行してください。","멜로디를 감지하지 못했습니다. 더 선명한 단선율 클립으로 다시 시도하세요."]],
+[/^转换完成：(\d+) 个音符。结果可编辑，点下面按钮发送到简谱输入演奏。$/,["转换完成：$1 个音符。结果可编辑，点下面按钮发送到简谱输入演奏。","轉換完成：$1 個音符。結果可編輯，點下面按鈕傳送至簡譜輸入演奏。","Conversion done: $1 notes. Edit the result, then send it to the editor.","変換完了：$1音。結果を編集してエディターへ送れます。","변환 완료: $1개 음표. 결과를 편집한 뒤 편집기로 보내세요."]],
+[/^音频转换失败：(.+)。请换 mp3\/wav\/m4a 文件重试。$/,["音频转换失败：$1。请换 mp3/wav/m4a 文件重试。","音訊轉換失敗：$1。請換 mp3/wav/m4a 檔案重試。","Audio conversion failed: $1. Try an mp3/wav/m4a file.","音声変換に失敗：$1。mp3/wav/m4aで再試行してください。","오디오 변환 실패: $1. mp3/wav/m4a 파일로 다시 시도하세요."]],
+[/^MIDI 转换完成：(\d+) 个音符。点下面按钮发送到简谱输入演奏。$/,["MIDI 转换完成：$1 个音符。点下面按钮发送到简谱输入演奏。","MIDI 轉換完成：$1 個音符。點下面按鈕傳送至簡譜輸入演奏。","MIDI conversion done: $1 notes. Send it to the editor below.","MIDI変換完了：$1音。下のボタンでエディターへ送れます。","MIDI 변환 완료: $1개 음표. 아래 버튼으로 편집기에 보내세요."]],
+[/^MusicXML 转换完成：(\d+) 个音符(.*)。复杂多声部已取同一时刻的最高音，可在结果中编辑。$/,["MusicXML 转换完成：$1 个音符$2。复杂多声部已取同一时刻的最高音，可在结果中编辑。","MusicXML 轉換完成：$1 個音符$2。複雜多聲部已取同一時刻的最高音，可在結果中編輯。","MusicXML conversion done: $1 notes$2. For polyphony the highest note at each moment was kept; edit as needed.","MusicXML変換完了：$1音$2。多声部では同時刻の最高音を採用しました。編集できます。","MusicXML 변환 완료: $1개 음표$2. 다성부에서는 동시 최고음을 선택했습니다. 편집할 수 있습니다."]],
+[/^(\d+) (.+) 配音完成，播放时将用你的声音唱这个音。$/,["$1 $2 配音完成，播放时将用你的声音唱这个音。","$1 $2 配音完成，播放時將用你的聲音唱這個音。","Voice for $1 $2 saved; playback will sing it in your voice.","$1 $2 の音声を保存しました。再生時にあなたの声で歌います。","$1 $2 음성이 저장되었습니다. 재생 시 내 목소리로 노래합니다."]],
+[/^已恢复 (\d+) 个保存的配音，刷新页面也不会丢。$/,["已恢复 $1 个保存的配音，刷新页面也不会丢。","已恢復 $1 個保存的配音，重新整理頁面也不會丟。","Restored $1 saved voices; they survive refresh.","保存した音声$1個を復元しました。再読み込みしても消えません。","저장된 음성 $1개를 복원했습니다. 새로고침해도 유지됩니다."]],
+[/^(\d+) (.+) 配音已清除。$/,["$1 $2 配音已清除。","$1 $2 配音已清除。","Voice for $1 $2 cleared.","$1 $2 の音声を削除しました。","$1 $2 음성을 지웠습니다."]],
+[/^正在录 (\d+) (.+)，唱长一点，唱完点停止…$/,["正在录 $1 $2，唱长一点，唱完点停止…","正在錄 $1 $2，唱長一點，唱完點停止…","Recording $1 $2 — sing a long note, then stop…","$1 $2 を録音中 — 長く歌ってから停止してください…","$1 $2 녹음 중 — 길게 부른 뒤 중지하세요…"]],
+[/^(.+) 五线谱预览$/,["$1 五线谱预览","$1 五線譜預覽","$1 staff preview","$1 五線譜プレビュー","$1 오선보 미리보기"]],
+[/^此浏览器不支持内嵌 PDF，请下载后查看。$/,["此浏览器不支持内嵌 PDF，请下载后查看。","此瀏覽器不支援內嵌 PDF，請下載後查看。","This browser can't embed PDFs; download to view.","このブラウザーはPDF埋め込みに対応していません。ダウンロードして表示してください。","이 브라우저는 PDF 삽입을 지원하지 않습니다. 다운로드해 보세요."]]
+];
+var cur="zh";
+try{var s=localStorage.getItem("music-box-language")||localStorage.getItem("shiguang-language");if(LANGS.indexOf(s)>=0)cur=s;}catch(e){}
+var orig=new WeakMap(),applied=new WeakMap(),aOrig=new WeakMap(),applying=false;
+function tr(text){
+  var t=text.trim(); if(!t)return text;
+  var idx=LANGS.indexOf(cur); if(idx<0)idx=0;
+  var lead=text.match(/^\s*/)[0],tail=text.match(/\s*$/)[0];
+  if(MAP[t])return lead+MAP[t][idx]+tail;
+  for(var i=0;i<P.length;i++){var m=t.match(P[i][0]);if(m){var out=P[i][1][idx];for(var j=1;j<m.length;j++)out=out.split("$"+j).join(m[j]);return lead+out+tail;}}
+  /* prefix/suffix composition for status lines built by concatenation */
+  var changed=true,out2=t,guard=0;
+  while(changed&&guard++<4){changed=false;
+    for(var k in MAP){if(k.length>=4&&out2.indexOf(k)===0&&out2!==k){out2=MAP[k][idx]+out2.slice(k.length);changed=true;break;}}
+  }
+  return lead+out2+tail;
+}
+function skipNode(n){var p=n.parentElement;if(!p)return true;if(p.closest("[data-i18n]"))return true;var tag=p.tagName;return tag==="SCRIPT"||tag==="STYLE"||tag==="OPTION"||tag==="TEXTAREA";}
+function walk(root){
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[],n;
+  while(n=w.nextNode())nodes.push(n);
+  nodes.forEach(function(node){
+    if(skipNode(node))return;
+    var curText=node.textContent;
+    if(applied.get(node)!==curText){orig.set(node,curText);}
+    var o=orig.get(node); if(o==null)return;
+    var nt=tr(o);
+    if(nt!==curText){node.textContent=nt;}
+    applied.set(node,node.textContent);
+  });
+  root.querySelectorAll&&root.querySelectorAll("[placeholder],[aria-label],[title]").forEach(function(el){
+    if(el.hasAttribute("data-i18n-placeholder"))return;
+    ["placeholder","aria-label","title"].forEach(function(a){
+      if(!el.hasAttribute(a))return;
+      var rec=aOrig.get(el)||{};var v=el.getAttribute(a);
+      if(rec[a+"Applied"]!==v)rec[a]=v;
+      if(rec[a]!=null){var nv=tr(rec[a]);if(nv!==v)el.setAttribute(a,nv);rec[a+"Applied"]=el.getAttribute(a);}
+      aOrig.set(el,rec);
+    });
+  });
+}
+function applyAll(){
+  applying=true;
+  try{
+    document.title=tr("七音阶音乐盒 — 简谱弹奏 · 即兴作曲 · 音频识谱");
+    walk(document.body);
+  }finally{applying=false;}
+}
+var sel=document.getElementById("languageSelect");
+if(sel){
+  sel.value=cur;
+  sel.addEventListener("change",function(){
+    cur=LANGS.indexOf(sel.value)>=0?sel.value:"zh";
+    try{localStorage.setItem("music-box-language",cur);localStorage.setItem("shiguang-language",cur);}catch(e){}
+    setTimeout(applyAll,0);
+  });
+}
+var mo=new MutationObserver(function(muts){
+  if(applying)return;
+  var need=false;
+  for(var i=0;i<muts.length;i++){if(muts[i].type==="childList"||muts[i].type==="characterData"){need=true;break;}}
+  if(need){clearTimeout(mo._t);mo._t=setTimeout(applyAll,30);}
+});
+mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+applyAll();
+setTimeout(applyAll,300);setTimeout(applyAll,1200);
+})();
+</script>
+</body>
 </html>
