@@ -1877,15 +1877,10 @@ body[data-theme="light"] .cal-cat-pill.is-active {
     <section class="card" style="padding-top:18px;padding-bottom:18px;">
       <!-- Tab 1: Unified Song Library -->
       <div id="tab-library" class="tab-panel" role="tabpanel">
-        <div class="library-toolbar">
-          <div class="filter-pills" role="group" aria-label="曲库筛选">
-            <button type="button" class="filter-pill is-active" data-lib-filter="all" data-i18n="filterAll">全部 18</button>
-            <button type="button" class="filter-pill" data-lib-filter="classic" data-i18n="filterClassic">经典 8</button>
-            <button type="button" class="filter-pill" data-lib-filter="score" data-i18n="filterScore">简谱库 10</button>
-          </div>
-          <input id="songSearchInput" type="search" class="search-input" data-i18n-placeholder="searchPlaceholder" placeholder="搜索曲名…" aria-label="搜索曲名" />
+        <div class="empty-state" role="status" style="padding:28px 18px;text-align:center;">
+          <strong>示范歌曲已取消</strong>
+          <p class="section-hint">这里不再预置示范曲目。你可以导入自己的简谱，或进入「作曲」生成原创旋律。</p>
         </div>
-        <div id="songGrid" class="song-grid"></div>
       </div>
 
       <!-- Tab 2: Endless Procedural Generator -->
@@ -1924,9 +1919,6 @@ body[data-theme="light"] .cal-cat-pill.is-active {
             <p data-i18n="customDescription" class="section-hint">粘贴数字简谱直接演奏，也可导出 WAV</p>
           </div>
           <div class="chip-row">
-            <button data-preset="canghai" type="button" class="preset-btn">沧海一声笑</button>
-            <button data-preset="castle" type="button" class="preset-btn">天空之城</button>
-            <button data-preset="mary" type="button" class="preset-btn">小羊羔</button>
             <button data-preset="clear" type="button" class="preset-btn" style="color:var(--muted-foreground)" data-i18n="clearBtn">清空</button>
           </div>
         </div>
@@ -2120,109 +2112,10 @@ body[data-theme="light"] .cal-cat-pill.is-active {
     // Major scale semitone offsets relative to C
     const DEG_SEMI = [0, 0, 2, 4, 5, 7, 9, 11];
 
-    // Built-in Classic Song Library
-    const SONG_LIBRARY = [
-      {
-        id: "molihua",
-        title: "茉莉花",
-        subtitle: "江苏民歌 · 五声抒情",
-        meter: "4/4",
-        bpm: 100,
-        score:
-          "3 3/ 5/ 6/ 1'/ 1'/ 6/ | 5 5/ 6/ 5 - | " +
-          "3 3/ 5/ 6/ 1'/ 1'/ 6/ | 5 5/ 6/ 5 - | " +
-          "5 5 5 3/ 5/ | 6 6 5 - | " +
-          "3 2/ 3/ 5 3/ 2/ | 1 1/ 2/ 1 - | " +
-          "3/ 2/ 1/ 3/ 2. 3/ | 5 6/ 1'/ 5 - | " +
-          "2 3/ 5/ 2/ 3/ 1 | 6,. 5,/ 6, 1 | " +
-          "2 - 3/ 2/ 1 | 6, 5, 6,/ 1/ 5, - -"
-      },
-      {
-        id: "twinkle",
-        title: "小星星",
-        subtitle: "经典童谣 · 明亮轻快",
-        meter: "4/4",
-        bpm: 108,
-        score:
-          "1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 - | " +
-          "5 5 4 4 | 3 3 2 - | 5 5 4 4 | 3 3 2 - | " +
-          "1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 -"
-      },
-      {
-        id: "ode",
-        title: "欢乐颂",
-        subtitle: "贝多芬第九交响曲主题",
-        meter: "4/4",
-        bpm: 112,
-        score:
-          "3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 3. 2/ 2 - | " +
-          "3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 2. 1/ 1 - | " +
-          "2 2 3 1 | 2 3/ 4/ 3 1 | 2 3/ 4/ 3 2 | 1 2 5, - | " +
-          "3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 2. 1/ 1 -"
-      },
-      {
-        id: "farewell",
-        title: "送别",
-        subtitle: "李叔同 · 长亭外古道边",
-        meter: "4/4",
-        bpm: 84,
-        score:
-          "5 3/ 5/ 1' - | 6 1'/ 1'/ 5 - | 5 1/ 2/ 3 2/ 1/ | 2 - - - | " +
-          "5 3/ 5/ 1' 7/ 6/ | 1' 5 5 - | 5 2/ 3/ 4. 7,/ | 1 - - - | " +
-          "6 1' 1' - | 7 6/ 7/ 1' - | 6 1'/ 6/ 5 3/ 1/ | 2 - - - | " +
-          "5 3/ 5/ 1' 7/ 6/ | 1' 5 5 - | 5 2/ 3/ 4. 7,/ | 1 - - -"
-      },
-      {
-        id: "tiger",
-        title: "两只老虎",
-        subtitle: "传统轮唱童谣",
-        meter: "4/4",
-        bpm: 116,
-        score:
-          "1 2 3 1 | 1 2 3 1 | 3 4 5 - | 3 4 5 - | " +
-          "5/ 6/ 5/ 4/ 3 1 | 5/ 6/ 5/ 4/ 3 1 | 1 5, 1 - | 1 5, 1 -"
-      },
-      {
-        id: "birthday",
-        title: "生日快乐",
-        subtitle: "经典祝福曲 · 3/4拍",
-        meter: "3/4",
-        bpm: 108,
-        score:
-          "5,/ 5,/ | 6, 5, 1 | 7, - 5,/ 5,/ | 6, 5, 2 | 1 - 5,/ 5,/ | " +
-          "5 3 1 | 7, 6, - | 4/ 4/ 3 1 | 2 1 -"
-      },
-      {
-        id: "silent-night",
-        title: "平安夜",
-        subtitle: "圣诞颂歌 · 宁静安详",
-        meter: "3/4",
-        bpm: 72,
-        score:
-          "5 - 6/ 5/ 3 - - | 5 - 6/ 5/ 3 - - | 2' - 2' 7 - - | 1' - 1' 5 - - | " +
-          "6 - 6 1' - 7/ 6/ | 5 - 6/ 5/ 3 - - | 6 - 6 1' - 7/ 6/ | 5 - 6/ 5/ 3 - - | " +
-          "2' - 2' 4' - 2'/ 7/ | 1' - - 3' - - | 3' - 1'/ 3/ 5 - | 4/ 2/ 1 - - -"
-      },
-      {
-        id: "jingle-bells",
-        title: "铃儿响叮当",
-        subtitle: "圣诞歌曲 · 轻快活泼",
-        meter: "4/4",
-        bpm: 112,
-        score:
-          "3 3 3 - | 3 3 3 - | 3 5 1 2 | 3 - - - | " +
-          "4 4 4 4 | 4 3 3 3 | 3 2 2 3 | 2 - 5 - | " +
-          "3 3 3 - | 3 3 3 - | 3 5 1 2 | 3 - - - | " +
-          "4 4 4 4 | 4 3 3 3 | 5 5 4 2 | 1 - - -"
-      }
-    ];
+    // Built-in demo song library removed.
+    const SONG_LIBRARY = [];
 
-
-    const PRESETS = {
-      canghai: "6 5 3 2 1 | 3 2 1 6, 5, | 5, 6, 5, 6, 1 2 3 5 | 6 5 3 2 1 -",
-      castle: "6,/ 7,/ | 1. 7,/ 1 3 | 7, - - 3,/ | 6,. 5,/ 6, 1 | 5, - - 3,/ | 4,. 3,/ 4, 1 | 3, - - 1/ 1/ | 7,. #4,/ #4, 7, | 7, - -",
-      mary: "3 2 1 2 | 3 3 3 - | 2 2 2 - | 3 5 5 - | 3 2 1 2 | 3 3 3 3 | 2 2 3 2 | 1 - - -"
-    };
+    const PRESETS = {};
 
     const GEN_STYLES = [
       { id: "guofeng", name: "国风五声", desc: "1 2 3 5 6 · 江南婉转", meter: "4/4", bpm: 92 },
@@ -3206,23 +3099,9 @@ body[data-theme="light"] .cal-cat-pill.is-active {
       return new Blob([wav], { type: "audio/wav" });
     }
 
-    // Unified Song Library (8 classic + 10 unique scores/)
-    const EXTRA_SCORES = [
-      { id: "score-yifenqian", title: "一分钱", subtitle: "简谱曲库", meter: "4/4", bpm: 100, category: "score", score: "5 6 5 3 | 5 6 5 3 | 2 3 4 5 | 5 - - - |\n1' 6 5 6 | 5 3 2 - | 2 3 2 1 | 1 - - - |" },
-      { id: "score-lundundaqiao", title: "伦敦大桥", subtitle: "简谱曲库", meter: "4/4", bpm: 108, category: "score", score: "5 6 5 4 | 3 4 5 - | 2 3 4 - | 3 4 5 - |\n5 6 5 4 | 3 4 5 - | 2 5 3 2 | 1 - - - |" },
-      { id: "score-fengyangge", title: "凤阳歌", subtitle: "简谱曲库", meter: "4/4", bpm: 96, category: "score", score: "5 3 5 3 | 5 6 5 - | 3 2 3 5 | 2 - - - |\n5 3 5 3 | 5 6 5 - | 3 2 1 2 | 1 - - - |" },
-      { id: "score-huachuange", title: "划船歌", subtitle: "简谱曲库", meter: "4/4", bpm: 104, category: "score", score: "1 1 1 2 | 3 - 3 2 | 3 4 5 - | 1' 1' 1' 5 5 5 3 3 3 1 1 1 |\n5 4 3 2 | 1 - - - |" },
-      { id: "score-xiaobaicai", title: "小白菜", subtitle: "简谱曲库", meter: "4/4", bpm: 84, category: "score", score: "6 5 6 1' | 6 5 3 - | 5 6 5 3 | 2 - 1 - |\n6 5 6 1' | 6 5 3 - | 5 6 5 3 | 2 - 1 - |" },
-      { id: "score-kangding", title: "康定情歌", subtitle: "简谱曲库", meter: "4/4", bpm: 96, category: "score", score: "1 1 2 3 | 5 - 3 - | 5 5 6 5 | 3 - 2 - |\n1 1 2 3 | 5 - 3 - | 5 6 5 3 | 2 - 1 - |" },
-      { id: "score-zhaopengyou", title: "找朋友", subtitle: "简谱曲库", meter: "4/4", bpm: 108, category: "score", score: "5 6 5 3 | 5 6 5 3 | 2 3 4 5 | 5 - - - |\n5 6 5 3 | 5 6 5 3 | 2 3 2 1 | 1 - - - |" },
-      { id: "score-xinnianhao", title: "新年好", subtitle: "简谱曲库", meter: "4/4", bpm: 104, category: "score", score: "3 3 3 1 | 3 3 3 1 | 3 5 2 3 | 1 - - - |\n3 3 3 1 | 3 3 3 1 | 3 5 2 3 | 1 - - - |\n5 5 5 3 | 5 5 5 3 | 5 1' 6 5 | 3 - - - |\n5 5 5 3 | 5 5 5 3 | 5 1' 6 5 | 3 - - - |" },
-      { id: "score-mali", title: "玛丽有只小羊羔", subtitle: "简谱曲库", meter: "4/4", bpm: 108, category: "score", score: "3 2 1 2 | 3 3 3 - | 2 2 2 - | 3 5 5 - |\n3 2 1 2 | 3 3 3 3 | 2 2 3 2 | 1 - - - |" },
-      { id: "score-fenshuajiang", title: "粉刷匠", subtitle: "简谱曲库", meter: "4/4", bpm: 112, category: "score", score: "5 3 5 3 | 5 5 3 - | 2 4 3 2 | 1 - - - |\n5 3 5 3 | 5 5 3 - | 2 4 3 2 | 1 - - - |\n2 4 5 5 | 4 3 2 - | 5 3 5 3 | 5 5 3 - |\n2 4 3 2 | 1 - - - |" }
-    ];
-    const UNIFIED_LIBRARY = [
-      ...SONG_LIBRARY.map(s => ({ ...s, category: "classic" })),
-      ...EXTRA_SCORES
-    ];
+    // Built-in sample scores removed.
+    const EXTRA_SCORES = [];
+    const UNIFIED_LIBRARY = [];
     let libFilter = "all";
     let libQuery = "";
 
@@ -3435,7 +3314,7 @@ body[data-theme="light"] .cal-cat-pill.is-active {
       switchTab("custom");
     });
 
-    jianpuInput.value = PRESETS.canghai;
+    jianpuInput.value = "";
     jianpuInput.addEventListener("input", () => {
       // Manual edits start a new custom track instead of retaining an old import title.
       externalImportedTitle = "";
@@ -4582,8 +4461,9 @@ body[data-theme="light"] .cal-cat-pill.is-active {
       if (!hidden) publicGuestbookCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
 
-    // Boot with Mo Li Hua ready
-    loadTrack(UNIFIED_LIBRARY[0], false);
+    // No demo track is loaded at startup.
+    if (nowTitle) nowTitle.textContent = "尚未载入曲目";
+    if (nowMeta) nowMeta.textContent = "导入自己的简谱，或开始即兴作曲";
     drawLoop();
   </script>
   <script>
