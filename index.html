@@ -4646,6 +4646,7 @@ var D=[
 var MAP={}; D.forEach(function(r){MAP[r[0]]=r;});
 /* dynamic patterns: [regex, [zh,zhTW,en,ja,ko] templates with $1..] */
 var P=[
+[/^已解析 (\d+) 个音符 · ([\d.]+) 拍 · 约 (.+?) · ⚠ 已跳过不认识的符号（不影响播放）：(.+)$/,["已解析 $1 个音符 · $2 拍 · 约 $3 · ⚠ 已跳过不认识的符号（不影响播放）：$4","已解析 $1 個音符 · $2 拍 · 約 $3 · ⚠ 已跳過不認識的符號（不影響播放）：$4","Parsed $1 notes · $2 beats · ~$3 · ⚠ Skipped unknown symbols (playback unaffected): $4","$1音を解析 · $2拍 · 約$3 · ⚠ 不明な記号をスキップしました（再生に影響なし）：$4","$1개 음표 분석 · $2박자 · 약 $3 · ⚠ 알 수 없는 기호를 건너뛰었습니다（재생 영향 없음）: $4"]],
 [/^已解析 (\d+) 个音符 · ([\d.]+) 拍 · 约 (.+)$/,["已解析 $1 个音符 · $2 拍 · 约 $3","已解析 $1 個音符 · $2 拍 · 約 $3","Parsed $1 notes · $2 beats · ~$3","$1音を解析 · $2拍 · 約$3","$1개 음표 분석 · $2박자 · 약 $3"]],
 [/^(\d+) 音 · ([\d.]+) 拍 · 约 (.+)$/,["$1 音 · $2 拍 · 约 $3","$1 音 · $2 拍 · 約 $3","$1 notes · $2 beats · ~$3","$1音 · $2拍 · 約$3","$1개 음표 · $2박자 · 약 $3"]],
 [/^已跳过 (\d+) 个不认识的符号，照常播放$/,["已跳过 $1 个不认识的符号，照常播放","已跳過 $1 個不認識的符號，照常播放","Skipped $1 unknown symbols; playing anyway","不明な記号$1個をスキップして再生します","알 수 없는 기호 $1개를 건너뛰고 재생합니다"]],
@@ -4698,7 +4699,9 @@ function walk(root){
     if(nt!==curText){node.textContent=nt;}
     applied.set(node,node.textContent);
   });
-  root.querySelectorAll&&root.querySelectorAll("[placeholder],[aria-label],[title]").forEach(function(el){
+  var attrEls=[]; if(root.hasAttribute&&(root.hasAttribute("placeholder")||root.hasAttribute("aria-label")||root.hasAttribute("title")))attrEls.push(root);
+  if(root.querySelectorAll)attrEls=attrEls.concat(Array.prototype.slice.call(root.querySelectorAll("[placeholder],[aria-label],[title]")));
+  attrEls.forEach(function(el){
     if(el.hasAttribute("data-i18n-placeholder"))return;
     ["placeholder","aria-label","title"].forEach(function(a){
       if(!el.hasAttribute(a))return;
@@ -4722,16 +4725,26 @@ if(sel){
   sel.addEventListener("change",function(){
     cur=LANGS.indexOf(sel.value)>=0?sel.value:"zh";
     try{localStorage.setItem("music-box-language",cur);localStorage.setItem("shiguang-language",cur);}catch(e){}
-    setTimeout(applyAll,0);
+    applyAll();
   });
 }
+/* Translate synchronously in the MutationObserver microtask (runs before paint),
+   so dynamic title/status/aria text never flashes in Chinese. No debounce/hiding. */
 var mo=new MutationObserver(function(muts){
   if(applying)return;
-  var need=false;
-  for(var i=0;i<muts.length;i++){if(muts[i].type==="childList"||muts[i].type==="characterData"){need=true;break;}}
-  if(need){clearTimeout(mo._t);mo._t=setTimeout(applyAll,30);}
+  applying=true;
+  try{
+    var roots=[];
+    muts.forEach(function(m){
+      if(m.type==="characterData"){if(m.target.parentElement)roots.push(m.target.parentElement);}
+      else if(m.type==="attributes"){roots.push(m.target);}
+      else m.addedNodes.forEach(function(n){var r=n.nodeType===1?n:n.parentElement;if(r)roots.push(r);});
+    });
+    roots=roots.filter(function(r,i){return roots.indexOf(r)===i&&!roots.some(function(o,j){return j!==i&&o.contains&&o.contains(r);});});
+    roots.forEach(walk);
+  }finally{applying=false;}
 });
-mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["aria-label","placeholder","title"]});
 applyAll();
 setTimeout(applyAll,300);setTimeout(applyAll,1200);
 })();
