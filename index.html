@@ -2162,7 +2162,7 @@ body[data-theme="light"] .cal-cat-pill.is-active {
         }
         if (/^[1-9]\/[248]$/.test(tok)) continue;  // time signature like 4/4, 3/4, 6/8
         // Preserve shared-score melisma notation, e.g. 4(5) or #4'(5).
-        const slur = tok.match(/^([#b]?)([1-7])([',_]*?)\\(([#b]?)([1-7])([',_]*)\\)(\\.*)(\\/*)(-*)(\\.*)$/);
+        const slur = tok.match(/^([#b]?)([1-7])([',_]*?)\(([#b]?)([1-7])([',_]*)\)(\.*)(\/*)(-*)(\.*)$/);
         if (slur) {
           const semitones = [0, 2, 4, 5, 7, 9, 11];
           const octaveOf = value => [...value].reduce((sum, ch) => sum + (ch === "'" ? 1 : -1), 0);
