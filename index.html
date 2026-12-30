@@ -2869,7 +2869,9 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
       const estSec = totalSongBeats * 60 / parseInt(bpmSlider.value, 10);
       nowTitle.textContent = track.title;
       nowMeta.textContent = `${track.subtitle || ""} · ${track.meter || "4/4"}`;
-      nowSub.textContent = currentLanguage === "en" ? `${currentEvents.length} notes · ${totalSongBeats.toFixed(1)} beats · ~${fmtSec(estSec)}` : `${currentEvents.length} 音 · ${totalSongBeats.toFixed(1)} 拍 · 约 ${fmtSec(estSec)}`;
+      nowSub.textContent = currentLanguage === "zh" || currentLanguage === "zh-TW"
+        ? `${currentEvents.length} 音 · ${totalSongBeats.toFixed(1)} 拍 · 约 ${fmtSec(estSec)}`
+        : `${currentEvents.length} ${translations[currentLanguage].notesBeats}${totalSongBeats.toFixed(1)} beats · ~${fmtSec(estSec)}`;
       if (totalTimeLabel) totalTimeLabel.textContent = fmtSec(estSec);
       nowChord.classList.add("hidden");
       renderLiveStrip(currentEvents, 0);
@@ -3144,7 +3146,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
       if (!filtered.length) {
         const empty = document.createElement("div");
         empty.className = "library-empty";
-        empty.textContent = currentLanguage === "en" ? "Library is empty — generate a tune in Compose · Notation, or import a score in Transcribe." : "曲库暂无曲目 — 到「作曲·简谱」生成一首，或在「识谱」导入曲谱。";
+        empty.textContent = translations[currentLanguage].libraryEmpty;
         songGrid.appendChild(empty);
         return;
       }
