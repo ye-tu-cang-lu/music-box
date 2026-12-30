@@ -1913,10 +1913,6 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
     <section class="card" style="padding-top:18px;padding-bottom:18px;">
       <!-- Tab 1: Unified Song Library -->
       <div id="tab-library" class="tab-panel" role="tabpanel">
-        <div class="empty-state" role="status" style="padding:28px 18px;text-align:center;">
-          <strong>示范歌曲已取消</strong>
-          <p class="section-hint">这里不再预置示范曲目。你可以导入自己的简谱，或进入「作曲」生成原创旋律。</p>
-        </div>
         <div id="songGrid" class="song-grid" hidden></div>
       </div>
 
@@ -1935,7 +1931,6 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
           </div>
         </div>
 
-        <div id="styleGrid" class="style-grid"></div>
 
         <div class="panel-footer-row">
           <label class="switch-row" style="border:none;padding:0;min-height:30px;gap:10px;">
@@ -1945,7 +1940,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
           <button id="saveToEditorBtn" type="button" class="btn btn-sm" data-i18n="sendToEdit">发送到简谱编辑</button>
         </div>
 
-        <div id="genPreview" class="code-preview" data-i18n="genPreviewEmpty">选择任意风格或点击「换一首」开始即兴演奏</div>
+        <div id="genPreview" class="code-preview" data-i18n="genPreviewEmpty">点击「换一首」开始即兴演奏</div>
       </div>
 
       <!-- Tab 3: Custom Jianpu Editor -->
@@ -2825,7 +2820,6 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
     const playSettingsDrawer = document.getElementById("playSettingsDrawer");
     const voiceQuickToggle = document.getElementById("voiceQuickToggle");
     const voiceToggleEl = document.getElementById("voiceToggle");
-    const styleGrid = document.getElementById("styleGrid");
     const genNewBtn = document.getElementById("genNewBtn");
     const seedLabel = document.getElementById("seedLabel");
     const genPreview = document.getElementById("genPreview");
@@ -3270,35 +3264,6 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
       });
     }
     renderSongLibrary();
-
-    // Build Endless Style Cards
-    GEN_STYLES.forEach(st => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.dataset.style = st.id;
-      b.className = "style-card cursor-pointer";
-      b.innerHTML = `
-        <div class="flex items-center justify-between">
-          <span class="text-sm font-medium text-[var(--foreground)]">${st.name}</span>
-          <span class="text-xs font-mono text-[var(--muted-foreground)]">${st.meter}</span>
-        </div>
-        <div class="text-xs text-[var(--muted-foreground)]">${st.desc}</div>
-      `;
-      b.addEventListener("click", () => {
-        currentStyleId = st.id;
-        updateStyleSelection();
-        lastSeed = Math.floor(Math.random() * 90000) + 1000;
-        loadTrack(generateProceduralSong(currentStyleId, lastSeed), true);
-      });
-      styleGrid.appendChild(b);
-    });
-
-    function updateStyleSelection() {
-      document.querySelectorAll(".style-card").forEach(el => {
-        el.classList.toggle("is-selected", el.dataset.style === currentStyleId);
-      });
-    }
-    updateStyleSelection();
 
     genNewBtn.addEventListener("click", () => {
       lastSeed = Math.floor(Math.random() * 90000) + 1000;
@@ -4309,7 +4274,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
         newMelody: "换一首",
         autoContinue: "播完自动续播新旋律",
         sendToEdit: "发送到简谱编辑",
-        genPreviewEmpty: "选择任意风格或点击「换一首」开始即兴演奏",
+        genPreviewEmpty: "点击「换一首」开始即兴演奏",
         customTitle: "简谱输入",
         customDescription: "粘贴数字简谱直接演奏，也可导出 WAV",
         clearBtn: "清空",
