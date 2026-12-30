@@ -4749,5 +4749,31 @@ applyAll();
 setTimeout(applyAll,300);setTimeout(applyAll,1200);
 })();
 </script>
+<style id="shiguang-theme-unified-css">
+.shiguang-theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 12px;border:1px solid rgba(128,128,128,.45);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.shiguang-theme-toggle:hover{border-color:#007aff;color:#007aff}
+html[data-shiguang-theme=light] body{--background:#f5f5f7;--card:rgba(255,255,255,.84);--surface-subtle:rgba(120,120,128,.08);--surface-hover:rgba(120,120,128,.14);--foreground:#1d1d1f;--muted-foreground:#6e6e73;--tertiary:#8e8e93;--border:rgba(0,0,0,.07);--border-strong:rgba(0,0,0,.12);--primary:#007aff;--primary-hover:#0066d6;--primary-soft:rgba(0,122,255,.10);--glass-bg:rgba(255,255,255,.82);background:#f5f5f7;color:#1d1d1f}html[data-shiguang-theme=dark] body{--background:#09090b;--card:rgba(28,28,30,.88);--surface-subtle:rgba(120,120,128,.16);--surface-hover:rgba(120,120,128,.23);--foreground:#f5f5f7;--muted-foreground:#98989d;--tertiary:#636366;--border:rgba(255,255,255,.10);--border-strong:rgba(255,255,255,.16);--primary:#0a84ff;--primary-hover:#409cff;--primary-soft:rgba(10,132,255,.18);--glass-bg:rgba(28,28,30,.88);background:#09090b;color:#f5f5f7}</style>
+<script id="shiguang-theme-unified">
+(function(){
+var KEY='shiguang-theme',LABELS={'zh-CN':['深色','浅色'],'zh-TW':['深色','淺色'],'en':['Dark','Light'],'ja':['ダーク','ライト'],'ko':['다크','라이트']};
+function stored(){try{var v=localStorage.getItem(KEY);if(v==='dark'||v==='light')return v;v=localStorage.getItem('psl_theme')||localStorage.getItem('braille-theme');if(v==='dark'||v==='light')return v;}catch(e){}return matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+var theme=stored();
+var btn=document.createElement('button');btn.type='button';btn.className='shiguang-theme-toggle';btn.id='shiguangThemeToggle';
+var a=document.querySelector('.header-actions');if(a)a.insertBefore(btn,document.getElementById('languageSelect'));
+function lang(){try{return localStorage.getItem('shiguang-language')||document.documentElement.lang||'zh-CN';}catch(e){return 'zh-CN';}}
+function apply(t,save){
+ theme=t;document.documentElement.setAttribute('data-shiguang-theme',t);document.documentElement.style.colorScheme=t;
+ if(document.querySelector('.theme-group')||document.getElementById('themeToggle'))document.documentElement.setAttribute('data-theme',t);
+ document.documentElement.setAttribute('data-theme-pref',t);
+ try{localStorage.setItem('psl_theme',t);localStorage.setItem('braille-theme',t);if(save)localStorage.setItem(KEY,t);}catch(e){}
+ var L=LABELS[lang()]||LABELS['zh-CN'];
+ btn.textContent=(t==='dark'?'☀ ':'☾ ')+(t==='dark'?L[1]:L[0]);
+ btn.setAttribute('aria-label',btn.textContent);btn.setAttribute('aria-pressed',String(t==='dark'));btn.title=btn.textContent;
+}
+btn.addEventListener('click',function(){apply(theme==='dark'?'light':'dark',true);});
+document.addEventListener('change',function(e){if(e.target&&/language/i.test(e.target.id||''))setTimeout(function(){apply(theme,false);},50);});
+apply(theme,false);
+})();
+</script>
 </body>
 </html>
