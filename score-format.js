@@ -48,7 +48,17 @@ function fromMusicBoxEvents(events,meta){
 }
 function toMusicBoxEvents(score){
  var v=validate(score);if(!v.valid)throw new Error(v.errors.join(" "));
- return score.notes.map(function(n){var pitch=n.degree==null&&n.midi!=null?pitchFromMidi(n.midi):null;return{deg:n.type==="note"?(n.degree==null?(pitch?pitch.degree:0):n.degree):0,acc:n.accidental||(pitch?pitch.accidental:0),oct:n.octave||(pitch?pitch.octave:0),beats:n.durationBeats,raw:n.sourceToken||"",midi:n.midi==null?null:n.midi,slurToMidi:n.slurToMidi==null?null:n.slurToMidi};});
+ var events=[];
+ score.notes.forEach(function(n){
+  if(n.type==="hold"){
+   if(events.length)events[events.length-1].beats+=n.durationBeats;
+   else events.push({deg:0,acc:0,oct:0,beats:n.durationBeats,raw:"",midi:null,slurToMidi:null});
+   return;
+  }
+  var pitch=n.degree==null&&n.midi!=null?pitchFromMidi(n.midi):null;
+  events.push({deg:n.type==="note"?(n.degree==null?(pitch?pitch.degree:0):n.degree):0,acc:n.accidental||(pitch?pitch.accidental:0),oct:n.octave||(pitch?pitch.octave:0),beats:n.durationBeats,raw:n.sourceToken||"",midi:n.midi==null?null:n.midi,slurToMidi:n.slurToMidi==null?null:n.slurToMidi});
+ });
+ return events;
 }
 function fromPinyinTokens(tokens,meta){
  meta=meta||{};
