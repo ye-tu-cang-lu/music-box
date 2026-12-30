@@ -3189,7 +3189,7 @@ a.home-link:hover{border-color:rgba(0,122,255,.35);color:var(--primary)}
         renderSongLibrary();
       });
     }
-    renderSongLibrary();
+    // Initial rendering is deferred until translations are initialized in applyLanguage().
 
     genNewBtn.addEventListener("click", () => {
       lastSeed = Math.floor(Math.random() * 90000) + 1000;
