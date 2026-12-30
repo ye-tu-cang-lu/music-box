@@ -2,6 +2,15 @@
 "use strict";
 var SCHEMA="novsky.score", VERSION=1;
 function num(v,d){var n=Number(v);return Number.isFinite(n)?n:d;}
+function pitchFromMidi(midi){
+ var semitones=[0,2,4,5,7,9,11], pc=((Math.round(midi)-60)%12+12)%12, octave=Math.floor((Math.round(midi)-60)/12), best=null;
+ for(var i=0;i<semitones.length;i++){
+  var diff=pc-semitones[i];
+  if(diff>6)diff-=12;if(diff<-6)diff+=12;
+  if(Math.abs(diff)<=1&&(!best||Math.abs(diff)<Math.abs(best.accidental)))best={degree:i+1,accidental:diff,octave:octave};
+ }
+ return best||{degree:1,accidental:0,octave:octave};
+}
 function normalizeNote(note){
  note=note&&typeof note==="object"?note:{};
  var type=["note","rest","hold"].indexOf(note.type)>=0?note.type:"note";
@@ -35,11 +44,11 @@ function validate(data){
 }
 function fromMusicBoxEvents(events,meta){
  meta=meta||{};
- return create({title:meta.title,bpm:meta.bpm,meter:meta.meter,key:meta.key,lyrics:meta.lyrics,source:{app:"music-box",format:"jianpu-events"},notes:(Array.isArray(events)?events:[]).map(function(e){var d=num(e.deg,0);return{type:d===0?"rest":"note",degree:d,accidental:num(e.acc,0),octave:num(e.oct,0),durationBeats:num(e.beats,1),sourceToken:e.raw};})});
+ return create({title:meta.title,bpm:meta.bpm,meter:meta.meter,key:meta.key,lyrics:meta.lyrics,source:{app:"music-box",format:"jianpu-events"},notes:(Array.isArray(events)?events:[]).map(function(e){var d=num(e.deg,0);return{type:d===0?"rest":"note",degree:d,accidental:num(e.acc,0),octave:num(e.oct,0),durationBeats:num(e.beats,1),sourceToken:e.raw,midi:e.midi,slurToMidi:e.slurToMidi};})});
 }
 function toMusicBoxEvents(score){
  var v=validate(score);if(!v.valid)throw new Error(v.errors.join(" "));
- return score.notes.map(function(n){return{deg:n.type==="note"?(n.degree==null?0:n.degree):0,acc:n.accidental||0,oct:n.octave||0,beats:n.durationBeats,raw:n.sourceToken||""};});
+ return score.notes.map(function(n){var pitch=n.degree==null&&n.midi!=null?pitchFromMidi(n.midi):null;return{deg:n.type==="note"?(n.degree==null?(pitch?pitch.degree:0):n.degree):0,acc:n.accidental||(pitch?pitch.accidental:0),oct:n.octave||(pitch?pitch.octave:0),beats:n.durationBeats,raw:n.sourceToken||"",midi:n.midi==null?null:n.midi,slurToMidi:n.slurToMidi==null?null:n.slurToMidi};});
 }
 function fromPinyinTokens(tokens,meta){
  meta=meta||{};
