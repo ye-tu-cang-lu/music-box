@@ -1,7 +1,9 @@
-const CACHE_NAME = "music-box-local-v21";
+const CACHE_NAME = "music-box-local-v22";
 const LOCAL_ASSETS = [
   "./",
   "./index.html",
+  "./manifest.json",
+  "./favicon.svg",
   "./score-format.js",
   "./vendor/pdf.min.js",
   "./vendor/pdf.worker.min.js",
